@@ -5,6 +5,10 @@ import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { postAuthLanding } from '@/lib/dates'
 import { isNativeApp, nativeAuthRedirect, openNativeOAuth } from '@/lib/native-auth'
+import { OAUTH_PROVIDER_LABEL, oauthOptions, type OAuthProvider } from '@/lib/auth-providers'
+import { canUseMicrosoftSignIn } from '@/lib/flags'
+import EmailCodeForm from '@/components/EmailCodeForm'
+import MicrosoftMark from '@/components/MicrosoftMark'
 
 // An explicit ?next, or null when there isn't a usable one. Callers decide
 // what to fall back to: signing in falls back to the war room while the blitz
@@ -29,10 +33,17 @@ function getLoginErrorMessage(message: string) {
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [nextPath, setNextPath] = useState('/dashboard')
-  const [loadingProvider, setLoadingProvider] = useState<'google' | 'email' | null>(null)
+  const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | 'email' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [emailSent, setEmailSent] = useState(false)
+  const showMicrosoft = canUseMicrosoftSignIn()
   const supabase = createClient()
+
+  // Where a code sign-in lands: the same place the emailed link would.
+  const codeDestination = () => {
+    const explicitNext = getSafeNext(new URLSearchParams(window.location.search).get('next'))
+    return explicitNext ?? postAuthLanding()
+  }
 
   const getRedirectTo = () => {
     if (typeof window === 'undefined') return undefined
@@ -64,18 +75,16 @@ export default function LoginPage() {
     }
   }, [])
 
-  const handleGoogleLogin = async () => {
+  const handleOAuthLogin = async (provider: OAuthProvider) => {
+    const label = OAUTH_PROVIDER_LABEL[provider]
     setError(null)
     setEmailSent(false)
-    setLoadingProvider('google')
+    setLoadingProvider(provider)
 
     const native = isNativeApp()
     const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: getRedirectTo(),
-        skipBrowserRedirect: native,
-      },
+      provider,
+      options: oauthOptions(provider, getRedirectTo(), native),
     })
 
     if (oauthError) {
@@ -88,11 +97,11 @@ export default function LoginPage() {
         // controls so cancelling the provider does not strand this screen.
         setLoadingProvider(null)
       } catch {
-        setError('Google sign-in could not be opened. Please try again or use email.')
+        setError(`${label} sign-in could not be opened. Please try again or use email.`)
         setLoadingProvider(null)
       }
     } else if (native) {
-      setError('Google sign-in could not be started. Please try again or use email.')
+      setError(`${label} sign-in could not be started. Please try again or use email.`)
       setLoadingProvider(null)
     }
   }
@@ -148,9 +157,21 @@ export default function LoginPage() {
             <p className="text-white/60 mt-3">Get back to your reps and state board.</p>
           </div>
 
+          {showMicrosoft && (
+            <button
+              type="button"
+              onClick={() => void handleOAuthLogin('azure')}
+              disabled={loadingProvider !== null}
+              className="auth-google-button"
+            >
+              <span aria-hidden="true"><MicrosoftMark /></span>
+              {loadingProvider === 'azure' ? 'Opening Microsoft...' : 'Continue with Microsoft'}
+            </button>
+          )}
+
           <button
             type="button"
-            onClick={handleGoogleLogin}
+            onClick={() => void handleOAuthLogin('google')}
             disabled={loadingProvider !== null}
             className="auth-google-button"
           >
@@ -198,6 +219,13 @@ export default function LoginPage() {
             <div className="auth-success" role="status">
               Check your email for the sign-in link.
             </div>
+          )}
+
+          {emailSent && (
+            <EmailCodeForm
+              email={email}
+              onVerified={() => window.location.assign(codeDestination())}
+            />
           )}
 
           {error && (

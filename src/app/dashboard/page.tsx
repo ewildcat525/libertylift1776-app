@@ -20,6 +20,7 @@ import MerchUnlockDialog from './MerchUnlockDialog'
 import NativeToday from './NativeToday'
 import ProfileHeader from './ProfileHeader'
 import ProgressChart from './ProgressChart'
+import CompanyCard from './CompanyCard'
 import RecruitCard from './RecruitCard'
 import SeasonCalendar from './SeasonCalendar'
 import StatsCard from './StatsCard'
@@ -128,6 +129,8 @@ export default function DashboardPage() {
             finalRank={data.finalRank}
             boardSize={data.boardSize}
           />
+
+          <CompanyCard userId={user.id} />
 
           {/* The Final Push: last-day blitz. Keyed to the user's total so the
               day board moves the moment their reps land. */}

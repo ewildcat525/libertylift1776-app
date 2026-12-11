@@ -6,6 +6,7 @@
 // columns. Both are corrected here, and only here, from the view and trigger
 // definitions in supabase/migrations.
 import type { Database as Generated } from './database.generated'
+import type { OrgEngagementReport, OrgLeaderboardRow, OrgOverview } from './companies'
 
 export type { Json } from './database.generated'
 
@@ -129,6 +130,23 @@ type GeneratedFunctions = Generated['public']['Functions']
 type FunctionOverrides = {
   get_community_progress: Simplify<
     Omit<GeneratedFunctions['get_community_progress'], 'Returns'> & { Returns: CommunityProgress }
+  >
+  // Company spaces (20261211120000_company_spaces.sql).
+  get_org_overview: Simplify<
+    Omit<GeneratedFunctions['get_org_overview'], 'Returns'> & { Returns: OrgOverview }
+  >
+  get_org_engagement_report: Simplify<
+    Omit<GeneratedFunctions['get_org_engagement_report'], 'Returns'> & { Returns: OrgEngagementReport }
+  >
+  // Left joins: a member may have no department, a profile no state yet.
+  get_org_leaderboard: Simplify<
+    Omit<GeneratedFunctions['get_org_leaderboard'], 'Returns'> & { Returns: OrgLeaderboardRow[] }
+  >
+  // null clears the caller's department.
+  set_my_org_department: Simplify<
+    Omit<GeneratedFunctions['set_my_org_department'], 'Args'> & {
+      Args: { p_department_id: string | null; p_slug: string }
+    }
   >
 }
 
