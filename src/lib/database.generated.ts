@@ -1494,6 +1494,10 @@ export type Database = {
         }
         Returns: string
       }
+      add_org_department: {
+        Args: { p_name: string; p_slug: string }
+        Returns: string
+      }
       calculate_pledge_amount: {
         Args: { p_total_pushups?: number; p_user_id: string }
         Returns: number
@@ -1501,6 +1505,14 @@ export type Database = {
       can_broadcast_everyone: { Args: { uid: string }; Returns: boolean }
       can_use_chat: { Args: never; Returns: boolean }
       can_use_public_contests: { Args: never; Returns: boolean }
+      claim_org_memberships: {
+        Args: never
+        Returns: {
+          name: string
+          role: string
+          slug: string
+        }[]
+      }
       clear_pushups_for_day: { Args: { p_day: string }; Returns: Json }
       compute_streaks:
         | { Args: { p_user_id: string }; Returns: Record<string, unknown> }
@@ -1516,6 +1528,39 @@ export type Database = {
           name: string
           participant_count: number
         }[]
+      }
+      get_org_department_board: {
+        Args: { p_season_year?: number; p_slug: string }
+        Returns: {
+          active_members: number
+          avg_per_member: number
+          department: string
+          department_id: string
+          members: number
+          total_pushups: number
+        }[]
+      }
+      get_org_engagement_report: {
+        Args: { p_season_year?: number; p_slug: string }
+        Returns: Json
+      }
+      get_org_leaderboard: {
+        Args: { p_season_year?: number; p_slug: string }
+        Returns: {
+          best_day: number
+          company_rank: number
+          current_streak: number
+          days_logged: number
+          department: string
+          display_name: string
+          state_code: string
+          total_pushups: number
+          user_id: string
+        }[]
+      }
+      get_org_overview: {
+        Args: { p_season_year?: number; p_slug: string }
+        Returns: Json
       }
       get_recruit_count: { Args: never; Returns: number }
       is_handle_allowed: { Args: { handle: string }; Returns: boolean }
@@ -1551,6 +1596,7 @@ export type Database = {
         }
         Returns: Json
       }
+      org_role: { Args: { p_org_id: string }; Returns: string }
       participant_count: { Args: never; Returns: number }
       recalculate_user_stats: {
         Args: { p_user_id: string }
@@ -1564,10 +1610,18 @@ export type Database = {
         Args: { p_season_year: number; p_user_id: string }
         Returns: undefined
       }
+      remove_org_department: {
+        Args: { p_department_id: string; p_slug: string }
+        Returns: undefined
+      }
       resolve_handle: { Args: { p_handle: string }; Returns: string }
       season_for_display: { Args: never; Returns: number }
       season_for_log_date: { Args: { p_logged_at: string }; Returns: number }
       season_for_logging: { Args: never; Returns: number }
+      set_my_org_department: {
+        Args: { p_department_id: string; p_slug: string }
+        Returns: undefined
+      }
     }
     Enums: {
       [_ in never]: never

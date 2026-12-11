@@ -8,6 +8,10 @@ import { generateDisplayName, savePendingSignup } from '@/lib/onboarding'
 import { captureReferralFromUrl, readReferral } from '@/lib/referral'
 import { catchUpPace, challengeDaysRemaining, isChallengeLive } from '@/lib/dates'
 import { isNativeApp, nativeAuthRedirect, openNativeOAuth } from '@/lib/native-auth'
+import { OAUTH_PROVIDER_LABEL, oauthOptions, type OAuthProvider } from '@/lib/auth-providers'
+import { canUseMicrosoftSignIn } from '@/lib/flags'
+import EmailCodeForm from '@/components/EmailCodeForm'
+import MicrosoftMark from '@/components/MicrosoftMark'
 
 const STATE_OPTIONS = Object.entries(US_STATES)
 
@@ -28,7 +32,7 @@ export default function SignupForm() {
   const [stateCode, setStateCode] = useState('')
   const [displayName, setDisplayName] = useState('LibertyLifter1776')
   const [nextPath, setNextPath] = useState('/dashboard')
-  const [loadingProvider, setLoadingProvider] = useState<'google' | 'email' | null>(null)
+  const [loadingProvider, setLoadingProvider] = useState<OAuthProvider | 'email' | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [emailSent, setEmailSent] = useState(false)
   const [isStateMenuOpen, setIsStateMenuOpen] = useState(false)
@@ -37,6 +41,7 @@ export default function SignupForm() {
   // prerendered HTML in sync with the first client render.
   const [catchUpReps, setCatchUpReps] = useState<number | null>(null)
   const statePickerRef = useRef<HTMLDivElement>(null)
+  const showMicrosoft = canUseMicrosoftSignIn()
   const supabase = createClient()
 
   const selectedState = stateCode ? US_STATES[stateCode] : null
@@ -163,10 +168,11 @@ export default function SignupForm() {
     return nextDisplayName
   }
 
-  const handleGoogleSignup = async () => {
+  const handleOAuthSignup = async (provider: OAuthProvider) => {
+    const label = OAUTH_PROVIDER_LABEL[provider]
     setError(null)
     setEmailSent(false)
-    setLoadingProvider('google')
+    setLoadingProvider(provider)
 
     const nextDisplayName = await validateDisplayName()
     if (!nextDisplayName) {
@@ -175,15 +181,12 @@ export default function SignupForm() {
     }
 
     persistPendingSignup(nextDisplayName)
-    track('signup_submitted', { method: 'google', referred: readReferral() ? 'yes' : 'no' })
+    track('signup_submitted', { method: provider === 'azure' ? 'microsoft' : 'google', referred: readReferral() ? 'yes' : 'no' })
 
     const native = isNativeApp()
     const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: getRedirectTo(),
-        skipBrowserRedirect: native,
-      },
+      provider,
+      options: oauthOptions(provider, getRedirectTo(), native),
     })
 
     if (oauthError) {
@@ -196,11 +199,11 @@ export default function SignupForm() {
         // controls so cancelling the provider does not strand this screen.
         setLoadingProvider(null)
       } catch {
-        setError('Google sign-in could not be opened. Please try again or use email.')
+        setError(`${label} sign-in could not be opened. Please try again or use email.`)
         setLoadingProvider(null)
       }
     } else if (native) {
-      setError('Google sign-in could not be started. Please try again or use email.')
+      setError(`${label} sign-in could not be started. Please try again or use email.`)
       setLoadingProvider(null)
     }
   }
@@ -364,9 +367,20 @@ export default function SignupForm() {
           )}
 
           <div className="auth-step-label auth-step-gap">Step 2</div>
+          {showMicrosoft && (
+            <button
+              type="button"
+              onClick={() => void handleOAuthSignup('azure')}
+              disabled={!stateCode || loadingProvider !== null}
+              className="auth-google-button"
+            >
+              <span aria-hidden="true"><MicrosoftMark /></span>
+              {loadingProvider === 'azure' ? 'Opening Microsoft...' : 'Continue with Microsoft'}
+            </button>
+          )}
           <button
             type="button"
-            onClick={handleGoogleSignup}
+            onClick={() => void handleOAuthSignup('google')}
             disabled={!stateCode || loadingProvider !== null}
             className="auth-google-button"
           >
@@ -414,6 +428,13 @@ export default function SignupForm() {
             <div className="auth-success" role="status">
               Check your email for the sign-in link. Your state and handle are waiting.
             </div>
+          )}
+
+          {emailSent && (
+            <EmailCodeForm
+              email={email}
+              onVerified={() => window.location.assign(nextPath)}
+            />
           )}
 
           {error && (
