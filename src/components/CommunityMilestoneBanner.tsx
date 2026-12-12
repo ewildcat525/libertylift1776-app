@@ -3,10 +3,8 @@
 import { useEffect, useState } from 'react'
 import { track } from '@vercel/analytics'
 import { createClient, CommunityMilestone, CommunityProgress, US_STATES } from '@/lib/supabase'
-import Fireworks from './Fireworks'
-import IwoJimaFlagRaising from './IwoJimaFlagRaising'
-import MoonLanding from './MoonLanding'
-import ArtemisEarthset from './ArtemisEarthset'
+import MilestoneCelebration from './celebrations/MilestoneCelebration'
+import { ARTEMIS_THRESHOLD, MOON_THRESHOLD, SUMMIT_THRESHOLD } from './celebrations/milestoneCopy'
 
 // Badge granted to whoever presses each milestone rep (see the
 // community_milestones migration). Used for the hero's congratulations copy.
@@ -18,17 +16,6 @@ const MILESTONE_BADGES: Record<number, string> = {
   252757: 'Farther Than Artemis II',
 }
 
-// 1,776 × 100 — the summit. This one gets the Iwo Jima flag raising
-// instead of fireworks, and flag-raising copy instead of bell-ringing.
-const SUMMIT_THRESHOLD = 177600
-
-// One push-up per mile to the moon. Gets the lunar flag plant.
-const MOON_THRESHOLD = 239000
-
-// One mile farther than the Artemis II crew flew from Earth (252,756 mi,
-// April 2026) — the rep that carries America past the farthest any human has
-// ever traveled. Gets the Orion "Earthset" scene with record-breaking copy.
-const ARTEMIS_THRESHOLD = 252757
 
 interface CommunityMilestoneBannerProps {
   // Current user, so the patriot who rang the bell gets the hero treatment.
@@ -143,60 +130,13 @@ export default function CommunityMilestoneBanner({
 
   return (
     <>
-      {celebrating &&
-        (celebrating.threshold === MOON_THRESHOLD ? (
-          <MoonLanding
-            onDone={() => setCelebrating(null)}
-            {...(userId && celebrating.hit_by === userId
-              ? {
-                  title: '🌕 YOU PLANTED THE FLAG 🌕',
-                  subtitle: `America's ${celebrating.threshold.toLocaleString()}th push-up was yours`,
-                }
-              : {
-                  title: `${celebrating.threshold.toLocaleString()} STRONG`,
-                  subtitle: 'One mile per rep, all the way to the moon',
-                })}
-          />
-        ) : celebrating.threshold === SUMMIT_THRESHOLD ? (
-          <IwoJimaFlagRaising
-            onDone={() => setCelebrating(null)}
-            {...(userId && celebrating.hit_by === userId
-              ? {
-                  title: '🇺🇸 YOU RAISED THE FLAG 🇺🇸',
-                  subtitle: `America's ${celebrating.threshold.toLocaleString()}th push-up was yours`,
-                }
-              : {
-                  title: `${celebrating.threshold.toLocaleString()} STRONG`,
-                  subtitle: 'The flag is up. Raised together, rep by rep.',
-                })}
-          />
-        ) : celebrating.threshold === ARTEMIS_THRESHOLD ? (
-          <ArtemisEarthset
-            onDone={() => setCelebrating(null)}
-            {...(userId && celebrating.hit_by === userId
-              ? {
-                  title: '🌘 YOU BROKE THE RECORD 🌘',
-                  subtitle: `America's ${celebrating.threshold.toLocaleString()}th push-up was yours`,
-                }
-              : {
-                  title: `🌘 ${celebrating.threshold.toLocaleString()} STRONG 🌘`,
-                  subtitle: 'Farther than any human has ever traveled',
-                })}
-          />
-        ) : (
-          <Fireworks
-            onDone={() => setCelebrating(null)}
-            {...(isHero
-              ? {
-                  title: '🔔 YOU RANG THE BELL 🔔',
-                  subtitle: `America's ${milestoneLabel}th push-up was yours`,
-                }
-              : {
-                  title: `🔔 ${milestoneLabel} STRONG 🔔`,
-                  subtitle: 'One nation. Every rep counted.',
-                })}
-          />
-        ))}
+      {celebrating && (
+        <MilestoneCelebration
+          threshold={celebrating.threshold}
+          hero={Boolean(userId && celebrating.hit_by === userId)}
+          onDone={() => setCelebrating(null)}
+        />
+      )}
 
       <div className={`card p-6 sm:p-8 ${className}`}>
         <div className="text-center">

@@ -30,3 +30,23 @@ export async function nativeRepLoggedFeedback() {
   const { Haptics, NotificationType } = await import('@capacitor/haptics')
   await Haptics.notification({ type: NotificationType.Success })
 }
+
+// A heavy thump for the beat a celebration lands on (the title slam, the
+// flag locking upright). Web gets a short vibration where the browser has
+// one; reduced-motion users get neither, since the haptic is part of the show.
+export async function celebrationHit(strength: 'heavy' | 'medium' = 'heavy') {
+  if (typeof window === 'undefined') return
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  if (isNativeApp()) {
+    try {
+      const { Haptics, ImpactStyle } = await import('@capacitor/haptics')
+      await Haptics.impact({ style: strength === 'heavy' ? ImpactStyle.Heavy : ImpactStyle.Medium })
+    } catch {
+      // Haptics plugin unavailable; the show goes on silently.
+    }
+    return
+  }
+  // Browsers refuse vibration before the user has interacted with the page.
+  const activated = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive ?? true
+  if (activated && typeof navigator.vibrate === 'function') navigator.vibrate(strength === 'heavy' ? 40 : 20)
+}

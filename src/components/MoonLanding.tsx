@@ -1,266 +1,233 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import CelebrationStage from './celebrations/CelebrationStage'
+import WavingFlag from './celebrations/WavingFlag'
 
-// Deterministic star field (no Math.random — keeps server and client
-// renders identical).
-const SKY_STARS = Array.from({ length: 46 }, (_, i) => ({
+// Deterministic star field (no Math.random, so server and client agree).
+const SKY_STARS = Array.from({ length: 70 }, (_, i) => ({
   cx: Math.round(((i * 137.5) % 1000) * 10) / 10,
-  cy: Math.round((((i * 89.7) % 320) + 10) * 10) / 10,
-  r: 0.7 + ((i * 7) % 12) / 10,
+  cy: Math.round((((i * 89.7) % 330) + 8) * 10) / 10,
+  r: 0.6 + ((i * 7) % 12) / 10,
   o: 0.3 + ((i * 13) % 55) / 100,
+  twinkle: i % 5 === 0,
 }))
 
-// The lunar flag hangs from a horizontal crossbar and keeps a frozen
-// ripple — the SMIL loop below just breathes that ripple slightly.
-const FLAG_W = 70
-const FLAG_H = 44
-const WAVE_A = `M0,0 L${FLAG_W},0 L${FLAG_W},${FLAG_H - 2} C${FLAG_W * 0.65},${FLAG_H + 3} ${FLAG_W * 0.3},${FLAG_H - 4} 0,${FLAG_H} Z`
-const WAVE_B = `M0,0 L${FLAG_W},0 L${FLAG_W},${FLAG_H + 1} C${FLAG_W * 0.65},${FLAG_H - 4} ${FLAG_W * 0.3},${FLAG_H + 3} 0,${FLAG_H} Z`
-const STRIPE_H = FLAG_H / 13
-const CANTON_W = 28
-const CANTON_H = STRIPE_H * 7
-const CANTON_STARS = Array.from({ length: 12 }, (_, i) => ({
-  cx: 4 + (i % 3) * 8 + (Math.floor(i / 3) % 2 === 1 ? 4 : 0),
-  cy: 4 + Math.floor(i / 3) * 5,
-}))
+// Regolith kicked up when the pole bites: horizontal drift, peak height,
+// delay (s), size. Low gravity, so the arcs are long and lazy.
+const DUST = Array.from({ length: 16 }, (_, i) => {
+  const side = i % 2 === 0 ? -1 : 1
+  return [side * (14 + ((i * 23) % 60)), 18 + ((i * 17) % 34), (i % 4) * 0.04, 1.4 + ((i * 3) % 4) * 0.5]
+})
 
-// Show length (matches the moonLandingScene keyframes) and the shorter
-// reduced-motion fade.
-const SHOW_MS = 9200
-const REDUCED_MS = 5000
+const SHOW_MS = 9600
+const PLANT_MS = 4300
 
 interface MoonLandingProps {
   /** Called once the flag is planted and the scene has faded out. */
   onDone: () => void
+  kicker?: string
   title?: string
   subtitle?: string
 }
 
 /**
- * The 239,000 milestone celebration: one push-up for every mile to the
- * moon. A lone astronaut beside the lunar module tilts the pole upright,
- * then Old Glory telescopes out along its crossbar — stiff and rippled,
- * like the real one. Earth watches from the black sky.
+ * The 239,000 milestone: one push-up for every mile to the moon. The camera
+ * eases in on Tranquility Base, the astronaut drives the pole into the
+ * regolith with a lazy low-gravity puff of dust, and Old Glory telescopes
+ * out along its crossbar, stiff and rippled like the real one, while Earth
+ * turns in the black.
  */
 export default function MoonLanding({
   onDone,
-  title = '🌕 THE EAGLE HAS LANDED 🌕',
-  subtitle = 'One mile per rep, all the way to the moon',
+  kicker = 'One push-up per mile',
+  title = 'The Eagle Has Landed',
+  subtitle = 'All the way to the moon.',
 }: MoonLandingProps) {
-  const onDoneRef = useRef(onDone)
-  onDoneRef.current = onDone
-  const [reducedMotion] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-
-  useEffect(() => {
-    // Reduced motion: globals.css swaps the plant for the finished pose
-    // with a gentle fade; we just cut the run time to match.
-    const timer = setTimeout(() => onDoneRef.current(), reducedMotion ? REDUCED_MS : SHOW_MS)
-    return () => clearTimeout(timer)
-  }, [reducedMotion])
-
   return (
-    <div className="fixed inset-0 z-[100] pointer-events-none moon-landing-scene" aria-hidden="true">
-      <svg
-        className="w-full h-full block"
-        viewBox="0 0 1000 640"
-        preserveAspectRatio="xMidYMax slice"
-      >
-        <defs>
-          <linearGradient id="ml-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#020308" />
-            <stop offset="0.75" stopColor="#05070f" />
-            <stop offset="1" stopColor="#0a0c16" />
-          </linearGradient>
-          <linearGradient id="ml-ground" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#585c68" />
-            <stop offset="0.5" stopColor="#484c58" />
-            <stop offset="1" stopColor="#33363f" />
-          </linearGradient>
-          <radialGradient id="ml-earthglow" cx="0.5" cy="0.5" r="0.5">
-            <stop offset="0" stopColor="#6fa8ff" stopOpacity="0.35" />
-            <stop offset="1" stopColor="#6fa8ff" stopOpacity="0" />
-          </radialGradient>
-          <clipPath id="ml-flagclip">
-            <path d={WAVE_A}>
-              {!reducedMotion && (
-                <animate
-                  attributeName="d"
-                  dur="2.2s"
-                  repeatCount="indefinite"
-                  calcMode="spline"
-                  keySplines="0.4 0 0.6 1; 0.4 0 0.6 1"
-                  values={`${WAVE_A}; ${WAVE_B}; ${WAVE_A}`}
-                />
-              )}
-            </path>
-          </clipPath>
-          <clipPath id="ml-earthclip">
-            <circle cx="230" cy="112" r="34" />
-          </clipPath>
-        </defs>
+    <CelebrationStage
+      onDone={onDone}
+      durationMs={SHOW_MS}
+      reducedDurationMs={5000}
+      titleAtMs={PLANT_MS}
+      placement="top"
+      kicker={kicker}
+      title={title}
+      subtitle={subtitle}
+      stat={{ value: 239000, label: 'miles to the moon' }}
+      className="celebration--moon"
+    >
+      {still => (
+        <svg className="scene-camera w-full h-full block" viewBox="0 0 1000 640" preserveAspectRatio="xMidYMax slice">
+          <defs>
+            <linearGradient id="ml-sky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#010207" />
+              <stop offset="0.75" stopColor="#04060d" />
+              <stop offset="1" stopColor="#0a0c16" />
+            </linearGradient>
+            <linearGradient id="ml-ground" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stopColor="#8a8e99" />
+              <stop offset="0.25" stopColor="#5d616d" />
+              <stop offset="1" stopColor="#24262e" />
+            </linearGradient>
+            <radialGradient id="ml-earthglow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0.55" stopColor="#6fa8ff" stopOpacity="0.4" />
+              <stop offset="1" stopColor="#6fa8ff" stopOpacity="0" />
+            </radialGradient>
+            <radialGradient id="ml-earthshade" cx="0.32" cy="0.36" r="0.75">
+              <stop offset="0.55" stopColor="#000" stopOpacity="0" />
+              <stop offset="1" stopColor="#000" stopOpacity="0.85" />
+            </radialGradient>
+            <linearGradient id="ml-foil" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stopColor="#fff3c4" stopOpacity="0" />
+              <stop offset="0.5" stopColor="#fff3c4" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#fff3c4" stopOpacity="0" />
+            </linearGradient>
+            <clipPath id="ml-earthclip">
+              <circle cx="230" cy="112" r="38" />
+            </clipPath>
+            <clipPath id="ml-foilclip">
+              <path d="M716,376 L804,376 L812,398 L812,412 L708,412 L708,398 Z" />
+            </clipPath>
+          </defs>
 
-        {/* The void */}
-        <rect x="0" y="0" width="1000" height="640" fill="url(#ml-sky)" />
-        <g fill="#ffffff">
-          {SKY_STARS.map((s, i) => (
-            <circle key={i} cx={s.cx} cy={s.cy} r={s.r} opacity={s.o} />
-          ))}
-        </g>
-
-        {/* Earth, a quarter million miles from home */}
-        <circle cx="230" cy="112" r="52" fill="url(#ml-earthglow)" />
-        <circle cx="230" cy="112" r="34" fill="#2f5fbe" />
-        <g clipPath="url(#ml-earthclip)">
-          <path d="M196,102 C210,94 224,100 236,94 C248,88 258,92 266,100 L266,78 L196,78 Z" fill="#e8eef7" opacity="0.85" />
-          <path d="M200,124 C214,118 228,126 242,120 C252,116 260,120 266,126 L266,136 C250,142 214,140 196,132 Z" fill="#e8eef7" opacity="0.7" />
-          <path d="M212,104 C220,108 230,106 236,112 C230,118 218,116 210,112 Z" fill="#3f8f5a" opacity="0.9" />
-          {/* Night-side terminator */}
-          <path d="M242,78 A34,34 0 0 1 242,146 A44,44 0 0 0 242,78 Z" fill="#020308" opacity="0.55" />
-        </g>
-
-        {/* Everything on the surface shifts left on portrait screens (see
-            .moon-landing-action in globals.css) so the lander stays in
-            frame; the terrain runs past the viewBox edges to cover it. */}
-        <g className="moon-landing-action">
-          {/* Mare, with a brighter horizon line where the sun grazes it */}
-          <path
-            d="M-120,640 L-120,436 C40,424 180,442 340,432 C500,422 660,440 810,430 C920,424 1060,436 1120,430 L1120,640 Z"
-            fill="url(#ml-ground)"
-          />
-          <path
-            d="M-120,436 C40,424 180,442 340,432 C500,422 660,440 810,430 C920,424 1060,436 1120,430"
-            fill="none"
-            stroke="#7c818f"
-            strokeWidth="2"
-            opacity="0.6"
-          />
-
-          {/* Craters and scattered regolith */}
-          <g fill="#2c2f38" opacity="0.55">
-            <ellipse cx="180" cy="480" rx="52" ry="12" />
-            <ellipse cx="420" cy="520" rx="34" ry="9" />
-            <ellipse cx="900" cy="500" rx="60" ry="13" />
-            <ellipse cx="660" cy="560" rx="44" ry="11" />
-            <ellipse cx="80" cy="590" rx="38" ry="10" />
-          </g>
-          <g fill="#6b7080" opacity="0.5">
-            <ellipse cx="180" cy="477" rx="52" ry="10" />
-            <ellipse cx="420" cy="517" rx="34" ry="7" />
-            <ellipse cx="900" cy="497" rx="60" ry="11" />
-            <ellipse cx="660" cy="557" rx="44" ry="9" />
-            <ellipse cx="80" cy="587" rx="38" ry="8" />
+          <rect x="0" y="0" width="1000" height="640" fill="url(#ml-sky)" />
+          <g fill="#fff">
+            {SKY_STARS.map((s, i) => (
+              <circle
+                key={i}
+                cx={s.cx}
+                cy={s.cy}
+                r={s.r}
+                opacity={s.o}
+                className={s.twinkle && !still ? 'scene-twinkle' : undefined}
+                style={s.twinkle ? { ['--d' as string]: `${(i % 7) * 0.4}s` } : undefined}
+              />
+            ))}
           </g>
 
-          {/* Bootprints between the lander and the flag */}
-          <g fill="#2c2f38" opacity="0.6">
-            <ellipse cx="640" cy="446" rx="7" ry="2.5" />
-            <ellipse cx="622" cy="452" rx="7" ry="2.5" />
-            <ellipse cx="604" cy="447" rx="7" ry="2.5" />
-          </g>
-
-          {/* The Eagle: gray ascent stage over the gold-mylar descent stage,
-              dimly sunlit so it reads against the black sky */}
-          <g>
-            {/* Ascent stage + hatch band and antenna */}
-            <path d="M736,336 L784,336 L792,352 L792,370 L728,370 L728,352 Z" fill="#2c313f" />
-            <path d="M736,336 L784,336 L788,344 L732,344 Z" fill="#3d4354" />
-            <rect x="726" y="370" width="68" height="6" fill="#232734" />
-            <line x1="760" y1="336" x2="760" y2="310" stroke="#2c313f" strokeWidth="2.5" />
-            <circle cx="760" cy="308" r="3.5" fill="#2c313f" />
-            {/* Descent stage in mylar foil */}
-            <path d="M716,376 L804,376 L812,398 L812,412 L708,412 L708,398 Z" fill="#6e5b28" />
-            <path d="M716,376 L804,376 L807,384 L713,384 Z" fill="#8a7434" />
-            {/* Legs and footpads */}
-            <g fill="#232734">
-              <line x1="716" y1="400" x2="686" y2="438" stroke="#232734" strokeWidth="5" strokeLinecap="round" />
-              <line x1="804" y1="400" x2="834" y2="438" stroke="#232734" strokeWidth="5" strokeLinecap="round" />
-              <line x1="730" y1="412" x2="716" y2="438" stroke="#232734" strokeWidth="4" strokeLinecap="round" />
-              <ellipse cx="686" cy="440" rx="12" ry="4" />
-              <ellipse cx="834" cy="440" rx="12" ry="4" />
-              <ellipse cx="716" cy="440" rx="9" ry="3.5" />
+          {/* Earth, a quarter million miles from home, turning slowly */}
+          <circle cx="230" cy="112" r="64" fill="url(#ml-earthglow)" />
+          <circle cx="230" cy="112" r="38" fill="#2a5cc0" />
+          <g clipPath="url(#ml-earthclip)">
+            <g className="ml-earth-spin">
+              {[0, 160].map(off => (
+                <g key={off} transform={`translate(${off}, 0)`}>
+                  <path d="M130,96 C150,88 168,98 182,92 C196,86 212,90 222,100 C216,112 196,116 184,110 C170,104 150,108 136,104 Z" fill="#3f8f5a" />
+                  <path d="M206,118 C218,112 236,116 246,126 C240,138 222,140 210,132 Z" fill="#4c9a5e" />
+                  <path d="M244,92 C254,86 270,90 276,100 C268,106 254,104 246,100 Z" fill="#6aa064" />
+                  <path d="M120,84 C150,76 190,86 220,80 C250,74 270,80 290,86 L290,78 L120,74 Z" fill="#eef3fa" opacity="0.85" />
+                  <path d="M150,128 C176,122 200,134 228,126 C252,120 272,128 290,124 L290,134 C260,142 200,142 150,136 Z" fill="#eef3fa" opacity="0.7" />
+                </g>
+              ))}
             </g>
-            {/* Engine bell */}
-            <path d="M748,412 L772,412 L778,426 L742,426 Z" fill="#1a1d28" />
+            <circle cx="230" cy="112" r="38" fill="url(#ml-earthshade)" />
           </g>
 
-          {/* Pole + Old Glory: tilts up from -30° about the base, then the
-              flag telescopes out along its crossbar */}
-          <g className="moon-landing-pole">
-            <line
-              x1="588"
-              y1="444"
-              x2="588"
-              y2="298"
-              stroke="#d8d3c4"
-              strokeWidth="3.5"
-              strokeLinecap="round"
+          <g className="moon-landing-action">
+            {/* Mare, with a sunlit horizon line */}
+            <path
+              d="M-120,640 L-120,436 C40,424 180,442 340,432 C500,422 660,440 810,430 C920,424 1060,436 1120,430 L1120,640 Z"
+              fill="url(#ml-ground)"
             />
-            <g transform="translate(590, 300)">
-              <g className="moon-landing-flag">
-                {/* Crossbar the flag hangs from */}
-                <line x1="0" y1="0" x2={FLAG_W} y2="0" stroke="#d8d3c4" strokeWidth="2.5" strokeLinecap="round" />
-                <g transform="translate(0, 1.5)">
-                  <g clipPath="url(#ml-flagclip)">
-                    {Array.from({ length: 13 }, (_, i) => (
-                      <rect
-                        key={i}
-                        x="0"
-                        y={i * STRIPE_H}
-                        width={FLAG_W}
-                        height={i === 12 ? STRIPE_H + 4 : STRIPE_H + 0.4}
-                        fill={i % 2 === 0 ? '#B22234' : '#f4f1e8'}
-                      />
-                    ))}
-                    <rect x="0" y="0" width={CANTON_W} height={CANTON_H} fill="#3C3B6E" />
-                    <g fill="#f4f1e8">
-                      {CANTON_STARS.map((s, i) => (
-                        <circle key={i} cx={s.cx} cy={s.cy} r="1.2" />
-                      ))}
-                    </g>
+            <path
+              d="M-120,436 C40,424 180,442 340,432 C500,422 660,440 810,430 C920,424 1060,436 1120,430"
+              fill="none"
+              stroke="#c4c8d2"
+              strokeWidth="1.6"
+              opacity="0.55"
+            />
+
+            {/* Craters: shadowed bowl with a lit far rim */}
+            {[[180, 480, 52], [420, 520, 34], [900, 500, 60], [660, 560, 44], [80, 590, 38], [300, 600, 24]].map(([cx, cy, r], i) => (
+              <g key={i}>
+                <ellipse cx={cx} cy={cy} rx={r} ry={r * 0.24} fill="#1d1f26" opacity="0.6" />
+                <path d={`M${cx - r},${cy} A${r},${r * 0.24} 0 0 0 ${cx + r},${cy}`} fill="none" stroke="#9a9eaa" strokeWidth="1.5" opacity="0.5" />
+              </g>
+            ))}
+
+            {/* Bootprints between the lander and the flag */}
+            <g fill="#2a2c34" opacity="0.7">
+              {[[640, 446], [622, 452], [604, 447], [660, 452], [678, 447]].map(([x, y], i) => (
+                <ellipse key={i} cx={x} cy={y} rx="6.5" ry="2.2" />
+              ))}
+            </g>
+
+            {/* The Eagle */}
+            <g>
+              <ellipse cx="760" cy="442" rx="96" ry="9" fill="#000" opacity="0.35" />
+              <path d="M736,336 L784,336 L792,352 L792,370 L728,370 L728,352 Z" fill="#3a3f4f" />
+              <path d="M736,336 L784,336 L788,344 L732,344 Z" fill="#5a6074" />
+              <path d="M740,348 L752,348 L750,358 L740,358 Z" fill="#141826" />
+              <rect x="726" y="370" width="68" height="6" fill="#262a38" />
+              <line x1="760" y1="336" x2="760" y2="310" stroke="#3a3f4f" strokeWidth="2.5" />
+              <circle cx="760" cy="308" r="3.5" fill="#5a6074" />
+              <path d="M716,376 L804,376 L812,398 L812,412 L708,412 L708,398 Z" fill="#8a6f26" />
+              <path d="M716,376 L804,376 L807,384 L713,384 Z" fill="#c9a24a" />
+              <g clipPath="url(#ml-foilclip)">
+                <rect className="ml-foil-shine" x="690" y="370" width="40" height="50" fill="url(#ml-foil)" />
+              </g>
+              <g stroke="#262a38" strokeLinecap="round">
+                <line x1="716" y1="400" x2="686" y2="438" strokeWidth="5" />
+                <line x1="804" y1="400" x2="834" y2="438" strokeWidth="5" />
+                <line x1="730" y1="412" x2="716" y2="438" strokeWidth="4" />
+              </g>
+              <g fill="#262a38">
+                <ellipse cx="686" cy="440" rx="12" ry="4" />
+                <ellipse cx="834" cy="440" rx="12" ry="4" />
+                <ellipse cx="716" cy="440" rx="9" ry="3.5" />
+              </g>
+              <path d="M748,412 L772,412 L778,426 L742,426 Z" fill="#1a1d28" />
+            </g>
+
+            {/* Pole + flag: tilts up from -30° about the base, then the flag
+                telescopes out along its crossbar */}
+            <g className="moon-landing-pole">
+              <line x1="588" y1="444" x2="588" y2="296" stroke="#e8e4d8" strokeWidth="3.5" strokeLinecap="round" />
+              <g transform="translate(590, 298)">
+                <g className="moon-landing-flag">
+                  <line x1="0" y1="0" x2="76" y2="0" stroke="#e8e4d8" strokeWidth="2.5" strokeLinecap="round" />
+                  <g transform="translate(0, 1.5)">
+                    <WavingFlag width={76} height={46} amplitude={1.6} period={3.2} strips={14} still={still} />
                   </g>
                 </g>
               </g>
             </g>
-          </g>
 
-          {/* The astronaut, planting it */}
-          <g fill="#0d0f18" stroke="#0d0f18" strokeLinecap="round">
-            {/* Life-support backpack */}
-            <rect x="518" y="360" width="20" height="34" rx="4" />
-            {/* Torso */}
-            <rect x="532" y="358" width="26" height="40" rx="10" />
-            {/* Helmet with gold visor glint */}
-            <circle cx="550" cy="348" r="12.5" />
-            <path d="M551,342 A9,9 0 0 1 559,351 L551,351 Z" fill="#c9a24a" stroke="none" opacity="0.9" />
-            {/* Legs — one striding back toward the lander */}
-            <path d="M540,396 L534,414 L528,440" fill="none" strokeWidth="10" />
-            <path d="M552,396 L558,418 L562,440" fill="none" strokeWidth="10" />
-            <ellipse cx="526" cy="442" rx="8" ry="3.5" stroke="none" />
-            <ellipse cx="564" cy="442" rx="8" ry="3.5" stroke="none" />
-            {/* Arms gripping the pole */}
-            <path d="M556,366 L574,354 L586,344" fill="none" strokeWidth="9" />
-            <path d="M556,376 L572,372 L585,366" fill="none" strokeWidth="9" />
-          </g>
-        </g>
-      </svg>
+            {/* Dust kicked up when the pole bites */}
+            {!still && (
+              <g fill="#b9bcc6">
+                {DUST.map(([dx, h, d, r], i) => (
+                  <g key={i} className="ml-dust" style={{ ['--dx' as string]: `${dx}px`, ['--d' as string]: `${d}s` }}>
+                    <circle className="ml-dust-dot" cx="588" cy="444" r={r} style={{ ['--h' as string]: `${-h}px` }} />
+                  </g>
+                ))}
+              </g>
+            )}
 
-      {/* Headline in the sky on landscape; on portrait it drops onto the
-          dark foreground below the scene. */}
-      <div className="absolute inset-x-0 top-[7%] portrait:top-auto portrait:bottom-[10%] flex justify-center px-4">
-        <div className="summit-banner text-center">
-          <div className="font-bebas text-5xl sm:text-7xl text-white drop-shadow-[0_0_25px_rgba(255,212,71,0.6)]">
-            {title}
-          </div>
-          <div className="mt-1 text-sm sm:text-base uppercase tracking-[0.3em] text-liberty-gold font-bold">
-            {subtitle}
-          </div>
-        </div>
-      </div>
-    </div>
+            {/* The astronaut */}
+            <g>
+              <ellipse cx="546" cy="443" rx="30" ry="4" fill="#000" opacity="0.35" />
+              <g fill="#d9dbe2" stroke="#d9dbe2" strokeLinecap="round">
+                <rect x="518" y="360" width="20" height="34" rx="4" fill="#b8bbc5" stroke="none" />
+                <rect x="532" y="358" width="26" height="40" rx="10" stroke="none" />
+                <circle cx="550" cy="348" r="12.5" stroke="none" />
+                <path d="M548,341 A9,9 0 0 1 560,351 L548,352 Z" fill="#d6a03c" stroke="none" />
+                <path d="M553,343 A5,5 0 0 1 558,347" fill="none" stroke="#fff6d8" strokeWidth="1.4" />
+                <path d="M540,396 L534,414 L528,440" fill="none" strokeWidth="10" />
+                <path d="M552,396 L558,418 L562,440" fill="none" strokeWidth="10" />
+                <path d="M556,366 L574,354 L586,344" fill="none" strokeWidth="9" />
+                <path d="M556,376 L572,372 L585,366" fill="none" strokeWidth="9" />
+              </g>
+              {/* Shadow side of the suit, away from the sun */}
+              <g fill="#7c808c" opacity="0.6">
+                <rect x="532" y="372" width="10" height="26" rx="5" />
+                <ellipse cx="526" cy="442" rx="8" ry="3.5" fill="#3a3c44" />
+                <ellipse cx="564" cy="442" rx="8" ry="3.5" fill="#3a3c44" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      )}
+    </CelebrationStage>
   )
 }

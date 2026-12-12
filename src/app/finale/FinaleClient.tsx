@@ -10,47 +10,38 @@ import { challengePhase, ChallengePhase, seasonForDisplay } from '@/lib/dates'
 import { useHallOpen } from '@/lib/useHallOpen'
 import { CHARITY_DONATE_URLS } from '@/lib/charities'
 import Navigation from '@/components/Navigation'
-import Fireworks from '@/components/Fireworks'
-import IwoJimaFlagRaising from '@/components/IwoJimaFlagRaising'
-import MoonLanding from '@/components/MoonLanding'
-import ArtemisEarthset from '@/components/ArtemisEarthset'
+import MilestoneCelebration from '@/components/celebrations/MilestoneCelebration'
 import { loadHallData, type FinalPushRow, type FinisherRow, type HallData, type StateRow } from './hallData'
 
 // The five one-of-a-kind community milestones and how each one replays.
 // Thresholds and badge ids match the community_milestones migrations.
-type Scene = 'fireworks' | 'summit' | 'moon' | 'artemis'
-
 const MILESTONE_META: Record<
   number,
-  { badge: string; icon: string; deed: string; story: string; scene: Scene }
+  { badge: string; icon: string; deed: string; story: string }
 > = {
   50000: {
     badge: 'Liberty Bell',
     icon: '🔔',
     deed: 'Rang the bell',
     story: "Pressed America's 50,000th push-up.",
-    scene: 'fireworks',
   },
   100000: {
     badge: 'Grand Union',
     icon: '🚩',
     deed: 'Carried the colors',
     story: "Pressed America's 100,000th push-up.",
-    scene: 'fireworks',
   },
   177600: {
     badge: 'Flag Raiser',
     icon: '🇺🇸',
     deed: 'Raised the flag',
     story: 'Pressed the 177,600th — 1,776, a hundred times over.',
-    scene: 'summit',
   },
   239000: {
     badge: 'The Eagle Has Landed',
     icon: '🌕',
     deed: 'Planted the flag on the moon',
     story: 'Pressed the 239,000th — one for every mile between Earth and the Sea of Tranquility.',
-    scene: 'moon',
   },
   252757: {
     badge: 'Farther Than Artemis II',
@@ -58,15 +49,12 @@ const MILESTONE_META: Record<
     deed: 'Broke the record',
     story:
       'Pressed the 252,757th — one mile farther than Artemis II flew, past the farthest any human has ever traveled.',
-    scene: 'artemis',
   },
 }
 
-// A replay in progress: which scene to mount and the overlay copy.
+// A replay in progress: the milestone whose scene to mount.
 interface Replay {
-  scene: Scene
-  title: string
-  subtitle: string
+  threshold: number
 }
 
 interface Trophy {
@@ -506,25 +494,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
     const meta = MILESTONE_META[threshold]
     if (!meta) return
     track('finale_replay', { threshold })
-    setReplaying({
-      scene: meta.scene,
-      title:
-        meta.scene === 'artemis'
-          ? `🌘 ${threshold.toLocaleString()} STRONG 🌘`
-          : meta.scene === 'moon'
-            ? `${threshold.toLocaleString()} STRONG`
-            : meta.scene === 'summit'
-              ? `${threshold.toLocaleString()} STRONG`
-              : `${meta.icon} ${threshold.toLocaleString()} STRONG ${meta.icon}`,
-      subtitle:
-        meta.scene === 'artemis'
-          ? 'Farther than any human has ever traveled'
-          : meta.scene === 'moon'
-            ? 'One mile per rep, all the way to the moon'
-            : meta.scene === 'summit'
-              ? 'The flag is up. Raised together, rep by rep.'
-              : 'One nation. Every rep counted.',
-    })
+    setReplaying({ threshold })
   }
 
   const joinNextYear = async (email: string) => {
@@ -679,32 +649,13 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
         <TrophyReveal trophy={activeTrophy} onClose={() => setActiveTrophy(null)} />
       )}
 
-      {replaying &&
-        (replaying.scene === 'summit' ? (
-          <IwoJimaFlagRaising
-            onDone={() => setReplaying(null)}
-            title={replaying.title}
-            subtitle={replaying.subtitle}
-          />
-        ) : replaying.scene === 'moon' ? (
-          <MoonLanding
-            onDone={() => setReplaying(null)}
-            title={replaying.title}
-            subtitle={replaying.subtitle}
-          />
-        ) : replaying.scene === 'artemis' ? (
-          <ArtemisEarthset
-            onDone={() => setReplaying(null)}
-            title={replaying.title}
-            subtitle={replaying.subtitle}
-          />
-        ) : (
-          <Fireworks
-            onDone={() => setReplaying(null)}
-            title={replaying.title}
-            subtitle={replaying.subtitle}
-          />
-        ))}
+      {replaying && (
+        <MilestoneCelebration
+          threshold={replaying.threshold}
+          hero={false}
+          onDone={() => setReplaying(null)}
+        />
+      )}
 
       <div
         className={`finale-page min-h-screen pt-24 pb-12 px-4 app-surface ${

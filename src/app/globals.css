@@ -307,26 +307,38 @@ textarea {
   @apply opacity-50 grayscale;
 }
 
-/* Pop-in for a badge earned during this session */
-@keyframes badgePop {
-  0% { transform: scale(0.5); opacity: 0; }
-  55% { transform: scale(1.1); }
-  75% { transform: scale(0.96); }
-  100% { transform: scale(1); opacity: 1; }
+/* A badge earned during this session flips in, takes a shine and glows. */
+.achievement.just-earned {
+  position: relative;
+  overflow: hidden;
+  animation: badgeFlipIn 0.8s cubic-bezier(0.25, 1.2, 0.35, 1) both,
+             badgeGlow 1.6s ease-in-out 0.8s 3;
+}
+
+.achievement.just-earned::after {
+  content: '';
+  position: absolute;
+  inset: -30%;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 240, 190, 0.5) 50%, transparent 60%);
+  transform: translateX(-120%);
+  animation: badgeShine 1s ease-in-out 0.7s both;
+  pointer-events: none;
+}
+
+@keyframes badgeFlipIn {
+  0% { opacity: 0; transform: perspective(500px) rotateY(-100deg) scale(0.7); }
+  65% { opacity: 1; transform: perspective(500px) rotateY(12deg) scale(1.06); }
+  100% { opacity: 1; transform: perspective(500px) rotateY(0) scale(1); }
 }
 
 @keyframes badgeGlow {
   0%, 100% { box-shadow: 0 0 22px rgba(212, 175, 55, 0.12), inset 0 0 22px rgba(212, 175, 55, 0.05); }
-  50% { box-shadow: 0 0 34px rgba(212, 175, 55, 0.45), inset 0 0 22px rgba(212, 175, 55, 0.12); }
-}
-
-.achievement.just-earned {
-  animation: badgePop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) both,
-             badgeGlow 1.6s ease-in-out 0.7s 3;
+  50% { box-shadow: 0 0 38px rgba(212, 175, 55, 0.5), inset 0 0 22px rgba(212, 175, 55, 0.14); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .achievement.just-earned {
+  .achievement.just-earned,
+  .achievement.just-earned::after {
     animation: none;
   }
 }
@@ -2524,75 +2536,356 @@ textarea {
   animation: countUp 0.5s ease-out forwards;
 }
 
-/* Confetti burst for achievements */
-@keyframes confetti {
-  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-  100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+/* ───────────────────────── Milestone celebrations ─────────────────────────
+   Shared stage (CelebrationStage.tsx) plus the four scenes. Everything that
+   moves is transform or opacity so it stays on the compositor on phones.
+   --title-at (the landing beat) and --run (full show length) are set on the
+   stage by the component. */
+.celebration-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  cursor: pointer;
+  background: #04050a;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  animation: celebrationIn 0.45s ease-out both;
 }
 
-/* July 4th fireworks banner */
-@keyframes fireworksBanner {
-  0% { opacity: 0; transform: scale(0.6); }
-  8% { opacity: 1; transform: scale(1.05); }
-  12% { transform: scale(1); }
-  80% { opacity: 1; transform: scale(1); }
-  100% { opacity: 0; transform: scale(1.08); }
+.celebration--fireworks {
+  background: transparent;
 }
 
-.fireworks-banner {
-  animation: fireworksBanner 6.5s ease-out forwards;
+.celebration-stage--exit {
+  animation: celebrationOut 0.42s ease-in forwards;
 }
 
-/* Scrim behind the fireworks so the banner and bursts read against dark,
-   not against whatever the page has at that scroll position. Runs a beat
-   longer than the banner and is fully faded by the time the last particles
-   die and the overlay unmounts (~8s). */
-.fireworks-backdrop {
-  background: #05070f;
+@keyframes celebrationIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes celebrationOut {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+.celebration-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 90% 60% at 50% 32%, rgba(28, 30, 70, 0.78), transparent 70%),
+    rgba(4, 5, 12, 0.94);
+}
+
+.celebration-art {
+  position: absolute;
+  inset: 0;
+}
+
+/* Slow push-in on the scene art, the whole length of the show. */
+.scene-camera {
+  transform-origin: 60% 58%;
+  animation: sceneCamera var(--run) cubic-bezier(0.3, 0, 0.25, 1) both;
+}
+
+@keyframes sceneCamera {
+  from { transform: scale(1); }
+  to { transform: scale(1.085); }
+}
+
+.celebration-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0, 0, 0, 0.62) 100%);
+  pointer-events: none;
+}
+
+.celebration-grain {
+  position: absolute;
+  inset: -50%;
+  opacity: 0.07;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  animation: celebrationGrain 0.6s steps(3) infinite;
+}
+
+@keyframes celebrationGrain {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-3%, 2%); }
+  66% { transform: translate(2%, -3%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Letterbox bars slide in for the show and back out at the end. */
+.celebration-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: min(7vh, 64px);
+  background: #000;
+  pointer-events: none;
+  animation: celebrationBarTop var(--run) cubic-bezier(0.6, 0, 0.2, 1) both;
+}
+
+.celebration-bar--top {
+  top: 0;
+}
+
+.celebration-bar--bottom {
+  bottom: 0;
+  animation-name: celebrationBarBottom;
+}
+
+@keyframes celebrationBarTop {
+  0% { transform: translateY(-100%); }
+  7%, 94% { transform: translateY(0); }
+  100% { transform: translateY(-100%); }
+}
+
+@keyframes celebrationBarBottom {
+  0% { transform: translateY(100%); }
+  7%, 94% { transform: translateY(0); }
+  100% { transform: translateY(100%); }
+}
+
+/* The lockup: odometer, kicker, slammed headline, rule, subtitle. */
+.celebration-lockup {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding: 0 max(6vw, 1rem);
+  text-align: center;
+  pointer-events: none;
+  bottom: calc(min(7vh, 64px) + max(4vh, var(--safe-area-bottom, 0px)) + 0.75rem);
+}
+
+.celebration-stage--center .celebration-lockup {
+  bottom: auto;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.celebration-stage--top .celebration-lockup {
+  bottom: auto;
+  top: calc(min(7vh, 64px) + 3vh + var(--safe-area-top, 0px));
+}
+
+/* Landscape screens are short: keep the headline from burying the art. */
+@media (orientation: landscape) {
+  .celebration-stage .celebration-title {
+    font-size: clamp(2.6rem, min(14vw, 11vh), 9.5rem);
+  }
+  .celebration-stage .celebration-stat b {
+    font-size: clamp(2rem, min(9vw, 8vh), 5.5rem);
+  }
+}
+
+/* A burst of light behind the headline on the landing beat. */
+.celebration-lockup::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 55%;
+  width: min(120vw, 1100px);
+  height: min(70vw, 520px);
+  transform: translate(-50%, -50%) scale(0.4);
+  background: radial-gradient(ellipse at center, rgba(255, 210, 120, 0.42), rgba(178, 34, 52, 0.16) 40%, transparent 68%);
   opacity: 0;
-  animation: fireworksBackdrop 8s ease-in-out forwards;
+  z-index: -1;
+  animation: celebrationImpact 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) var(--title-at) both;
 }
 
-@keyframes fireworksBackdrop {
-  0% { opacity: 0; }
-  5% { opacity: 0.78; }
-  80% { opacity: 0.78; }
-  100% { opacity: 0; }
+@keyframes celebrationImpact {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  18% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0.45; transform: translate(-50%, -50%) scale(1.1); }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .fireworks-banner {
-    animation: fireworksBannerFade 4s ease-out forwards;
-  }
-  /* Banner-only mode unmounts at 4s; keep the scrim on the same clock. */
-  .fireworks-backdrop {
-    animation-duration: 4s;
-  }
+.celebration-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 0.35rem;
+  animation: celebrationRise 0.6s cubic-bezier(0.2, 0.9, 0.3, 1) calc(var(--title-at) - 900ms) both;
 }
 
-@keyframes fireworksBannerFade {
-  0% { opacity: 0; }
-  15% { opacity: 1; }
-  85% { opacity: 1; }
-  100% { opacity: 0; }
+.celebration-stat b {
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 9vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: 0.02em;
+  color: #ffd86b;
+  text-shadow: 0 0 28px rgba(255, 200, 61, 0.45);
 }
 
-/* Iwo Jima flag raising — the 177,600 community milestone.
-   The scene fades in, six silhouettes walk the pole up from -58°,
-   Old Glory unfurls at the top, then the whole thing fades out. */
-.flag-raising-scene {
-  animation: flagRaisingScene 9.2s ease-in-out forwards;
+.celebration-stat span {
+  font-size: clamp(0.65rem, 1.5vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
 }
 
-@keyframes flagRaisingScene {
-  0% { opacity: 0; }
-  5% { opacity: 1; }
-  92% { opacity: 1; }
-  100% { opacity: 0; }
+.celebration-kicker {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 0.3rem 0.75rem;
+  background: #b22234;
+  color: #fff;
+  font-size: clamp(0.68rem, 1.6vw, 0.9rem);
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  transform-origin: left center;
+  animation: celebrationKicker 0.5s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--title-at) - 120ms) both;
 }
 
-/* On portrait screens the slice crop shows only the middle of the scene,
-   so slide the summit action left to keep the pole and flag in frame. */
+@keyframes celebrationKicker {
+  from { opacity: 0; clip-path: inset(0 100% 0 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+
+.celebration-title {
+  margin: 0;
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  font-size: clamp(3.4rem, 14vw, 9.5rem);
+  line-height: 0.86;
+  letter-spacing: 0.012em;
+  color: #fff;
+  text-transform: uppercase;
+  text-shadow: 0 6px 34px rgba(0, 0, 0, 0.65);
+  overflow-wrap: anywhere;
+}
+
+.celebration-title span {
+  display: inline-block;
+  margin: 0 0.12em;
+  animation: celebrationSlam 0.62s cubic-bezier(0.18, 1.3, 0.35, 1) calc(var(--title-at) + var(--i) * 85ms) both;
+}
+
+@keyframes celebrationSlam {
+  0% { opacity: 0; transform: scale(2.6) translateY(-6%); }
+  45% { opacity: 1; }
+  62% { transform: scale(0.95) translateY(0); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.celebration-rule {
+  width: min(360px, 60vw);
+  height: 3px;
+  margin: 0.7rem auto 0.6rem;
+  background: linear-gradient(90deg, transparent, #d4af37 18%, #fff3c4 50%, #d4af37 82%, transparent);
+  transform: scaleX(0);
+  animation: celebrationRule 0.7s cubic-bezier(0.7, 0, 0.2, 1) calc(var(--title-at) + 260ms) both;
+}
+
+@keyframes celebrationRule {
+  to { transform: scaleX(1); }
+}
+
+.celebration-subtitle {
+  max-width: 34rem;
+  margin: 0 auto;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.35;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+  animation: celebrationRise 0.6s ease-out calc(var(--title-at) + 420ms) both;
+}
+
+@keyframes celebrationRise {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.celebration-skip {
+  position: absolute;
+  right: max(1rem, var(--safe-area-right, 0px));
+  bottom: max(0.85rem, var(--safe-area-bottom, 0px));
+  z-index: 2;
+  padding: 0.4rem 0.6rem;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  animation: celebrationRise 0.5s ease-out 1.4s both;
+}
+
+.celebration-skip:focus-visible {
+  outline: 2px solid #d4af37;
+  outline-offset: 2px;
+  color: #fff;
+}
+
+/* Reduced motion: a still poster that fades in, holds, and fades out. */
+.celebration-stage--still .scene-camera,
+.celebration-stage--still .celebration-grain,
+.celebration-stage--still .celebration-bar {
+  animation: none;
+}
+
+.celebration-stage--still .celebration-bar {
+  display: none;
+}
+
+.celebration-stage--still .celebration-lockup::before {
+  animation: none;
+  opacity: 0.4;
+  transform: translate(-50%, -50%);
+}
+
+.celebration-stage--still .celebration-stat,
+.celebration-stage--still .celebration-kicker,
+.celebration-stage--still .celebration-title span,
+.celebration-stage--still .celebration-subtitle,
+.celebration-stage--still .celebration-skip {
+  animation: celebrationIn 0.5s ease-out both;
+}
+
+.celebration-stage--still .celebration-rule {
+  animation: none;
+  transform: none;
+}
+
+.celebration-stage--still * {
+  transition: none !important;
+}
+
+/* Waving flag (WavingFlag.tsx): strips ride a phase-shifted wave. */
+.waving-flag-strip {
+  animation: flagWave var(--period) ease-in-out var(--delay) infinite;
+}
+
+.waving-flag-shade {
+  opacity: 0;
+  animation: flagShade var(--period) ease-in-out var(--shade-delay) infinite;
+}
+
+@keyframes flagWave {
+  0%, 100% { transform: translateY(calc(var(--a) * -1px)); }
+  50% { transform: translateY(calc(var(--a) * 1px)); }
+}
+
+@keyframes flagShade {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 0.34; }
+}
+
+.waving-flag--still .waving-flag-strip,
+.waving-flag--still .waving-flag-shade {
+  animation: none;
+}
+
+/* Iwo Jima — the 177,600 milestone. Dawn breaks, the pole goes up in
+   heaves from -58°, locks at 4.9s with a flash of sunrise, and the flag
+   catches the wind. */
 @media (orientation: portrait) {
   .flag-raising-action {
     transform-box: view-box;
@@ -2602,127 +2895,696 @@ textarea {
 
 .flag-raising-pole {
   transform-box: view-box;
-  /* Pivot on the pole's base at (640,358) in the scene's viewBox. */
   transform-origin: 640px 358px;
-  animation: flagRaisingRaise 4.2s cubic-bezier(0.33, 0, 0.15, 1) 0.9s both;
+  animation: flagRaisingRaise 4.1s cubic-bezier(0.45, 0, 0.2, 1) 0.8s both;
 }
 
 @keyframes flagRaisingRaise {
   0% { transform: rotate(-58deg); }
-  82% { transform: rotate(2deg); }
+  22% { transform: rotate(-52deg); }
+  30% { transform: rotate(-49deg); }
+  55% { transform: rotate(-30deg); }
+  63% { transform: rotate(-26deg); }
+  86% { transform: rotate(1.8deg); }
   100% { transform: rotate(0deg); }
 }
 
 .flag-raising-flag {
   transform-box: fill-box;
   transform-origin: left center;
-  animation: flagRaisingUnfurl 1.6s ease-out 3.8s both;
+  animation: flagUnfurl 1.6s cubic-bezier(0.2, 0.9, 0.3, 1) 3.3s both;
 }
 
-@keyframes flagRaisingUnfurl {
-  0% { transform: scaleX(0.07); }
+@keyframes flagUnfurl {
+  0% { transform: scaleX(0.05); }
   70% { transform: scaleX(1.04); }
   100% { transform: scaleX(1); }
 }
 
-.summit-banner {
-  animation: fireworksBanner 9.2s ease-out forwards;
+.ij-team {
+  animation: ijTeam 4.1s cubic-bezier(0.45, 0, 0.2, 1) 0.8s both;
 }
 
-/* Moon landing — the 239,000 community milestone (one push-up per mile
-   to the moon). Same choreography as the Iwo Jima scene: fade in, tilt
-   the pole upright, telescope the flag out along its crossbar, fade out. */
-.moon-landing-scene {
-  animation: flagRaisingScene 9.2s ease-in-out forwards;
+@keyframes ijTeam {
+  from { transform: translateX(-4px); }
+  to { transform: translateX(8px); }
 }
 
+.ij-sun {
+  animation: ijSun var(--run) cubic-bezier(0.2, 0.7, 0.3, 1) both;
+}
+
+@keyframes ijSun {
+  from { transform: translateY(110px); opacity: 0.55; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.ij-rays {
+  opacity: 0;
+  animation: ijRays var(--run) ease-out both;
+}
+
+@keyframes ijRays {
+  0%, 15% { opacity: 0; transform: rotate(-5deg); }
+  55% { opacity: 1; }
+  100% { opacity: 0.85; transform: rotate(5deg); }
+}
+
+.ij-stars {
+  animation: ijStars var(--run) ease-in both;
+}
+
+@keyframes ijStars {
+  to { opacity: 0.15; }
+}
+
+.ij-rim {
+  animation: ijRim var(--run) ease-out both;
+}
+
+@keyframes ijRim {
+  0% { opacity: 0.1; }
+  52% { opacity: 0.85; }
+  100% { opacity: 0.6; }
+}
+
+.ij-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ijSmoke 7s ease-in-out var(--d) both;
+}
+
+@keyframes ijSmoke {
+  0% { opacity: 0; transform: translateX(0) scale(0.8); }
+  30% { opacity: 1; }
+  100% { opacity: 0.35; transform: translateX(60px) scale(1.35); }
+}
+
+.ij-flash {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: ijFlash 1.8s cubic-bezier(0.2, 0.9, 0.3, 1) 4.75s both;
+}
+
+@keyframes ijFlash {
+  0% { opacity: 0; transform: scale(0.3); }
+  20% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0.35; transform: scale(1.25); }
+}
+
+.ij-ember {
+  opacity: 0;
+  animation: ijEmber 3.2s ease-out var(--d) both;
+}
+
+@keyframes ijEmber {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), -230px); }
+}
+
+/* Moon landing — the 239,000 milestone. The pole bites at 4.0s, dust
+   arcs out in low gravity, and the flag telescopes along its crossbar. */
 @media (orientation: portrait) {
   .moon-landing-action {
     transform-box: view-box;
-    transform: translateX(-170px);
+    transform: translateX(-150px);
   }
 }
 
 .moon-landing-pole {
   transform-box: view-box;
-  /* Pivot on the pole's base at (588,444) in the scene's viewBox. */
   transform-origin: 588px 444px;
-  animation: moonLandingPlant 3s cubic-bezier(0.33, 0, 0.2, 1) 1s both;
+  animation: moonLandingPlant 3s cubic-bezier(0.4, 0, 0.2, 1) 1s both;
 }
 
 @keyframes moonLandingPlant {
-  0% { transform: rotate(-30deg); }
-  85% { transform: rotate(1.5deg); }
-  100% { transform: rotate(0deg); }
+  0% { transform: translateY(-6px) rotate(-30deg); }
+  78% { transform: translateY(-3px) rotate(1.5deg); }
+  88% { transform: translateY(2px) rotate(0.4deg); }
+  100% { transform: translateY(0) rotate(0deg); }
 }
 
 .moon-landing-flag {
   transform-box: fill-box;
   transform-origin: left top;
-  animation: flagRaisingUnfurl 1.8s ease-out 3.9s both;
+  animation: flagUnfurl 1.4s cubic-bezier(0.2, 0.9, 0.3, 1) 4.1s both;
 }
 
-/* Artemis II Earthset — the 252,757 community milestone (one mile farther
-   than the crew flew from Earth, past the farthest any human has traveled).
-   Orion coasts up and out of frame while a crescent Earth sets behind the
-   Moon's limb, then the whole scene fades. */
-.artemis-scene {
-  animation: flagRaisingScene 9.2s ease-in-out forwards;
+.ml-dust {
+  animation: mlDustX 2.6s linear calc(3.95s + var(--d)) both;
 }
 
-/* Orion drifts diagonally across the void — the record-setting coast. */
+.ml-dust-dot {
+  opacity: 0;
+  animation: mlDustY 2.6s calc(3.95s + var(--d)) both;
+}
+
+@keyframes mlDustX {
+  from { transform: translateX(0); }
+  to { transform: translateX(var(--dx)); }
+}
+
+@keyframes mlDustY {
+  0% { opacity: 0; transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+  6% { opacity: 0.9; }
+  45% { transform: translateY(var(--h)); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4); }
+  100% { opacity: 0; transform: translateY(4px); }
+}
+
+.ml-earth-spin {
+  animation: mlEarthSpin var(--run) linear both;
+}
+
+@keyframes mlEarthSpin {
+  from { transform: translateX(0); }
+  to { transform: translateX(-48px); }
+}
+
+.ml-foil-shine {
+  animation: mlFoil var(--run) ease-in-out both;
+}
+
+@keyframes mlFoil {
+  0%, 14% { transform: translateX(0); }
+  34%, 100% { transform: translateX(150px); }
+}
+
+.scene-twinkle {
+  animation: sceneTwinkle 2.4s ease-in-out var(--d) infinite;
+}
+
+@keyframes sceneTwinkle {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 0.2; }
+}
+
+/* On portrait the slice crop would cut off Earth and Orion, so the action
+   pulls back to fit both. */
+@media (orientation: portrait) {
+  .artemis-action {
+    transform-box: view-box;
+    transform-origin: 500px 300px;
+    transform: translateY(90px) scale(0.64);
+  }
+}
+
+/* Artemis II Earthset — the 252,757 milestone. Earth sinks behind the
+   far-side limb; as the last sliver goes (5.6s) the corona flares, a
+   streak crosses the lens and the record lands. */
 .artemis-orion {
   transform-box: view-box;
-  animation: artemisDrift 9.2s ease-in-out both;
+  animation: artemisDrift var(--run) ease-in-out both;
 }
 
 @keyframes artemisDrift {
-  0% { transform: translate(20px, 30px) rotate(-1.5deg); }
-  100% { transform: translate(-16px, -26px) rotate(1deg); }
+  0% { transform: translate(26px, 36px) rotate(-1.5deg); }
+  100% { transform: translate(-22px, -32px) rotate(1deg); }
 }
 
-/* Earthset: the crescent slides down and tucks behind the Moon's limb. */
 .artemis-earth {
-  transform-box: view-box;
-  animation: artemisEarthset 9.2s ease-in-out both;
+  animation: artemisEarthset var(--run) both;
 }
 
 @keyframes artemisEarthset {
-  0% { transform: translateY(-6px); }
-  100% { transform: translateY(122px); }
+  0% { transform: translateY(-8px); animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1); }
+  57%, 100% { transform: translateY(178px); }
 }
 
-/* A slow specular flare crossing a solar array. */
+.ar-corona {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: arCorona var(--run) both;
+}
+
+@keyframes arCorona {
+  0%, 50% { opacity: 0; transform: scale(0.35); }
+  58% { opacity: 1; transform: scale(1.15); }
+  72% { opacity: 0.8; transform: scale(0.95); }
+  100% { opacity: 0.6; transform: scale(1); }
+}
+
+.ar-streak {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: arStreak var(--run) both;
+}
+
+@keyframes arStreak {
+  0%, 54% { opacity: 0; transform: scaleX(0.2); }
+  59% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0.25; transform: scaleX(1.1); }
+}
+
+.ar-limb-glow {
+  animation: arLimb var(--run) both;
+}
+
+@keyframes arLimb {
+  0%, 52% { opacity: 0; }
+  60% { opacity: 0.9; }
+  100% { opacity: 0.45; }
+}
+
+.ar-stars-far {
+  animation: arStarsFar var(--run) linear both;
+}
+
+.ar-stars-near {
+  animation: arStarsNear var(--run) linear both;
+}
+
+@keyframes arStarsFar {
+  to { transform: translate(-10px, 4px); }
+}
+
+@keyframes arStarsNear {
+  to { transform: translate(-34px, 12px); }
+}
+
+.ar-engine {
+  animation: arEngine 0.16s ease-in-out infinite alternate;
+}
+
+@keyframes arEngine {
+  from { opacity: 0.45; }
+  to { opacity: 0.85; }
+}
+
+.ar-rcs {
+  transform-box: fill-box;
+  transform-origin: center;
+  opacity: 0;
+  animation: arRcs 0.8s ease-out var(--d) both;
+}
+
+@keyframes arRcs {
+  0% { opacity: 0; transform: translateX(0) scale(0.4); }
+  20% { opacity: 0.9; }
+  100% { opacity: 0; transform: translateX(var(--dx)) scale(2.4); }
+}
+
 .artemis-glint {
   transform-box: fill-box;
   transform-origin: left center;
   opacity: 0;
-  animation: artemisGlint 9.2s ease-in-out both;
+  animation: artemisGlint var(--run) ease-in-out both;
 }
 
 @keyframes artemisGlint {
-  0%, 100% { opacity: 0; transform: scaleX(0.15); }
-  42% { opacity: 0; transform: scaleX(0.15); }
-  55% { opacity: 0.55; transform: scaleX(1); }
+  0%, 40%, 100% { opacity: 0; transform: scaleX(0.15); }
+  56% { opacity: 0.6; transform: scaleX(1); }
   70% { opacity: 0; transform: scaleX(0.15); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /* Show the resting pose — flag already raised/planted — with a fade. */
-  .flag-raising-scene,
-  .moon-landing-scene,
-  .artemis-scene,
-  .summit-banner {
-    animation: fireworksBannerFade 5s ease-out forwards;
-  }
-  .flag-raising-pole,
-  .flag-raising-flag,
-  .moon-landing-pole,
-  .moon-landing-flag,
-  .artemis-orion,
-  .artemis-earth,
-  .artemis-glint {
+  /* Belt and braces for the still poster: every scene holds its end pose. */
+  .celebration-stage .flag-raising-pole,
+  .celebration-stage .flag-raising-flag,
+  .celebration-stage .ij-team,
+  .celebration-stage .ij-sun,
+  .celebration-stage .ij-stars,
+  .celebration-stage .ij-rim,
+  .celebration-stage .moon-landing-pole,
+  .celebration-stage .moon-landing-flag,
+  .celebration-stage .ml-earth-spin,
+  .celebration-stage .ml-foil-shine,
+  .celebration-stage .artemis-orion,
+  .celebration-stage .ar-stars-far,
+  .celebration-stage .ar-stars-near,
+  .celebration-stage .ar-engine,
+  .celebration-stage .artemis-glint,
+  .celebration-stage .scene-camera,
+  .celebration-stage .celebration-grain {
     animation: none;
+  }
+  .celebration-stage .ij-rays { animation: none; opacity: 0.85; }
+  .celebration-stage .ij-flash { animation: none; opacity: 0.35; }
+  .celebration-stage .artemis-earth { animation: none; transform: translateY(150px); }
+  .celebration-stage .ar-corona { animation: none; opacity: 0.6; }
+  .celebration-stage .ar-streak { animation: none; opacity: 0.25; }
+  .celebration-stage .ar-limb-glow { animation: none; opacity: 0.45; }
+}
+
+/* Badge unlock medal toast (BadgeUnlockToast.tsx) */
+.badge-toast-wrap {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: calc(var(--safe-area-top) + 4.75rem);
+  z-index: 95;
+  display: flex;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+
+.badge-toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: min(100%, 26rem);
+  padding: 0.85rem 1.1rem 0.85rem 0.85rem;
+  text-align: left;
+  color: #fff;
+  background:
+    linear-gradient(100deg, rgba(212, 175, 55, 0.16), transparent 45%),
+    rgba(10, 12, 26, 0.96);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-left: 4px solid #b22234;
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55), 0 0 40px rgba(212, 175, 55, 0.15);
+  animation: badgeToastIn 0.6s cubic-bezier(0.2, 1.25, 0.35, 1) both;
+}
+
+.badge-toast--leaving {
+  animation: badgeToastOut 0.38s cubic-bezier(0.6, 0, 0.8, 0.4) forwards;
+}
+
+@keyframes badgeToastIn {
+  from { opacity: 0; transform: translateY(-120%) scale(0.92); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes badgeToastOut {
+  to { opacity: 0; transform: translateY(-60%) scale(0.96); }
+}
+
+.badge-toast-medal {
+  position: relative;
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  perspective: 400px;
+}
+
+.badge-toast-rays {
+  position: absolute;
+  inset: -0.9rem;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 216, 107, 0.4) 0 8deg, transparent 8deg 24deg);
+  -webkit-mask: radial-gradient(circle, #000 30%, transparent 70%);
+  mask: radial-gradient(circle, #000 30%, transparent 70%);
+  opacity: 0;
+  animation: badgeRays 3.6s linear 0.35s both;
+}
+
+@keyframes badgeRays {
+  0% { opacity: 0; transform: rotate(0deg) scale(0.6); }
+  15% { opacity: 1; transform: rotate(20deg) scale(1); }
+  100% { opacity: 0.5; transform: rotate(120deg) scale(1); }
+}
+
+.badge-toast-coin {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, #e2b84a 38%, #9c7420 75%, #6e4f12);
+  box-shadow: inset 0 0 0 3px rgba(255, 243, 196, 0.55), inset 0 -6px 12px rgba(0, 0, 0, 0.35), 0 4px 16px rgba(0, 0, 0, 0.5);
+  animation: badgeCoinFlip 0.9s cubic-bezier(0.25, 1, 0.35, 1) 0.15s both;
+}
+
+/* A light sweep across the coin once it lands */
+.badge-toast-coin::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.85) 50%, transparent 62%);
+  transform: translateX(-120%);
+  animation: badgeShine 0.9s ease-in-out 0.95s both;
+}
+
+@keyframes badgeCoinFlip {
+  0% { opacity: 0; transform: rotateY(-540deg) scale(0.4); }
+  60% { opacity: 1; transform: rotateY(-20deg) scale(1.12); }
+  100% { opacity: 1; transform: rotateY(0) scale(1); }
+}
+
+@keyframes badgeShine {
+  to { transform: translateX(120%); }
+}
+
+.badge-toast-icon {
+  position: relative;
+  z-index: 1;
+  font-size: 1.9rem;
+  line-height: 1;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
+}
+
+.badge-toast-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 3px;
+  height: 10px;
+  margin: -5px 0 0 -1.5px;
+  border-radius: 2px;
+  background: #ffe7a0;
+  opacity: 0;
+  transform: rotate(var(--a)) translateY(0);
+  animation: badgeSpark 0.7s cubic-bezier(0.1, 0.8, 0.3, 1) 0.65s both;
+}
+
+@keyframes badgeSpark {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(-1.2rem) scaleY(0.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--a)) translateY(-3.1rem) scaleY(1); }
+}
+
+.badge-toast-copy {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+}
+
+.badge-toast-kicker {
+  color: #e6bd5a;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  animation: celebrationRise 0.4s ease-out 0.4s both;
+}
+
+.badge-toast-name {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.85rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  animation: celebrationSlam 0.55s cubic-bezier(0.18, 1.3, 0.35, 1) 0.5s both;
+  transform-origin: left center;
+}
+
+.badge-toast-desc {
+  margin-top: 0.15rem;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  animation: celebrationRise 0.4s ease-out 0.7s both;
+}
+
+.badge-toast--still,
+.badge-toast--still * ,
+.badge-toast--still *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0s !important;
+}
+
+.badge-toast--still .badge-toast-spark,
+.badge-toast--still .badge-toast-rays {
+  display: none;
+}
+
+/* Personal milestone card in the log card (AMERICAN_FACTS) */
+.milestone-card {
+  position: relative;
+  overflow: hidden;
+  padding: 1.25rem;
+  background: linear-gradient(135deg, rgba(178, 34, 52, 0.28), rgba(60, 59, 110, 0.28));
+  border: 1px solid rgba(212, 175, 55, 0.45);
+  animation: milestoneIn 0.55s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+
+@keyframes milestoneIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+/* One pass of flag stripes sweeping across the card */
+.milestone-card-stripes {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(-55deg, rgba(255, 255, 255, 0.07) 0 14px, transparent 14px 28px);
+  transform: translateX(-100%);
+  animation: milestoneStripes 1.1s cubic-bezier(0.6, 0, 0.2, 1) 0.15s both;
+  pointer-events: none;
+}
+
+@keyframes milestoneStripes {
+  0% { transform: translateX(-100%); opacity: 1; }
+  100% { transform: translateX(100%); opacity: 0.4; }
+}
+
+.milestone-card-body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  text-align: left;
+}
+
+.milestone-card-badge {
+  flex: none;
+  display: flex;
+  min-width: 5.5rem;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem 0.75rem 0.35rem;
+  background: #0a0a0f;
+  border: 2px solid #d4af37;
+  box-shadow: 0 0 24px rgba(212, 175, 55, 0.3);
+}
+
+.milestone-card-badge small {
+  color: #e6bd5a;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+
+.milestone-card-badge b {
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  font-size: 2.6rem;
+  line-height: 1;
+  color: #fff;
+  animation: celebrationSlam 0.6s cubic-bezier(0.18, 1.3, 0.35, 1) 0.2s both;
+}
+
+.milestone-card-copy {
+  min-width: 0;
+  flex: 1;
+}
+
+.milestone-card-copy p {
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1.4;
+}
+
+.milestone-card-meter {
+  height: 6px;
+  margin-top: 0.7rem;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.milestone-card-meter i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #b22234, #f4efe2 55%, #d4af37);
+  transform-origin: left center;
+  transform: scaleX(var(--pct));
+  animation: milestoneMeter 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) 0.45s both;
+}
+
+@keyframes milestoneMeter {
+  from { transform: scaleX(0); }
+}
+
+.milestone-card-meter-label {
+  margin-top: 0.3rem;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.milestone-card-dismiss {
+  position: relative;
+  display: block;
+  margin: 0.6rem auto 0;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 0.85rem;
+}
+
+.milestone-card-dismiss:hover,
+.milestone-card-dismiss:focus-visible {
+  color: #fff;
+}
+
+/* "+50 Logged" success note */
+.log-success {
+  padding: 1rem;
+  text-align: center;
+  background: rgba(34, 197, 94, 0.12);
+  border: 1px solid rgba(34, 197, 94, 0.45);
+  animation: milestoneIn 0.45s cubic-bezier(0.2, 1.2, 0.35, 1) both;
+}
+
+.log-success-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-bottom: 0.75rem;
+  color: #bbf7d0;
+}
+
+.log-success-head b {
+  font-family: 'Bebas Neue', sans-serif;
+  font-weight: 400;
+  font-size: 2.2rem;
+  line-height: 1;
+  color: #fff;
+  animation: celebrationSlam 0.5s cubic-bezier(0.18, 1.3, 0.35, 1) 0.1s both;
+}
+
+.log-success-head span {
+  font-weight: 600;
+}
+
+.log-success-check {
+  width: 1.75rem;
+  height: 1.75rem;
+  fill: none;
+  stroke: #4ade80;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  animation: logCheck 0.45s ease-out 0.15s forwards;
+}
+
+@keyframes logCheck {
+  to { stroke-dashoffset: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .milestone-card,
+  .milestone-card-stripes,
+  .milestone-card-badge b,
+  .milestone-card-meter i,
+  .log-success,
+  .log-success-head b {
+    animation: none;
+  }
+  .milestone-card-stripes {
+    display: none;
+  }
+  .log-success-check {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
 
