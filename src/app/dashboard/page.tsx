@@ -1,8 +1,7 @@
 'use client'
 
 // The signed-in patriot's board. Data loading lives in useDashboardData,
-// logging in useRepLogger, the iOS sheet in useNativeLogger, and the math in
-// lib/progress; this file only lays the sections out.
+// logging in useRepLogger, and the math in lib/progress; this file only lays the sections out.
 import { useEffect, useMemo, useState } from 'react'
 import { track } from '@vercel/analytics'
 import { challengePhase, localDateString, type ChallengePhase } from '@/lib/dates'
@@ -23,6 +22,7 @@ import ProgressChart from './ProgressChart'
 import CompanyCard from './CompanyCard'
 import RecruitCard from './RecruitCard'
 import SeasonCalendar from './SeasonCalendar'
+import StatePickerCard from './StatePickerCard'
 import StatsCard from './StatsCard'
 import StatusCard from './StatusCard'
 import { useDashboardData } from './useDashboardData'
@@ -132,7 +132,10 @@ export default function DashboardPage() {
           />
 
           {/* Hidden once the books are closed. */}
-          {phase !== 'ended' && (
+          {phase !== 'ended' && profile && !profile.state_code && (
+            <StatePickerCard supabase={data.supabase} userId={user.id} onProfileChange={data.setProfile} />
+          )}
+          {phase !== 'ended' && profile?.state_code && (
             <LogCard
               season={loggingSeason}
               profile={profile}

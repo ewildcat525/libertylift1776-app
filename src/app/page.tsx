@@ -9,6 +9,7 @@ import { captureReferralFromUrl } from '@/lib/referral'
 import { catchUpPace, challengeDaysRemaining, isChallengeLive } from '@/lib/dates'
 import { useHallOpen } from '@/lib/useHallOpen'
 import Countdown from '@/components/Countdown'
+import { RECORD_2026, RECORD_2026_AVERAGE, RECORD_2026_LINE, fmt } from '@/lib/record2026'
 
 // Hide the live counter until there is enough signal to be social proof.
 const SOCIAL_PROOF_THRESHOLD = 100
@@ -175,7 +176,7 @@ export default function Home() {
   }
 
   if (postContest) {
-    const total = finalCount !== null ? finalCount.toLocaleString() : '357,879'
+    const total = fmt(finalCount ?? RECORD_2026.pushups)
     const signedOut = authReady && !user
     const recruitView = !user
 
@@ -251,7 +252,7 @@ export default function Home() {
             <p className="offseason-declaration offseason-rise offseason-rise-delay-2">
               {authReady && user
                 ? 'Thank you for answering the call. We’ll see you again in July 2027.'
-                : 'America answered. 219 patriots logged 357,879 push-ups. We go again in July.'}
+                : `America answered. ${RECORD_2026_LINE} We go again in July.`}
             </p>
 
             {authReady && user ? (
@@ -317,7 +318,7 @@ export default function Home() {
                 <span className="campaign-stat-label">push-ups together</span>
               </div>
               <div>
-                <span className="campaign-stat-value">219</span>
+                <span className="campaign-stat-value">{RECORD_2026.enlisted}</span>
                 <span className="campaign-stat-label">patriots in 2026</span>
               </div>
             </div>
@@ -329,18 +330,18 @@ export default function Home() {
             <section className="offseason-impact" aria-labelledby="offseason-impact-title">
               <div className="offseason-wrap">
                 <p className="offseason-section-label">The 2026 record</p>
-                <h2 id="offseason-impact-title">What 219 people did in one month.</h2>
+                <h2 id="offseason-impact-title">What {RECORD_2026.enlisted} people did in one month.</h2>
                 <div className="offseason-tally">
                   <div className="offseason-stat offseason-stat-primary">
                     <strong>{total}</strong>
                     <span>Push-ups logged</span>
                   </div>
                   <div className="offseason-stat">
-                    <strong>219</strong>
+                    <strong>{RECORD_2026.enlisted}</strong>
                     <span>Patriots enlisted</span>
                   </div>
                   <div className="offseason-stat">
-                    <strong>1,634</strong>
+                    <strong>{fmt(RECORD_2026_AVERAGE)}</strong>
                     <span>Average per patriot</span>
                   </div>
                 </div>

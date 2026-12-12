@@ -2,33 +2,37 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { CHARITY_DONATE_URLS } from '@/lib/charities'
 import { siteUrl } from '@/lib/site'
+import { RECORD_2026 as R, fmt } from '@/lib/record2026'
 import Notify2027 from './Notify2027'
+
+const SUMMARY = `July 1–31, 2026 · First public year. ${R.enlisted} patriots enlisted. ${fmt(R.pushups)} push-ups. ${R.states} states on the board. ${R.finishers} finished all 1,776.`
 
 export const metadata: Metadata = {
   title: 'LIBERTY LIFT 1776 — 2026 FINAL RECORD',
   description:
-    'July 1–31, 2026 · First public year. 219 patriots enlisted. 357,879 push-ups. 24 states on the board. 95 finished all 1,776.',
+    SUMMARY,
   alternates: { canonical: `${siteUrl}/2026` },
   openGraph: {
     title: 'LIBERTY LIFT 1776 — 2026 FINAL RECORD',
     description:
-      'July 1–31, 2026 · First public year. 219 patriots enlisted. 357,879 push-ups. 24 states on the board. 95 finished all 1,776.',
+      SUMMARY,
     url: `${siteUrl}/2026`,
   },
 }
 
 const HERO: { value: string; label: string; featured?: boolean }[] = [
-  { value: '219', label: 'patriots enlisted' },
-  { value: '357,879', label: 'push-ups', featured: true },
-  { value: '24', label: 'states on the board' },
-  { value: '95', label: 'finished all 1,776' },
+  { value: fmt(R.enlisted), label: 'patriots enlisted' },
+  { value: fmt(R.pushups), label: 'push-ups', featured: true },
+  { value: fmt(R.states), label: 'states on the board' },
+  { value: fmt(R.finishers), label: 'finished all 1,776' },
 ]
 
-const STATES = [
-  { rank: '01', name: 'Georgia', people: '44', reps: '91,939' },
-  { rank: '02', name: 'North Carolina', people: '42', reps: '79,537' },
-  { rank: '03', name: 'Maryland', people: '23', reps: '55,482' },
-] as const
+const STATES = R.topStates.map((s, i) => ({
+  rank: String(i + 1).padStart(2, '0'),
+  name: s.name,
+  people: fmt(s.loggers),
+  reps: fmt(s.reps),
+}))
 
 const AWARDS = [
   { name: 'Crown', holder: 'MDLifterCannon7 (MD)', record: '17,315' },
@@ -90,7 +94,7 @@ export default function Record2026Page() {
 
         <section className="record-2026-block record-2026-pledge" aria-labelledby="wwp-title">
           <h2 id="wwp-title" className="record-2026-pledge-sum">
-            $1,104
+            ${fmt(R.wwpDollars)}
           </h2>
           <p>to Wounded Warrior Project</p>
           <p className="record-2026-pledge-note">
