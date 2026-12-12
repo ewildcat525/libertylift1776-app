@@ -10,6 +10,7 @@ import { seasonForDisplay, seasonForLogging } from '@/lib/seasons'
 import { buildChartData, paceFor, requiredPerDay as requiredPerDayFor } from '@/lib/progress'
 import AccountSettings from '@/components/AccountSettings'
 import BadgeCase from '@/components/BadgeCase'
+import BadgeUnlockWatcher from '@/components/celebrations/BadgeUnlockWatcher'
 import CommunityMilestoneBanner from '@/components/CommunityMilestoneBanner'
 import FinalPushBanner from '@/components/FinalPushBanner'
 import Fireworks from '@/components/Fireworks'
@@ -89,12 +90,14 @@ export default function DashboardPage() {
             }
             logger.endFireworks()
           }}
+          variant={logger.fireworksShow}
           {...(logger.fireworksShow === 'liberty' && {
-            title: '🇺🇸 LIBERTY ACHIEVED 🇺🇸',
-            subtitle: `${displaySeason.goal.toLocaleString()} push-ups — Founding Father`,
+            kicker: `${displaySeason.goal.toLocaleString()} push-ups. Done.`,
+            formation: String(displaySeason.goal),
           })}
         />
       )}
+      <BadgeUnlockWatcher userId={user.id} stats={stats} />
       {showMerchUnlock && (
         <MerchUnlockDialog season={displaySeason} onClose={() => setShowMerchUnlock(false)} />
       )}
@@ -153,6 +156,7 @@ export default function DashboardPage() {
               logging={logger.logging}
               onLog={logger.log}
               showSuccess={logger.showSuccess}
+              lastLogged={logger.lastLogged}
               error={logger.error}
               fact={logger.fact}
               onDismissFact={logger.dismissFact}

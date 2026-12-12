@@ -7,6 +7,7 @@ import ShareProgress from '@/components/ShareProgress'
 import { liveStreak } from '@/lib/dates'
 import type { Season } from '@/lib/seasons'
 import type { Profile, UserStats } from '@/lib/supabase'
+import type { MilestoneFact } from './useRepLogger'
 
 const PRESETS = [10, 20, 25, 50, 100]
 
@@ -21,8 +22,10 @@ interface LogCardProps {
   logging: boolean
   onLog: () => void
   showSuccess: boolean
+  /** Reps in the set that just saved, for the success note. */
+  lastLogged: number
   error: string | null
-  fact: string | null
+  fact: MilestoneFact | null
   onDismissFact: () => void
   nativeMode: boolean
   sheetOpen: boolean
@@ -42,6 +45,7 @@ export default function LogCard({
   logging,
   onLog,
   showSuccess,
+  lastLogged,
   error,
   fact,
   onDismissFact,
@@ -155,8 +159,14 @@ export default function LogCard({
         </div>
 
         {showSuccess && (
-          <div className="mt-4 p-4 bg-green-500/20 border border-green-500/50 text-center text-green-300">
-            <div className="mb-3">Push-ups logged. Keep going.</div>
+          <div className="log-success mt-4" role="status">
+            <div className="log-success-head">
+              <svg className="log-success-check" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M4 12.5 9.5 18 20 6.5" />
+              </svg>
+              <b>+{lastLogged.toLocaleString()}</b>
+              <span>Logged. Keep going.</span>
+            </div>
             {share('log_success')}
           </div>
         )}
@@ -168,14 +178,29 @@ export default function LogCard({
         )}
 
         {fact && (
-          <div className="mt-4 p-4 bg-liberty-red/20 border border-liberty-red/50 text-center">
-            <div className="text-liberty-red font-semibold mb-1">Milestone reached.</div>
-            <div className="text-white/80">{fact}</div>
-            {share('milestone', 'mt-3')}
-            <button
-              onClick={onDismissFact}
-              className="mt-2 text-sm text-white/50 hover:text-white"
-            >
+          <div className="milestone-card mt-4" role="status">
+            <div className="milestone-card-stripes" aria-hidden="true" />
+            <div className="milestone-card-body">
+              <div className="milestone-card-badge">
+                <small>Milestone</small>
+                <b>{fact.threshold.toLocaleString()}</b>
+              </div>
+              <div className="milestone-card-copy">
+                <p>{fact.fact}</p>
+                <div
+                  className="milestone-card-meter"
+                  style={{ ['--pct' as string]: Math.min(1, fact.threshold / season.goal) }}
+                  aria-hidden="true"
+                >
+                  <i />
+                </div>
+                <div className="milestone-card-meter-label">
+                  {Math.min(100, Math.round((fact.threshold / season.goal) * 100))}% of {season.goal.toLocaleString()}
+                </div>
+              </div>
+            </div>
+            {share('milestone', 'mt-4')}
+            <button onClick={onDismissFact} className="milestone-card-dismiss">
               Dismiss
             </button>
           </div>

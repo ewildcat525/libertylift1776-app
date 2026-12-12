@@ -1,305 +1,192 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
+import CelebrationStage from './celebrations/CelebrationStage'
+import { startFireworks, type ShowCue } from './celebrations/fireworksEngine'
 
-// Red, white, blue, and gold — flag colors with extra shimmer.
-const PALETTES = [
-  ['#FF4D5E', '#FF6B7A', '#FFD3D8'], // red
-  ['#FFFFFF', '#EBE7DC', '#C8D7FF'], // white
-  ['#5B7BFF', '#7C96FF', '#B7C6FF'], // blue
-  ['#FFD447', '#FFC22E', '#FFE9A8'], // gold
-]
-
-type ShellType = 'peony' | 'ring' | 'willow' | 'crossette'
-
-interface Particle {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  px: number
-  py: number
-  life: number
-  decay: number
-  color: string
-  gravity: number
-  friction: number
-  flicker: boolean
-  splits: boolean
-}
-
-interface Rocket {
-  x: number
-  y: number
-  vx: number
-  vy: number
-  px: number
-  py: number
-  targetY: number
-  palette: string[]
-  type: ShellType
-}
+export type FireworksVariant = 'liberty' | 'fourth' | 'bell' | 'finale'
 
 interface FireworksProps {
-  /** Called once the show wraps up so the parent can unmount us. */
+  /** Called once the show wraps up (or is skipped) so the parent can unmount us. */
   onDone: () => void
-  /** Banner text; defaults to the July 4th easter egg. */
+  /** Which show to fire. Sets the choreography and the default copy. */
+  variant?: FireworksVariant
+  kicker?: string
   title?: string
   subtitle?: string
+  /** Text the finale shell paints in the sky, e.g. "1776". */
+  formation?: string
+  /** Optional odometer above the headline. */
+  stat?: { value: number; label: string }
 }
+
+const SHOW_MS = 9000
+
+const DEFAULT_COPY: Record<FireworksVariant, { kicker: string; title: string; subtitle: string; formation?: string }> = {
+  liberty: {
+    kicker: '1,776 push-ups. Done.',
+    title: 'Liberty Achieved',
+    subtitle: 'Every rep. Every day. Founding Father.',
+    formation: '1776',
+  },
+  fourth: {
+    kicker: 'July 4th',
+    title: 'Happy Birthday, America',
+    subtitle: 'Celebrate the right way. Drop and give her fifty.',
+    formation: 'USA',
+  },
+  bell: {
+    kicker: 'One nation, one count',
+    title: 'Let Freedom Ring',
+    subtitle: 'Every rep counted.',
+  },
+  finale: {
+    kicker: 'The books are closed',
+    title: "That's The Bell",
+    subtitle: 'The Liberty Lift is complete.',
+    formation: '1776',
+  },
+}
+
+// Each show opens with single shells, builds, paints its formation (if any),
+// then closes on a tight finale volley. Times are on the show clock (ms).
+function choreography(variant: FireworksVariant, hasFormation: boolean): ShowCue[] {
+  const opener: ShowCue[] =
+    variant === 'bell'
+      ? [
+          { at: 150, kind: 'ring', x: 0.5, y: 0.26, palette: 'gold' },
+          { at: 700, kind: 'peony', x: 0.25, palette: 'red' },
+          { at: 1000, kind: 'peony', x: 0.75, palette: 'blue' },
+          { at: 1500, kind: 'ring', x: 0.5, y: 0.2, palette: 'white' },
+          { at: 2100, kind: 'chrysanthemum', x: 0.3, palette: 'gold' },
+          { at: 2400, kind: 'star', x: 0.7, palette: 'red' },
+          { at: 2900, kind: 'willow', x: 0.5, y: 0.22 },
+        ]
+      : [
+          { at: 150, kind: 'chrysanthemum', x: 0.32, palette: 'red' },
+          { at: 550, kind: 'peony', x: 0.68, palette: 'white' },
+          { at: 950, kind: 'star', x: 0.5, y: 0.24, palette: 'blue' },
+          { at: 1450, kind: 'ring', x: 0.22, palette: 'gold' },
+          { at: 1650, kind: 'ring', x: 0.78, palette: 'red' },
+          { at: 2150, kind: 'palm', x: 0.5, y: 0.3 },
+          { at: 2650, kind: 'crossette', x: 0.3, palette: 'flag' },
+          { at: 2850, kind: 'crossette', x: 0.7, palette: 'flag' },
+        ]
+
+  const middle: ShowCue[] = hasFormation
+    ? [
+        { at: 3500, kind: 'formation', x: 0.5, y: 0.3 },
+        { at: 4300, kind: 'willow', x: 0.14, y: 0.2 },
+        { at: 4500, kind: 'willow', x: 0.86, y: 0.2 },
+      ]
+    : [
+        { at: 3500, kind: 'willow', x: 0.5, y: 0.2 },
+        { at: 3800, kind: 'star', x: 0.25, palette: 'white' },
+        { at: 4100, kind: 'star', x: 0.75, palette: 'gold' },
+        { at: 4600, kind: 'palm', x: 0.5, y: 0.28 },
+      ]
+
+  // Finale: a fast fan of shells across the sky, then a glitter curtain.
+  const fan: ShellKindPalette[] = [
+    ['peony', 'red'],
+    ['peony', 'white'],
+    ['peony', 'blue'],
+    ['chrysanthemum', 'gold'],
+    ['ring', 'red'],
+    ['peony', 'blue'],
+    ['chrysanthemum', 'white'],
+    ['peony', 'red'],
+  ]
+  const finale: ShowCue[] = fan.map(([kind, palette], i) => ({
+    at: 5700 + i * 115,
+    kind,
+    palette,
+    x: 0.12 + (i / (fan.length - 1)) * 0.76,
+    y: 0.18 + (i % 2) * 0.1,
+  }))
+  finale.push(
+    { at: 6750, kind: 'strobe', x: 0.3, y: 0.22 },
+    { at: 6800, kind: 'strobe', x: 0.7, y: 0.22 },
+    { at: 6900, kind: 'willow', x: 0.5, y: 0.16 },
+  )
+  return [...opener, ...middle, ...finale]
+}
+
+type ShellKindPalette = [Exclude<ShowCue['kind'], 'formation'>, NonNullable<ShowCue['palette']>]
 
 export default function Fireworks({
   onDone,
-  title = '🇺🇸 HAPPY FOURTH 🇺🇸',
-  subtitle = 'Reps for the Republic',
+  variant = 'fourth',
+  kicker,
+  title,
+  subtitle,
+  formation,
+  stat,
 }: FireworksProps) {
-  const canvasRef = useRef<HTMLCanvasElement>(null)
-  const onDoneRef = useRef(onDone)
-  onDoneRef.current = onDone
-  const [reducedMotion] = useState(
-    () =>
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  )
-
-  useEffect(() => {
-    // Respect reduced motion: banner only, no pyrotechnics.
-    if (reducedMotion) {
-      const timer = setTimeout(() => onDoneRef.current(), 4000)
-      return () => clearTimeout(timer)
-    }
-
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
-    const dpr = Math.min(window.devicePixelRatio || 1, 2)
-    const resize = () => {
-      canvas.width = window.innerWidth * dpr
-      canvas.height = window.innerHeight * dpr
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
-    }
-    resize()
-    window.addEventListener('resize', resize)
-
-    const rockets: Rocket[] = []
-    const particles: Particle[] = []
-    const rand = (min: number, max: number) => min + Math.random() * (max - min)
-    const pick = <T,>(arr: T[]) => arr[Math.floor(Math.random() * arr.length)]
-
-    const W = () => window.innerWidth
-    const H = () => window.innerHeight
-
-    const launch = (type?: ShellType) => {
-      const x = rand(W() * 0.15, W() * 0.85)
-      rockets.push({
-        x,
-        y: H() + 10,
-        px: x,
-        py: H() + 10,
-        vx: rand(-0.8, 0.8),
-        vy: rand(-15.5, -12.5) * (H() / 800),
-        targetY: rand(H() * 0.12, H() * 0.42),
-        palette: pick(PALETTES),
-        type: type ?? pick(['peony', 'peony', 'ring', 'willow', 'crossette'] as ShellType[]),
-      })
-    }
-
-    const spawnParticle = (
-      x: number,
-      y: number,
-      angle: number,
-      speed: number,
-      color: string,
-      overrides: Partial<Particle> = {}
-    ): Particle => ({
-      x,
-      y,
-      px: x,
-      py: y,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed,
-      life: 1,
-      decay: rand(0.009, 0.015),
-      color,
-      gravity: 0.045,
-      friction: 0.985,
-      flicker: false,
-      splits: false,
-      ...overrides,
-    })
-
-    const explode = (rocket: Rocket) => {
-      const { x, y, palette, type } = rocket
-      const scale = Math.min(W(), 900) / 900
-
-      if (type === 'ring') {
-        const count = 64
-        const tilt = rand(0, Math.PI)
-        for (let i = 0; i < count; i++) {
-          const angle = (i / count) * Math.PI * 2
-          particles.push(
-            spawnParticle(x, y, angle + tilt, 6.5 * scale, pick(palette), {
-              decay: rand(0.011, 0.016),
-            })
-          )
-        }
-      } else if (type === 'willow') {
-        const count = 90
-        for (let i = 0; i < count; i++) {
-          particles.push(
-            spawnParticle(x, y, rand(0, Math.PI * 2), rand(1, 7) * scale, pick(['#FFD447', '#FFC22E', '#FFE9A8']), {
-              gravity: 0.028,
-              friction: 0.992,
-              decay: rand(0.005, 0.009),
-              flicker: true,
-            })
-          )
-        }
-      } else if (type === 'crossette') {
-        const count = 24
-        for (let i = 0; i < count; i++) {
-          particles.push(
-            spawnParticle(x, y, rand(0, Math.PI * 2), rand(3, 8) * scale, pick(palette), {
-              splits: true,
-              decay: rand(0.018, 0.026),
-            })
-          )
-        }
-      } else {
-        // peony: classic full sphere
-        const count = 110
-        for (let i = 0; i < count; i++) {
-          particles.push(
-            spawnParticle(x, y, rand(0, Math.PI * 2), rand(2, 8.5) * scale, pick(palette), {
-              flicker: Math.random() < 0.3,
-            })
-          )
-        }
-      }
-    }
-
-    // The show: staggered single launches, then a grand finale volley.
-    const timers: ReturnType<typeof setTimeout>[] = []
-    const schedule: number[] = [0, 500, 1100, 1600, 2300, 2900, 3500]
-    schedule.forEach(t => timers.push(setTimeout(() => launch(), t)))
-    // Finale: a tight volley of five
-    for (let i = 0; i < 5; i++) {
-      timers.push(setTimeout(() => launch(), 4300 + i * 180))
-    }
-
-    // Curtain call arms the shutdown; the backdrop-clear flag keeps the
-    // overlay mounted until the scrim has fully faded (8s, see
-    // .fireworks-backdrop) even if the last particles die sooner.
-    let curtainCall = false
-    let backdropClear = false
-    timers.push(setTimeout(() => { curtainCall = true }, 5500))
-    timers.push(setTimeout(() => { backdropClear = true }, 8000))
-
-    let raf = 0
-    const tick = () => {
-      ctx.clearRect(0, 0, W(), H())
-      ctx.globalCompositeOperation = 'lighter'
-      ctx.lineCap = 'round'
-
-      // Rockets
-      for (let i = rockets.length - 1; i >= 0; i--) {
-        const r = rockets[i]
-        r.px = r.x
-        r.py = r.y
-        r.x += r.vx
-        r.y += r.vy
-        r.vy += 0.18
-
-        ctx.strokeStyle = 'rgba(255, 220, 160, 0.9)'
-        ctx.lineWidth = 2.5
-        ctx.beginPath()
-        ctx.moveTo(r.px, r.py)
-        ctx.lineTo(r.x, r.y)
-        ctx.stroke()
-
-        if (r.y <= r.targetY || r.vy >= -2) {
-          rockets.splice(i, 1)
-          explode(r)
-        }
-      }
-
-      // Burst particles
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const p = particles[i]
-        p.px = p.x
-        p.py = p.y
-        p.vx *= p.friction
-        p.vy *= p.friction
-        p.vy += p.gravity
-        p.x += p.vx
-        p.y += p.vy
-        p.life -= p.decay
-
-        if (p.splits && p.life < 0.55) {
-          p.splits = false
-          for (let j = 0; j < 4; j++) {
-            particles.push(
-              spawnParticle(p.x, p.y, rand(0, Math.PI * 2), rand(1.5, 3), p.color, {
-                life: 0.6,
-                decay: rand(0.02, 0.03),
-              })
-            )
-          }
-        }
-
-        if (p.life <= 0) {
-          particles.splice(i, 1)
-          continue
-        }
-
-        const alpha = p.flicker && Math.random() < 0.25 ? p.life * 0.4 : p.life
-        ctx.strokeStyle = p.color
-        ctx.beginPath()
-        ctx.moveTo(p.px, p.py)
-        ctx.lineTo(p.x, p.y)
-        // Soft glow pass, then a bright core on top
-        ctx.globalAlpha = Math.max(alpha * 0.35, 0)
-        ctx.lineWidth = 7
-        ctx.stroke()
-        ctx.globalAlpha = Math.max(alpha, 0)
-        ctx.lineWidth = 3
-        ctx.stroke()
-      }
-      ctx.globalAlpha = 1
-
-      if (curtainCall && backdropClear && rockets.length === 0 && particles.length === 0) {
-        onDoneRef.current()
-        return
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-
-    return () => {
-      cancelAnimationFrame(raf)
-      timers.forEach(clearTimeout)
-      window.removeEventListener('resize', resize)
-    }
-  }, [reducedMotion])
+  const copy = DEFAULT_COPY[variant]
+  const sky = formation ?? copy.formation
 
   return (
-    <div className="fixed inset-0 z-[100] pointer-events-none" aria-hidden="true">
-      {/* Dim the page underneath so the banner doesn't fight the dashboard
-          text; fades in with the first launch and out with the last embers. */}
-      <div className="absolute inset-0 fireworks-backdrop" />
-      {!reducedMotion && <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />}
-      <div className="absolute inset-x-0 top-[18%] flex justify-center px-4">
-        <div className="fireworks-banner text-center">
-          <div className="font-bebas text-5xl sm:text-7xl text-white drop-shadow-[0_0_25px_rgba(255,212,71,0.6)]">
-            {title}
-          </div>
-          <div className="mt-1 text-sm sm:text-base uppercase tracking-[0.3em] text-liberty-gold font-bold">
-            {subtitle}
-          </div>
-        </div>
-      </div>
-    </div>
+    <CelebrationStage
+      onDone={onDone}
+      durationMs={SHOW_MS}
+      titleAtMs={350}
+      placement="bottom"
+      scrim
+      kicker={kicker ?? copy.kicker}
+      title={title ?? copy.title}
+      subtitle={subtitle ?? copy.subtitle}
+      stat={stat}
+      className="celebration--fireworks"
+    >
+      {reduced => (reduced ? <StillBurst /> : <FireworksCanvas variant={variant} formation={sky} />)}
+    </CelebrationStage>
+  )
+}
+
+function FireworksCanvas({ variant, formation }: { variant: FireworksVariant; formation?: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    return startFireworks(canvas, {
+      cues: choreography(variant, Boolean(formation)),
+      formation,
+    })
+  }, [variant, formation])
+
+  return <canvas ref={canvasRef} className="absolute inset-0 w-full h-full" />
+}
+
+// Reduced motion: one frozen starburst behind the headline, no movement.
+function StillBurst() {
+  return (
+    <svg className="absolute inset-0 w-full h-full" viewBox="0 0 400 400" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <radialGradient id="still-burst" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#FFD86B" stopOpacity="0.55" />
+          <stop offset="0.4" stopColor="#B22234" stopOpacity="0.18" />
+          <stop offset="1" stopColor="#0A0A0F" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="200" cy="140" r="170" fill="url(#still-burst)" />
+      <g stroke="#FFD86B" strokeWidth="1.4" strokeLinecap="round" opacity="0.45">
+        {Array.from({ length: 36 }, (_, i) => {
+          const a = (i / 36) * Math.PI * 2
+          const r0 = 26 + (i % 3) * 6
+          const r1 = 84 + (i % 2) * 24
+          return (
+            <line
+              key={i}
+              x1={200 + Math.cos(a) * r0}
+              y1={140 + Math.sin(a) * r0}
+              x2={200 + Math.cos(a) * r1}
+              y2={140 + Math.sin(a) * r1}
+            />
+          )
+        })}
+      </g>
+    </svg>
   )
 }

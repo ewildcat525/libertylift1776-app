@@ -12,6 +12,12 @@ import type { useDashboardData } from './useDashboardData'
 
 export type FireworksShow = 'fourth' | 'liberty'
 
+/** A personal milestone crossed by the last log (see AMERICAN_FACTS). */
+export interface MilestoneFact {
+  threshold: number
+  fact: string
+}
+
 type DashboardData = ReturnType<typeof useDashboardData>
 
 export function useRepLogger(
@@ -24,7 +30,8 @@ export function useRepLogger(
   const [logging, setLogging] = useState(false)
   const [showSuccess, setShowSuccess] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [fact, setFact] = useState<string | null>(null)
+  const [fact, setFact] = useState<MilestoneFact | null>(null)
+  const [lastLogged, setLastLogged] = useState(0)
   const [fireworksShow, setFireworksShow] = useState<FireworksShow | null>(null)
 
   const flashError = (message: string, ms: number) => {
@@ -65,7 +72,7 @@ export function useRepLogger(
     const newTotal = newStats?.total_pushups || 0
 
     const milestone = AMERICAN_FACTS.find(f => f.threshold > oldTotal && f.threshold <= newTotal)
-    if (milestone) setFact(milestone.fact)
+    if (milestone) setFact(milestone)
 
     addToDay(logDate, count)
 
@@ -85,6 +92,7 @@ export function useRepLogger(
     }
 
     setPushupCount('')
+    setLastLogged(count)
     flashSuccess(8000)
     setLogging(false)
   }
@@ -118,6 +126,7 @@ export function useRepLogger(
     setPushupCount,
     logging,
     showSuccess,
+    lastLogged,
     error,
     fact,
     dismissFact: () => setFact(null),

@@ -473,7 +473,9 @@ export default function WarRoomClient() {
       {bellShow && (
         <Fireworks
           onDone={() => setBellShow(false)}
-          title="🔔 THE BELL 🔔"
+          variant="finale"
+          formation={String(SEASON.year)}
+          title="That's The Bell"
           subtitle={
             bellChampions.length > 0
               ? `${bellChampions
