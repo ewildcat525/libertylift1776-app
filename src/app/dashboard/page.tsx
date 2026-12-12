@@ -1,8 +1,7 @@
 'use client'
 
 // The signed-in patriot's board. Data loading lives in useDashboardData,
-// logging in useRepLogger, the iOS sheet in useNativeLogger, and the math in
-// lib/progress; this file only lays the sections out.
+// logging in useRepLogger, and the math in lib/progress; this file only lays the sections out.
 import { useEffect, useMemo, useState } from 'react'
 import { track } from '@vercel/analytics'
 import { challengePhase, localDateString, type ChallengePhase } from '@/lib/dates'
@@ -18,16 +17,15 @@ import Navigation from '@/components/Navigation'
 import PledgeWidget from '@/components/PledgeWidget'
 import LogCard from './LogCard'
 import MerchUnlockDialog from './MerchUnlockDialog'
-import NativeToday from './NativeToday'
 import ProfileHeader from './ProfileHeader'
 import ProgressChart from './ProgressChart'
 import CompanyCard from './CompanyCard'
 import RecruitCard from './RecruitCard'
 import SeasonCalendar from './SeasonCalendar'
+import StatePickerCard from './StatePickerCard'
 import StatsCard from './StatsCard'
 import StatusCard from './StatusCard'
 import { useDashboardData } from './useDashboardData'
-import { useNativeLogger } from './useNativeLogger'
 import { useRepLogger } from './useRepLogger'
 
 const displaySeason = seasonForDisplay()
@@ -56,7 +54,6 @@ export default function DashboardPage() {
   const data = useDashboardData(displaySeason, phase)
   const { user, profile, stats } = data
   const logger = useRepLogger(data, displaySeason, logDate)
-  const nativeSheet = useNativeLogger()
 
   const dailyLogs = data.dailyLogs ?? NO_LOGS
   const chartData = useMemo(
@@ -101,17 +98,8 @@ export default function DashboardPage() {
       {showMerchUnlock && (
         <MerchUnlockDialog season={displaySeason} onClose={() => setShowMerchUnlock(false)} />
       )}
-      <div className="native-dashboard-screen min-h-screen pt-24 pb-12 px-4 app-surface">
-        <div className="native-dashboard-content max-w-4xl mx-auto">
-          <NativeToday
-            profile={profile}
-            stats={stats}
-            dailyLogs={dailyLogs}
-            phase={phase}
-            season={displaySeason}
-            onOpenLogger={() => nativeSheet.setOpen(true)}
-          />
-
+      <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
+        <div className="max-w-4xl mx-auto">
           <ProfileHeader
             supabase={data.supabase}
             userId={user.id}
@@ -143,8 +131,11 @@ export default function DashboardPage() {
             className="mb-8"
           />
 
-          {/* Hidden once the books are closed; a sheet in the iOS app. */}
-          {phase !== 'ended' && (!nativeSheet.nativeMode || nativeSheet.open) && (
+          {/* Hidden once the books are closed. */}
+          {phase !== 'ended' && profile && !profile.state_code && (
+            <StatePickerCard supabase={data.supabase} userId={user.id} onProfileChange={data.setProfile} />
+          )}
+          {phase !== 'ended' && profile?.state_code && (
             <LogCard
               season={loggingSeason}
               profile={profile}
@@ -160,11 +151,6 @@ export default function DashboardPage() {
               error={logger.error}
               fact={logger.fact}
               onDismissFact={logger.dismissFact}
-              nativeMode={nativeSheet.nativeMode}
-              sheetOpen={nativeSheet.open}
-              onCloseSheet={() => nativeSheet.setOpen(false)}
-              sheetRef={nativeSheet.sheetRef}
-              inputRef={nativeSheet.inputRef}
             />
           )}
 

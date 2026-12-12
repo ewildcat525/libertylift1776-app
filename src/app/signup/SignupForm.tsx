@@ -7,8 +7,7 @@ import { createClient, US_STATES } from '@/lib/supabase'
 import { generateDisplayName, savePendingSignup } from '@/lib/onboarding'
 import { captureReferralFromUrl, readReferral } from '@/lib/referral'
 import { catchUpPace, challengeDaysRemaining, isChallengeLive } from '@/lib/dates'
-import { isNativeApp, nativeAuthRedirect, openNativeOAuth } from '@/lib/native-auth'
-import { OAUTH_PROVIDER_LABEL, oauthOptions, type OAuthProvider } from '@/lib/auth-providers'
+import { oauthOptions, type OAuthProvider } from '@/lib/auth-providers'
 import { canUseMicrosoftSignIn } from '@/lib/flags'
 import EmailCodeForm from '@/components/EmailCodeForm'
 import MicrosoftMark from '@/components/MicrosoftMark'
@@ -50,7 +49,7 @@ export default function SignupForm() {
   const getRedirectTo = () => {
     if (typeof window === 'undefined') return undefined
     const safeNext = getSafeNext(new URLSearchParams(window.location.search).get('next'))
-    return nativeAuthRedirect(`${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`)
+    return `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`
   }
 
   useEffect(() => {
@@ -169,7 +168,6 @@ export default function SignupForm() {
   }
 
   const handleOAuthSignup = async (provider: OAuthProvider) => {
-    const label = OAUTH_PROVIDER_LABEL[provider]
     setError(null)
     setEmailSent(false)
     setLoadingProvider(provider)
@@ -183,27 +181,13 @@ export default function SignupForm() {
     persistPendingSignup(nextDisplayName)
     track('signup_submitted', { method: provider === 'azure' ? 'microsoft' : 'google', referred: readReferral() ? 'yes' : 'no' })
 
-    const native = isNativeApp()
-    const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
-      options: oauthOptions(provider, getRedirectTo(), native),
+      options: oauthOptions(provider, getRedirectTo()),
     })
 
     if (oauthError) {
       setError(oauthError.message)
-      setLoadingProvider(null)
-    } else if (native && data.url) {
-      try {
-        await openNativeOAuth(data.url)
-        // Browser.open resolves once the sheet is presented. Re-enable the
-        // controls so cancelling the provider does not strand this screen.
-        setLoadingProvider(null)
-      } catch {
-        setError(`${label} sign-in could not be opened. Please try again or use email.`)
-        setLoadingProvider(null)
-      }
-    } else if (native) {
-      setError(`${label} sign-in could not be started. Please try again or use email.`)
       setLoadingProvider(null)
     }
   }
@@ -247,10 +231,6 @@ export default function SignupForm() {
 
   return (
     <main className="auth-page">
-      <div className="native-auth-mark" aria-label="Liberty Lift 1776">
-        <span>LL</span>
-        <strong>Liberty Lift</strong>
-      </div>
       <header className="conversion-nav">
         <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
           <span className="campaign-nav-monogram">LL</span>

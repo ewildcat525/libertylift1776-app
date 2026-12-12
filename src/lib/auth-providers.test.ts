@@ -3,14 +3,12 @@ import { isPlausibleEmailCode, normalizeEmailCode, oauthOptions } from './auth-p
 
 describe('oauthOptions', () => {
   it('requests the email scope from Microsoft only', () => {
-    expect(oauthOptions('azure', 'https://x/cb', false)).toEqual({
+    expect(oauthOptions('azure', 'https://x/cb')).toEqual({
       redirectTo: 'https://x/cb',
-      skipBrowserRedirect: false,
       scopes: 'email',
     })
-    expect(oauthOptions('google', 'https://x/cb', true)).toEqual({
+    expect(oauthOptions('google', 'https://x/cb')).toEqual({
       redirectTo: 'https://x/cb',
-      skipBrowserRedirect: true,
     })
   })
 })

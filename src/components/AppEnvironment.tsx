@@ -6,17 +6,9 @@ type NavigatorWithStandalone = Navigator & {
   standalone?: boolean
 }
 
-type WindowWithCapacitor = Window & {
-  __LIBERTY_LIFT_NATIVE__?: boolean
-  Capacitor?: {
-    isNativePlatform?: () => boolean
-  }
-}
-
 /**
- * Exposes the current container as a stable HTML data attribute. This keeps
- * safe-area and installed-app styling in CSS without coupling the web app to
- * a particular native wrapper.
+ * Marks <html data-app-environment> as 'standalone' when the site runs from
+ * the home screen, so CSS can pad for the safe area.
  */
 export default function AppEnvironment() {
   useEffect(() => {
@@ -24,18 +16,9 @@ export default function AppEnvironment() {
     const standaloneQuery = window.matchMedia('(display-mode: standalone)')
 
     const updateEnvironment = () => {
-      const navigatorStandalone = (window.navigator as NavigatorWithStandalone).standalone === true
-      const capacitor = (window as WindowWithCapacitor).Capacitor
-      const isNative = capacitor?.isNativePlatform?.() === true
-        || (window as WindowWithCapacitor).__LIBERTY_LIFT_NATIVE__ === true
-        || window.navigator.userAgent.includes('LibertyLiftNative/')
-      const isStandalone = standaloneQuery.matches || navigatorStandalone
-
-      root.dataset.appEnvironment = isNative
-        ? 'native'
-        : isStandalone
-          ? 'standalone'
-          : 'browser'
+      const isStandalone = standaloneQuery.matches
+        || (window.navigator as NavigatorWithStandalone).standalone === true
+      root.dataset.appEnvironment = isStandalone ? 'standalone' : 'browser'
     }
 
     updateEnvironment()
