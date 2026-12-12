@@ -29,7 +29,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { track } from '@vercel/analytics'
-import { nativeRepLoggedFeedback } from '@/lib/native-auth'
 import type { User } from '@supabase/supabase-js'
 import { createClient, US_STATES } from '@/lib/supabase'
 import {
@@ -426,7 +425,6 @@ export default function WarRoomClient() {
     }
 
     track('pushups_logged', { count, source: 'final_push_war_room' })
-    void nativeRepLoggedFeedback()
     setAmount('')
     setLogFlash(count)
     setTimeout(() => setLogFlash(null), 4000)
