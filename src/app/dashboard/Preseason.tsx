@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient, US_STATES } from '@/lib/supabase'
 import type { PracticeSnapshot, registrationPhase } from '@/lib/preseason'
 
@@ -10,7 +10,23 @@ type Props = {
   children?: ReactNode
 }
 
-export default function Preseason({ phase, stateCode, children }: Props) {
+export type PracticeRequest = (
+  action: 'read' | 'join' | 'save' | 'remove', id?: string, reps?: number
+) => Promise<PracticeSnapshot>
+
+const accountRequest: PracticeRequest = async (action, id, reps) => {
+  const { data, error } = await createClient().rpc('preseason', {
+    p_year: 2027, p_action: action, p_id: id, p_reps: reps,
+  })
+  if (error || !data) throw error
+  return data
+}
+
+export default function Preseason(props: Props) {
+  return <PracticePanel {...props} send={accountRequest} />
+}
+
+export function PracticePanel({ phase, stateCode, children, send }: Props & { send: PracticeRequest }) {
   const [snapshot, setSnapshot] = useState<PracticeSnapshot>()
   const [count, setCount] = useState('')
   const [error, setError] = useState(false)
@@ -20,18 +36,14 @@ export default function Preseason({ phase, stateCode, children }: Props) {
   const practice = phase === 'practice'
   const archive = phase === 'archive'
 
-  async function request(action: 'read' | 'join' | 'save' | 'remove', id?: string, reps?: number) {
+  const request = useCallback(async (...args: Parameters<PracticeRequest>) => {
     if (locked.current) return
     locked.current = true
     setBusy(true)
     try {
-      const { data, error } = await createClient().rpc('preseason', {
-        p_year: 2027, p_action: action, p_id: id, p_reps: reps,
-      })
-      if (error || !data) throw error
-      setSnapshot(data)
+      setSnapshot(await send(...args))
       setError(false)
-      if (action === 'save') {
+      if (args[0] === 'save') {
         pending.current = undefined
         setCount('')
       }
@@ -41,14 +53,14 @@ export default function Preseason({ phase, stateCode, children }: Props) {
       locked.current = false
       setBusy(false)
     }
-  }
+  }, [send])
 
   useEffect(() => {
     const refresh = () => void request('read')
     refresh()
     window.addEventListener('focus', refresh)
     return () => window.removeEventListener('focus', refresh)
-  }, [])
+  }, [request])
 
   const total = snapshot?.sets.reduce((sum, row) => sum + row.count, 0) ?? 0
   const enrolled = snapshot?.registered
