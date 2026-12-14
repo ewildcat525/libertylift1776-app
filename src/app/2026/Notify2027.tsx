@@ -1,6 +1,7 @@
 'use client'
 
 import { useMemo, useState } from 'react'
+import styles from './review.module.css'
 import { track } from '@vercel/analytics'
 import { createClient } from '@/lib/supabase'
 
@@ -40,16 +41,16 @@ export default function Notify2027() {
 
   if (done) {
     return (
-      <p className="record-2026-notify-done" role="status">
+      <p className={styles.success} role="status">
         You&apos;re on the 2027 list.
       </p>
     )
   }
 
   return (
-    <form onSubmit={join} className="record-2026-notify">
-      <label htmlFor="record-2026-email">2027 notify</label>
-      <div className="record-2026-notify-fields">
+    <form onSubmit={join} className={styles.notify}>
+      <label htmlFor="record-2026-email">Get one email when registration opens.</label>
+      <div>
         <input
           id="record-2026-email"
           type="email"
@@ -68,7 +69,7 @@ export default function Notify2027() {
           placeholder="you@example.com"
           required
         />
-        <button type="submit" disabled={busy}>
+        <button type="submit" className={styles.cta} disabled={busy}>
           {busy ? 'Saving…' : 'Notify me'}
         </button>
       </div>
