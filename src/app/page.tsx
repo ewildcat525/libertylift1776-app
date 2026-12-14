@@ -71,17 +71,7 @@ export default function Home() {
   const [nextYearDone, setNextYearDone] = useState(false)
   const [nextYearError, setNextYearError] = useState<string | null>(null)
   const hallOpen = useHallOpen()
-  const [finalCount, setFinalCount] = useState<number | null>(null)
   const supabase = useMemo(() => createClient(), [])
-
-  useEffect(() => {
-    // Once the contest wraps, the hero leads with the final nationwide count.
-    if (hallOpen === true) {
-      supabase.rpc('get_community_progress').then(({ data }) => {
-        if (data?.total_pushups) setFinalCount(data.total_pushups)
-      })
-    }
-  }, [hallOpen, supabase])
 
   useEffect(() => {
     setAccountDeleted(new URLSearchParams(window.location.search).get('account') === 'deleted')
@@ -177,7 +167,7 @@ export default function Home() {
   }
 
   if (postContest) {
-    const total = fmt(finalCount ?? RECORD_2026.pushups)
+    const total = fmt(RECORD_2026.pushups)
     const signedOut = authReady && !user
     const recruitView = !user
 
@@ -501,7 +491,7 @@ export default function Home() {
           {postContest ? (
             <div>
               <span className="campaign-stat-value">
-                {finalCount !== null ? finalCount.toLocaleString() : '—'}
+                {fmt(RECORD_2026.pushups)}
               </span>
               <span className="campaign-stat-label">push-ups, all of us together</span>
             </div>

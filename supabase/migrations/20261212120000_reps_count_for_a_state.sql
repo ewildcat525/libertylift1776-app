@@ -5,11 +5,14 @@
 
 create or replace function public.counted_pushups_total(p_season_year integer)
 returns bigint as $$
-  select coalesce(sum(l.count), 0)::bigint
-  from public.pushup_logs l
-  join public.profiles p on p.id = l.user_id
-  where p.state_code is not null
-    and l.season_year = p_season_year;
+  -- The published 2026 result is final even if a profile later changes state.
+  select case when p_season_year = 2026 then 357879::bigint else (
+    select coalesce(sum(l.count), 0)::bigint
+    from public.pushup_logs l
+    join public.profiles p on p.id = l.user_id
+    where p.state_code is not null
+      and l.season_year = p_season_year
+  ) end;
 $$ language sql stable security definer set search_path = '';
 
 revoke all on function public.counted_pushups_total(integer) from public;

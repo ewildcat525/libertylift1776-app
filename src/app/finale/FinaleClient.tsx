@@ -1,5 +1,6 @@
 'use client'
 
+import { RECORD_2026 } from '@/lib/record2026'
 import { Emblem } from '@/components/BrandArtwork'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
@@ -325,7 +326,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hallOpen, previewMode])
 
-  const total = progress?.total_pushups ?? null
+  const total = seasonForDisplay().year === 2026 ? RECORD_2026.pushups : progress?.total_pushups ?? null
   const shownTotal = useCountUp(total)
 
   const hitMilestones = useMemo(
