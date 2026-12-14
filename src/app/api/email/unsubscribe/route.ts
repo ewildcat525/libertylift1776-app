@@ -26,7 +26,7 @@ async function unsubscribe(request: NextRequest): Promise<UnsubscribeOutcome> {
   const id = params.get('id')
   const token = params.get('token')
 
-  if ((scope !== 'profile' && scope !== 'subscriber') || !id || !token) {
+  if ((scope !== 'profile' && scope !== 'subscriber' && scope !== 'interest') || !id || !token) {
     return { ok: false, message: 'That unsubscribe link is invalid.', status: 400 }
   }
 
@@ -41,6 +41,8 @@ async function unsubscribe(request: NextRequest): Promise<UnsubscribeOutcome> {
 
   if (scope === 'profile') {
     await supabase.from('profiles').update({ email_opt_out: true }).eq('id', id)
+  } else if (scope === 'interest') {
+    await supabase.from('season_interests').delete().eq('id', id)
   } else {
     await supabase.from('email_subscribers').delete().eq('id', id)
   }
