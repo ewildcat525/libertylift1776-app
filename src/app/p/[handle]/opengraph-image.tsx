@@ -97,11 +97,11 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
 
         <div style={{ display: 'flex', gap: 64 }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{streak}</div>
+            <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{String(streak)}</div>
             <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.15em' }}>DAY STREAK</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{stats?.best_day ?? 0}</div>
+            <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{String(stats?.best_day ?? 0)}</div>
             <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.15em' }}>BEST DAY</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>

@@ -5,7 +5,7 @@ import profileCard from './p/[handle]/opengraph-image'
 
 vi.mock('@/lib/public-data', () => ({
   fetchStateStats: async () => ({ participants: 44, total_pushups: 91939, state_rank: 1 }),
-  fetchProfileStatsByHandle: async () => ({ display_name: 'Test', state_code: 'GA', global_rank: 1, total_pushups: 1776 }),
+  fetchProfileStatsByHandle: async () => ({ display_name: 'Test', state_code: 'MD', global_rank: 1, total_pushups: 17315, current_streak: 7, best_day: 800 }),
 }))
 
 afterEach(() => vi.unstubAllGlobals())
