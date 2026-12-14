@@ -4,15 +4,18 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { CHARITY_DONATE_URLS } from '@/lib/charities'
 import { siteUrl } from '@/lib/site'
-import { daily, donation, standings, total } from './record'
+import { RECORD_2026 as R, daily, fmt } from '@/lib/record2026'
 import { DailyChart, StateBattle } from './Results'
 import Notify2027 from './Notify2027'
 import ShareRecap from './ShareRecap'
 import styles from './review.module.css'
 
+const total = fmt(R.pushups)
+const donation = `$${fmt(R.wwpDollars)}`
+
 const anton = localFont({ src: './assets/anton.woff2', variable: '--anton' })
 const title = 'Liberty Lift 1776 | 2026 Year in Review'
-const description = `219 patriots. ${standings.length} states. ${total} push-ups in July. Together we raised ${donation} for Wounded Warrior Project.`
+const description = `${R.enlisted} patriots. ${R.states} states. ${total} push-ups in July. Together we raised ${donation} for Wounded Warrior Project.`
 const url = `${siteUrl}/2026`
 const image = { url: '/2026-year-in-review.jpg', width: 1200, height: 630, alt: `Liberty Lift 1776 — 2026 Year in Review. ${total} push-ups.` }
 const share = { title, text: description, url }
@@ -38,9 +41,9 @@ function Brand() {
 }
 
 const stats = [
-  { value: '219', label: 'Patriots enlisted', icon: <><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/></> },
-  { value: standings.length, label: 'States represented', icon: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></> },
-  { value: '95', label: 'Finished all 1,776', icon: <path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v5m-5 2h10m-8 0 3-3 3 3"/> },
+  { value: R.enlisted, label: 'Patriots enlisted', icon: <><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/></> },
+  { value: R.states, label: 'States represented', icon: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></> },
+  { value: R.finishers, label: 'Finished all 1,776', icon: <path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H2q0 7 6 7m9-7h5q0 7-6 7m-4 2v5m-5 2h10m-8 0 3-3 3 3"/> },
   { value: donation, label: 'For Wounded Warrior Project', icon: <path d="M12 21 3.6 12.6A5.7 5.7 0 0 1 12 5a5.7 5.7 0 0 1 8.4 7.6Z"/> },
 ]
 
@@ -73,7 +76,7 @@ export default function Record2026Page() {
             <span className={styles.kicker}><span aria-hidden="true">★ ★ ★</span> 2026 Year in Review</span>
             <span className={styles.display}>{total} <span>Push-ups</span></span>
           </h1>
-          <p>In July, 219 patriots joined our first public challenge. <strong>1,776 push-ups in {daily.length} days.</strong></p>
+          <p>In July, {R.enlisted} patriots joined our first public challenge. <strong>1,776 push-ups in {daily.length} days.</strong></p>
           <div className={styles.actions}>
             <a href="#states" className={styles.cta}>Explore results <span aria-hidden="true">↓</span></a>
             <a href="#next-year" className={styles.textLink}>Join us in 2027 <span aria-hidden="true">→</span></a>

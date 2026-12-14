@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { daily, standings } from './record'
+import { daily, standings } from '@/lib/record2026'
 import styles from './review.module.css'
 // Simplified Albers outlines from us-atlas states-albers-10m (2017 Census).
 import outlines from './assets/states.json'
