@@ -51,7 +51,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
               marginBottom: 40,
             }}
           >
-            #{stats.state_rank} IN THE NATION
+            {`#${stats.state_rank} IN THE NATION`}
           </div>
         ) : (
           <div style={{ fontSize: 30, color: 'rgba(255,255,255,0.6)', marginBottom: 40 }}>

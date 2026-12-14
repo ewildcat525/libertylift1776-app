@@ -56,8 +56,8 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         </div>
 
         <div style={{ fontSize: 24, color: 'rgba(255,255,255,0.6)', marginBottom: 36, display: 'flex', gap: 24 }}>
-          {stateName ? <span>Team {stateName}</span> : <span>The Push-Up Challenge</span>}
-          {rank ? <span>#{rank} nationally</span> : null}
+          {stateName ? <span>{`Team ${stateName}`}</span> : <span>The Push-Up Challenge</span>}
+          {rank ? <span>{`#${rank} nationally`}</span> : null}
         </div>
 
         <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
