@@ -3,6 +3,7 @@
 // The native app's home: progress ring, today's numbers, the Log a set
 // action, July activity, the next milestone and recent work. Hidden on the
 // web by CSS; the web layout below it covers the same ground.
+import { Emblem } from '@/components/BrandArtwork'
 import Link from 'next/link'
 import { AMERICAN_FACTS, type Profile, type UserStats } from '@/lib/supabase'
 import { liveStreak, localDateString, type ChallengePhase } from '@/lib/dates'
@@ -40,7 +41,7 @@ export default function NativeToday({ profile, stats, dailyLogs, phase, season, 
     <section className="native-today" aria-labelledby="native-today-title">
       <header className="native-today-heading">
         <div>
-          <div className="native-overline">Your campaign</div>
+          <div className="native-overline flex items-center gap-2"><Emblem /> Your campaign</div>
           <h1 id="native-today-title">Ready, {profile?.display_name?.split(' ')[0] || 'Patriot'}?</h1>
           <p>{phase === 'ended' ? `Your ${season.year} campaign is in the books.` : 'Keep the promise you made to yourself.'}</p>
         </div>

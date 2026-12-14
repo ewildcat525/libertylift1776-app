@@ -22,8 +22,8 @@ export const metadata: Metadata = {
   description: '219 patriots. 357,879 push-ups. Liberty Lift returns July 2027.',
   keywords: ['push-up challenge', '1776 push-ups', 'July fitness challenge', 'state fitness competition'],
   icons: {
-    icon: '/favicon.svg',
-    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    icon: '/favicon.svg?v=2',
+    apple: [{ url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     description: '219 patriots. 357,879 push-ups. We go again in July 2027.',
     images: [
       {
-        url: '/og-2027.png',
+        url: '/brand/july-2027.jpg',
         width: 1200,
         height: 630,
         alt: 'Liberty Lift 1776 returns July 2027',
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Liberty Lift 1776 — Returns July 2027',
     description: '219 patriots. 357,879 push-ups. We go again in July 2027.',
-    images: ['/og-2027.png'],
+    images: ['/brand/july-2027.jpg'],
   },
 }
 

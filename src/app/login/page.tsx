@@ -1,5 +1,6 @@
 'use client'
 
+import Brand from '@/components/Brand'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
@@ -132,15 +133,9 @@ export default function LoginPage() {
 
   return (
     <main className="auth-page">
-      <div className="native-auth-mark" aria-label="Liberty Lift 1776">
-        <span>LL</span>
-        <strong>Liberty Lift</strong>
-      </div>
+      <div className="native-auth-mark"><Brand /></div>
       <header className="conversion-nav">
-        <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
-          <span className="campaign-nav-monogram">LL</span>
-          <span className="campaign-nav-name">Liberty Lift / 1776</span>
-        </Link>
+        <Brand />
 
         <div className="conversion-nav-actions">
           <Link href={`/signup?next=${encodeURIComponent(nextPath)}`} className="campaign-nav-cta">

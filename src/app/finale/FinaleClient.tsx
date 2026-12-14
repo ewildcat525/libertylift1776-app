@@ -1,5 +1,6 @@
 'use client'
 
+import { Emblem } from '@/components/BrandArtwork'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -602,7 +603,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
 
           <div className="finale-ceremony-content">
             <div className="finale-ceremony-seal" aria-hidden="true">
-              <span>LL</span>
+              <Emblem mono />
               <small>MMXXVI</small>
             </div>
             <div className="finale-kicker">Class of 2026</div>

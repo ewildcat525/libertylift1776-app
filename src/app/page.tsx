@@ -1,5 +1,6 @@
 'use client'
 
+import Brand from '@/components/Brand'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
@@ -188,10 +189,7 @@ export default function Home() {
         )}
 
         <header className="conversion-nav">
-          <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
-            <span className="campaign-nav-monogram">LL</span>
-            <span className="campaign-nav-name">Liberty Lift / 1776</span>
-          </Link>
+          <Brand />
 
           <div className="conversion-nav-actions">
             {user ? (
@@ -366,10 +364,7 @@ export default function Home() {
             <footer className="offseason-footer offseason-footer-recruit">
               <p className="offseason-creed">One standard. One mission. One nation.</p>
               <div className="offseason-footer-row">
-                <Link href="/" className="campaign-nav-mark" aria-label="Liberty Lift 1776 home">
-                  <span className="campaign-nav-monogram" aria-hidden="true">LL</span>
-                  <span className="campaign-nav-name">Liberty Lift / 1776</span>
-                </Link>
+                <Brand />
                 <nav aria-label="Footer">
                   <Link href="/finale">Hall of Honor</Link>
                   <Link href="/merch">Merch</Link>
@@ -384,7 +379,7 @@ export default function Home() {
 
         {authReady && user && (
           <footer className="offseason-footer">
-            <span>Liberty Lift / 1776</span>
+            <Brand />
             <nav aria-label="Legal">
               <Link href="/privacy">Privacy</Link>
               <Link href="/terms">Terms</Link>
@@ -403,10 +398,7 @@ export default function Home() {
         </div>
       )}
       <header className="conversion-nav">
-        <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
-          <span className="campaign-nav-monogram">LL</span>
-          <span className="campaign-nav-name">Liberty Lift / 1776</span>
-        </Link>
+        <Brand />
 
         <div className="conversion-nav-actions">
           {user ? (
@@ -665,7 +657,7 @@ export default function Home() {
         >
           {primaryLabel} <span aria-hidden="true">→</span>
         </Link>
-        <div className="campaign-final-mark">LIBERTY LIFT / 1776</div>
+        <Brand className="campaign-final-mark" />
         <div className="mt-8 flex justify-center gap-6 text-xs text-white/40">
           <Link href="/privacy" className="hover:text-white/70">Privacy</Link>
           <Link href="/terms" className="hover:text-white/70">Terms</Link>

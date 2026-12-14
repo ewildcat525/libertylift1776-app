@@ -1,3 +1,4 @@
+import { BrandArtwork } from '@/components/BrandArtwork'
 import { ImageResponse } from 'next/og'
 import { fetchProfileStatsByHandle, fetchPublicProfileByHandle } from '@/lib/public-data'
 import { US_STATES } from '@/lib/supabase'
@@ -46,8 +47,8 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         <div style={{ position: 'absolute', bottom: 0, left: 0, width: 80, height: 80, borderBottom: '5px solid #3C3B6E', borderLeft: '5px solid #3C3B6E' }} />
         <div style={{ position: 'absolute', bottom: 0, right: 0, width: 80, height: 80, borderBottom: '5px solid #B22234', borderRight: '5px solid #B22234' }} />
 
-        <div style={{ fontSize: 26, color: 'rgba(255,255,255,0.6)', letterSpacing: '0.3em', marginBottom: 16 }}>
-          LIBERTY LIFT / 1776
+        <div style={{ display: 'flex', marginBottom: 16 }}>
+          <BrandArtwork width={310} />
         </div>
 
         <div style={{ fontSize: 64, fontWeight: 900, color: '#FFFFFF', marginBottom: 8 }}>
