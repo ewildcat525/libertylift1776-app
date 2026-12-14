@@ -1,5 +1,6 @@
 'use client'
 
+import { JULY_START } from '@/lib/preseason'
 import { useEffect, useState } from 'react'
 
 interface TimeLeft {
@@ -21,7 +22,7 @@ export default function Countdown({
 
   useEffect(() => {
     const calculateTimeLeft = () => {
-      const july1 = new Date('2026-07-01T00:00:00')
+      const july1 = new Date(JULY_START)
       const now = new Date()
       const diff = july1.getTime() - now.getTime()
 

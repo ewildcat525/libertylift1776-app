@@ -12,6 +12,7 @@
 // all offseason), and the logging season is the one a rep written now belongs
 // to. These helpers are all about what a visitor sees, so they use the display
 // season. The database owns whether a rep is accepted.
+import { registrationPhase } from './preseason'
 import { seasonForDisplay, seasonForLogging, seasonLengthInDays, type Season } from './seasons'
 
 export { seasonForDisplay, seasonForLogging, type Season }
@@ -34,9 +35,7 @@ export const CHALLENGE_TOTAL = CURRENT.goal
 export const FINAL_PUSH_DATE = CURRENT.finalPushOn
 
 export function isChallengeLive(date: Date = new Date()): boolean {
-  const season = seasonForDisplay(date)
-  const today = localDateString(date)
-  return today >= season.startsOn && today <= season.endsOn
+  return challengePhase(date) === 'live'
 }
 
 // Lifecycle of the challenge, on the viewer's local calendar:
@@ -58,7 +57,10 @@ function dayAfter(day: string): string {
 export function challengePhase(date: Date = new Date()): ChallengePhase {
   const season = seasonForDisplay(date)
   const today = localDateString(date)
-  if (today < season.startsOn) return 'before'
+  if (today < season.startsOn) {
+    // A western US participant can still see June 30 when the board opens.
+    return registrationPhase(date.getTime()) === 'official' ? 'live' : 'before'
+  }
   if (today <= season.endsOn) return 'live'
   if (today === dayAfter(season.endsOn)) return 'grace'
   return 'ended'
@@ -160,6 +162,7 @@ export function isFinalPushWindow(date: Date = new Date()): boolean {
 // so routing a brand-new patriot straight to the war room would strand them
 // without either.
 export function postAuthLanding(date: Date = new Date()): string {
+  if (registrationPhase(date.getTime()) === 'practice') return '/dashboard'
   if (isHallOpen(date)) return '/finale'
   return isFinalPushWindow(date) ? '/final-push' : '/dashboard'
 }

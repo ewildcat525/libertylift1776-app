@@ -2,7 +2,7 @@
 
 // The signed-in patriot's board. Data loading lives in useDashboardData,
 // logging in useRepLogger, and the math in lib/progress; this file only lays the sections out.
-import { useEffect, useMemo, useState } from 'react'
+import { type ComponentProps, useEffect, useMemo, useState } from 'react'
 import { track } from '@vercel/analytics'
 import { challengePhase, localDateString, type ChallengePhase } from '@/lib/dates'
 import { seasonForDisplay, seasonForLogging } from '@/lib/seasons'
@@ -15,6 +15,8 @@ import FinalPushBanner from '@/components/FinalPushBanner'
 import Fireworks from '@/components/Fireworks'
 import Navigation from '@/components/Navigation'
 import PledgeWidget from '@/components/PledgeWidget'
+import Preseason from './Preseason'
+import { useRegistration } from '@/lib/useRegistration'
 import LogCard from './LogCard'
 import MerchUnlockDialog from './MerchUnlockDialog'
 import ProfileHeader from './ProfileHeader'
@@ -51,6 +53,7 @@ export default function DashboardPage() {
     setPhase(challengePhase())
   }, [])
 
+  const registration = useRegistration()
   const data = useDashboardData(displaySeason, phase)
   const { user, profile, stats } = data
   const logger = useRepLogger(data, displaySeason, logDate)
@@ -63,7 +66,7 @@ export default function DashboardPage() {
   const requiredPerDay = requiredPerDayFor(chartData, displaySeason)
   const pace = paceFor(stats?.total_pushups ?? 0, displaySeason)
 
-  if (!user) {
+  if (!user || !registration) {
     return (
       <>
         <Navigation />
@@ -100,100 +103,113 @@ export default function DashboardPage() {
       )}
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
-          <ProfileHeader
-            supabase={data.supabase}
-            userId={user.id}
-            profile={profile}
-            onProfileChange={data.setProfile}
-            totalPushups={stats?.total_pushups ?? 0}
-            phase={phase}
-            season={displaySeason}
-          />
-
-          <StatusCard
-            phase={phase}
-            pace={pace}
-            season={displaySeason}
-            profile={profile}
-            stats={stats}
-            requiredPerDay={requiredPerDay}
-            finalRank={data.finalRank}
-            boardSize={data.boardSize}
-          />
-
-          <CompanyCard userId={user.id} />
-
-          {/* The Final Push: last-day blitz. Keyed to the user's total so the
-              day board moves the moment their reps land. */}
-          <FinalPushBanner
-            userId={user.id}
-            refreshKey={stats?.total_pushups ?? 0}
-            className="mb-8"
-          />
-
-          {/* Hidden once the books are closed. */}
-          {phase !== 'ended' && profile && !profile.state_code && (
+          {(registration === 'practice' || phase !== 'ended') && profile && !profile.state_code && (
             <StatePickerCard supabase={data.supabase} userId={user.id} onProfileChange={data.setProfile} />
           )}
-          {phase !== 'ended' && profile?.state_code && (
-            <LogCard
-              season={loggingSeason}
-              profile={profile}
-              stats={stats}
-              pushupCount={logger.pushupCount}
-              onPushupCountChange={logger.setPushupCount}
-              logDate={logDate}
-              onLogDateChange={setLogDate}
-              logging={logger.logging}
-              onLog={logger.log}
-              showSuccess={logger.showSuccess}
-              lastLogged={logger.lastLogged}
-              error={logger.error}
-              fact={logger.fact}
-              onDismissFact={logger.dismissFact}
-            />
+          {registration === 'practice' && !profile && <p>Loading your profile…</p>}
+          {registration === 'practice' && profile && (
+            <Preseason key={user.id} phase={registration} stateCode={profile.state_code} />
           )}
+          {registration !== 'practice' && (
+            <SeasonAccess key={user.id} phase={registration} stateCode={profile?.state_code ?? null}>
+              <ProfileHeader
+                supabase={data.supabase}
+                userId={user.id}
+                profile={profile}
+                onProfileChange={data.setProfile}
+                totalPushups={stats?.total_pushups ?? 0}
+                phase={phase}
+                season={displaySeason}
+              />
 
-          {/* Nationwide count + milestone celebration. Keyed to the user's
-              total so it refetches right after a log — if that rep rang the
-              bell, the fireworks fire on the spot. */}
-          <CommunityMilestoneBanner
-            userId={user.id}
-            refreshKey={stats?.total_pushups ?? 0}
-            className="mb-8"
-          />
+              <StatusCard
+                phase={phase}
+                pace={pace}
+                season={displaySeason}
+                profile={profile}
+                stats={stats}
+                requiredPerDay={requiredPerDay}
+                finalRank={data.finalRank}
+                boardSize={data.boardSize}
+              />
 
-          <StatsCard stats={stats} season={displaySeason} />
+              <CompanyCard userId={user.id} />
 
-          <div className="web-dashboard-detail"><BadgeCase userId={user.id} stats={stats} /></div>
+              {/* The Final Push: last-day blitz. Keyed to the user's total so the
+                  day board moves the moment their reps land. */}
+              <FinalPushBanner
+                userId={user.id}
+                refreshKey={stats?.total_pushups ?? 0}
+                className="mb-8"
+              />
 
-          {profile?.display_name && (
-            <RecruitCard
-              handle={profile.display_name}
-              stateCode={profile.state_code}
-              stats={stats}
-              recruitCount={data.recruitCount}
-            />
+              {/* Hidden once the books are closed. */}
+              {phase !== 'ended' && profile?.state_code && (
+                <LogCard
+                  season={loggingSeason}
+                  profile={profile}
+                  stats={stats}
+                  pushupCount={logger.pushupCount}
+                  onPushupCountChange={logger.setPushupCount}
+                  logDate={logDate}
+                  onLogDateChange={setLogDate}
+                  logging={logger.logging}
+                  onLog={logger.log}
+                  showSuccess={logger.showSuccess}
+                  lastLogged={logger.lastLogged}
+                  error={logger.error}
+                  fact={logger.fact}
+                  onDismissFact={logger.dismissFact}
+                />
+              )}
+
+              {/* Nationwide count + milestone celebration. Keyed to the user's
+                  total so it refetches right after a log — if that rep rang the
+                  bell, the fireworks fire on the spot. */}
+              <CommunityMilestoneBanner
+                userId={user.id}
+                refreshKey={stats?.total_pushups ?? 0}
+                className="mb-8"
+              />
+
+              <StatsCard stats={stats} season={displaySeason} />
+
+              <div className="web-dashboard-detail"><BadgeCase userId={user.id} stats={stats} /></div>
+
+              {profile?.display_name && (
+                <RecruitCard
+                  handle={profile.display_name}
+                  stateCode={profile.state_code}
+                  stats={stats}
+                  recruitCount={data.recruitCount}
+                />
+              )}
+
+              <ProgressChart chartData={chartData} requiredPerDay={requiredPerDay} season={displaySeason} />
+
+              <SeasonCalendar
+                season={displaySeason}
+                dailyLogs={dailyLogs}
+                selectedDate={logDate}
+                onSelectDate={setLogDate}
+                phase={phase}
+                onClearDay={logger.clearSelectedDay}
+              />
+
+              <div className="web-dashboard-detail">
+                <PledgeWidget userId={user.id} totalPushups={stats?.total_pushups || 0} />
+              </div>
+
+            </SeasonAccess>
           )}
-
-          <ProgressChart chartData={chartData} requiredPerDay={requiredPerDay} season={displaySeason} />
-
-          <SeasonCalendar
-            season={displaySeason}
-            dailyLogs={dailyLogs}
-            selectedDate={logDate}
-            onSelectDate={setLogDate}
-            phase={phase}
-            onClearDay={logger.clearSelectedDay}
-          />
-
-          <div className="web-dashboard-detail">
-            <PledgeWidget userId={user.id} totalPushups={stats?.total_pushups || 0} />
-          </div>
-
           <div className="web-dashboard-detail"><AccountSettings /></div>
         </div>
       </div>
     </>
   )
+}
+
+function SeasonAccess(props: ComponentProps<typeof Preseason>) {
+  if (props.phase === 'waiting') return <>{props.children}</>
+  return <Preseason {...props} />
 }

@@ -1,5 +1,7 @@
 'use client'
 
+import { useRegistration } from '@/lib/useRegistration'
+
 import { RECORD_2026 } from '@/lib/record2026'
 import { Emblem } from '@/components/BrandArtwork'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -257,6 +259,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
   const [copied, setCopied] = useState(false)
   const trophyShelfRef = useRef<HTMLDivElement>(null)
   const supabase = createClient()
+  const registration = useRegistration()
   const clockHallOpen = useHallOpen()
   const hallOpen = previewMode || clockHallOpen
 
@@ -1059,20 +1062,21 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
           </section>
 
           {/* ============ See You in 2027 ============ */}
-          <section id="next-year" className="scroll-mt-24" aria-label="2027 interest list">
+          <section id="next-year" className="scroll-mt-24" aria-label="July 2027">
             <div className="card p-8 text-center border-liberty-red/40">
               <div className="app-eyebrow mb-3 justify-center">The sequel</div>
               <h2 className="font-bebas text-4xl sm:text-5xl text-white mb-3">
-                See you in July 2027.
+                July 2027
               </h2>
               <p className="text-white/60 text-sm max-w-lg mx-auto mb-6">
-                Same month. Same number. New board. Leave your email and we&apos;ll send one
-                message when enlistment for the 2027 Liberty Lift opens — nothing else.
+                {registration === 'waiting' ? 'Get one email when registration opens January 1.' : '1,776 push-ups. July 1–31.'}
               </p>
 
-              {nextYearDone ? (
+              {registration === 'archive' ? null : registration !== 'waiting' ? (
+                <Link href={user ? '/dashboard' : '/signup'} className="btn-gold px-6 py-3">Join July 2027</Link>
+              ) : nextYearDone ? (
                 <div className="p-4 bg-green-500/20 border border-green-500/50 text-green-300 max-w-md mx-auto">
-                  🇺🇸 You&apos;re on the roster. See you next July.
+                  🇺🇸 You&apos;re on the reminder list.
                 </div>
               ) : user?.email ? (
                 <button
@@ -1080,7 +1084,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                   disabled={nextYearBusy}
                   className="btn-gold px-8 py-3 disabled:opacity-50"
                 >
-                  {nextYearBusy ? 'Enlisting...' : `Count me in for 2027`}
+                  {nextYearBusy ? 'Saving...' : `Notify me`}
                 </button>
               ) : (
                 <form
@@ -1107,7 +1111,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                     disabled={nextYearBusy}
                     className="btn-gold px-6 py-3 disabled:opacity-50 shrink-0"
                   >
-                    {nextYearBusy ? 'Enlisting...' : 'Notify me'}
+                    {nextYearBusy ? 'Saving...' : 'Notify me'}
                   </button>
                 </form>
               )}

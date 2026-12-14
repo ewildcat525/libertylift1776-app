@@ -1,5 +1,7 @@
 'use client'
 
+import { useRegistration } from '@/lib/useRegistration'
+
 import Brand from '@/components/Brand'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
@@ -21,6 +23,7 @@ export default function Navigation() {
   const menuButtonRef = useRef<HTMLButtonElement>(null)
   // Resolved after mount so the prerendered HTML matches the first render.
   const hallOpen = useHallOpen()
+  const registration = useRegistration()
   const [finalPush, setFinalPush] = useState<FinalPushPhase | null>(null)
   const [supabase] = useState(() => createClient())
 
@@ -52,7 +55,7 @@ export default function Navigation() {
     setFinalPush(finalPushPhase())
   }, [])
 
-  const postContest = hallOpen === true
+  const postContest = hallOpen === true && registration !== 'practice'
 
   const handleSignOut = async () => {
     await supabase.auth.signOut()

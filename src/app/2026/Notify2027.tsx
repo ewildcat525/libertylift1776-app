@@ -1,11 +1,15 @@
 'use client'
 
+import { useRegistration } from '@/lib/useRegistration'
+
+import Link from 'next/link'
 import { useMemo, useState } from 'react'
 import styles from './review.module.css'
 import { track } from '@vercel/analytics'
 import { createClient } from '@/lib/supabase'
 
 export default function Notify2027() {
+  const phase = useRegistration()
   const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [done, setDone] = useState(false)
@@ -39,6 +43,10 @@ export default function Notify2027() {
     setDone(true)
   }
 
+  if (phase === 'archive') return null
+  if (phase === 'practice' || phase === 'official') {
+    return <Link className={styles.cta} href="/signup">Join July 2027</Link>
+  }
   if (done) {
     return (
       <p className={styles.success} role="status">
@@ -49,7 +57,7 @@ export default function Notify2027() {
 
   return (
     <form onSubmit={join} className={styles.notify}>
-      <label htmlFor="record-2026-email">Get one email when registration opens.</label>
+      <label htmlFor="record-2026-email">Get one email when registration opens January 1.</label>
       <div>
         <input
           id="record-2026-email"

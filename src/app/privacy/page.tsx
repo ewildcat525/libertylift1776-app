@@ -15,7 +15,7 @@ export default function PrivacyPage() {
         </Link>
 
         <h1 className="app-title text-5xl mb-2">Privacy Policy</h1>
-        <p className="text-white/50 text-sm mb-10">Last updated: August 1, 2026</p>
+        <p className="text-white/50 text-sm mb-10">Last updated: December 14, 2026</p>
 
         <div className="space-y-8 text-white/70 leading-relaxed">
           <section>
@@ -35,7 +35,8 @@ export default function PrivacyPage() {
               Your public handle, state, daily aggregate progress, totals, streaks, rankings, and
               public pledge total may appear on boards, your public profile, and shareable images.
               During a live Final Push event, completed set size and timing may appear in the live
-              activity feed. Notes, log identifiers, and your email address are not public.
+              activity feed. Practice sets and their timestamps stay in your private account history after July begins.
+              Notes, log identifiers, and your email address are not public.
             </p>
           </section>
 

@@ -1,7 +1,7 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { NextResponse } from 'next/server'
-import { isHallOpen, postAuthLanding } from '@/lib/dates'
+import { postAuthLanding } from '@/lib/dates'
 
 const NATIVE_AUTH_CALLBACK = 'libertylift1776://auth/callback'
 
@@ -37,8 +37,8 @@ export async function GET(request: Request) {
   // the closing bell and opened after it still lands in the Hall. Sign-ins carrying
   // their own ?next (a squad invite, a contest) omit intent and are honored verbatim.
   const returningLogin = searchParams.get('intent') === 'login'
-  const next = returningLogin && isHallOpen()
-    ? '/finale'
+  const next = returningLogin
+    ? postAuthLanding()
     : getSafeNext(searchParams.get('next'))
 
   if (code) {

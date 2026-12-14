@@ -73,7 +73,7 @@ export default function StatusCard({
               {boardSize !== null && ` of ${boardSize.toLocaleString()} on the board`}.
             </p>
           )}
-          {total >= season.goal && (
+          {season.year === 2026 && total >= season.goal && (
             <p className="text-sm mt-3">
               <a
                 href="/merch"

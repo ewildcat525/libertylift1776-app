@@ -11,7 +11,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient, US_STATES } from '@/lib/supabase'
-import { FINAL_PUSH_DATE, FinalPushPhase, finalPushPhase, localDateString } from '@/lib/dates'
+import { FINAL_PUSH_DATE, FinalPushPhase, finalPushPhase, localDateString, seasonForDisplay } from '@/lib/dates'
 
 export interface FinalPushRow {
   id: string
@@ -52,7 +52,7 @@ export default function FinalPushBanner({ userId, refreshKey, className = '' }: 
     phase === null || today === null
       ? null
       : phase === 'before'
-        ? today >= '2026-07-01'
+        ? today >= seasonForDisplay().startsOn
           ? 'hype'
           : null
         : phase === 'live'
@@ -127,7 +127,7 @@ export default function FinalPushBanner({ userId, refreshKey, className = '' }: 
         <p className="text-white/70 text-sm mt-2 max-w-xl mx-auto">
           {mode === 'live'
             ? 'Most reps logged today takes the crown. Log every set as it happens — the board moves with you.'
-            : 'The last day of the 2026 Liberty Lift, and the patriots who finished strong.'}
+            : 'The last day of Liberty Lift, and the patriots who finished strong.'}
         </p>
       </div>
 

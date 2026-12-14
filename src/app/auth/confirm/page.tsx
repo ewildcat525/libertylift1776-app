@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { createClient } from '@/lib/supabase'
-import { isHallOpen, postAuthLanding } from '@/lib/dates'
+import { postAuthLanding } from '@/lib/dates'
 
 const EMAIL_OTP_TYPES: EmailOtpType[] = ['email', 'signup', 'magiclink', 'recovery', 'invite', 'email_change']
 
@@ -19,8 +19,8 @@ function getSafeNext(next: string | null) {
 }
 
 function getNextFromParams(searchParams: URLSearchParams) {
-  if (searchParams.get('intent') === 'login' && isHallOpen()) {
-    return '/finale'
+  if (searchParams.get('intent') === 'login') {
+    return postAuthLanding()
   }
 
   const directNext = searchParams.get('next')
@@ -34,8 +34,8 @@ function getNextFromParams(searchParams: URLSearchParams) {
   if (redirectTo) {
     try {
       const redirectUrl = new URL(redirectTo)
-      if (redirectUrl.searchParams.get('intent') === 'login' && isHallOpen()) {
-        return '/finale'
+      if (redirectUrl.searchParams.get('intent') === 'login') {
+        return postAuthLanding()
       }
       return getSafeNext(redirectUrl.searchParams.get('next'))
     } catch {

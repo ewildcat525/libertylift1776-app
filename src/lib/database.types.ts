@@ -128,6 +128,10 @@ export interface CommunityProgress {
 
 type GeneratedFunctions = Generated['public']['Functions']
 type FunctionOverrides = {
+  preseason: {
+    Args: { p_year: number; p_action: 'read' | 'join' | 'save' | 'remove'; p_id?: string; p_reps?: number }
+    Returns: import('./preseason').PracticeSnapshot
+  }
   get_community_progress: Simplify<
     Omit<GeneratedFunctions['get_community_progress'], 'Returns'> & { Returns: CommunityProgress }
   >

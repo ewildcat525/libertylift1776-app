@@ -61,19 +61,16 @@ export const SEASONS: Season[] = [
     startsOn: '2027-07-01',
     endsOn: '2027-07-31',
     finalPushOn: '2027-07-31',
-    loggingOpensAt: '2027-06-30T00:00:00Z',
+    loggingOpensAt: '2027-07-01T04:00:00Z',
     loggingClosesAt: '2027-08-02T10:00:00Z',
     finalPushOpensAt: '2027-07-31T04:00:00Z',
     finalPushDeadline: '2027-08-01T10:00:00Z',
   },
 ]
 
-function localDay(date: Date): string {
-  const year = date.getFullYear()
-  const month = String(date.getMonth() + 1).padStart(2, '0')
-  const day = String(date.getDate()).padStart(2, '0')
-  return `${year}-${month}-${day}`
-}
+// The database switches boards at Eastern midnight, including for visitors
+// who still have June 30 on their local calendar.
+const easternDay = new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/New_York' })
 
 export function seasonByYear(year: number): Season | undefined {
   return SEASONS.find(season => season.year === year)
@@ -84,7 +81,7 @@ export function seasonByYear(year: number): Season | undefined {
 // and the records keep standing until the next July 1 actually arrives.
 // Mirrors season_for_display() in SQL.
 export function seasonForDisplay(date: Date = new Date()): Season {
-  const today = localDay(date)
+  const today = easternDay.format(date)
   let current = SEASONS[0]
   for (const season of SEASONS) {
     if (season.startsOn <= today) current = season

@@ -25,7 +25,7 @@ The migration has an explicit transaction so a failure rolls back the table
 rename, trigger replacement and data backfills together.
 
 ```sql
--- The configuration exists and 2027 is still deliberately closed.
+-- Check the season configuration.
 select year, status, goal, daily_cap, logging_opens_at, logging_closes_at
 from public.challenge_seasons
 order by year;
@@ -61,8 +61,7 @@ order by p.proname;
 ```
 
 `log_total` and `stats_total` must match, both privilege columns must be
-`false`, and the 2027 row must remain `interest` until registration is
-deliberately opened.
+`false`. The scheduled 2027 opening is described below.
 
 ## The two questions
 
@@ -81,20 +80,26 @@ mirror these exactly.
 
 ## Opening 2027
 
-The 2027 row already exists with `status = 'interest'`, which means no rep can
-be logged against it. Nothing else has to change to open it:
+Migration `20261214191527_preseason.sql` sets the season to `registration`.
+The timestamp checks schedule both transitions. No manual status flip or reset
+is needed.
 
-```sql
--- registration: people can enlist, still no reps
-update public.challenge_seasons set status = 'registration' where year = 2027;
+| Eastern time | What changes |
+| --- | --- |
+| January 1, 2027 at midnight | New and returning users can register and save private practice sets. |
+| July 1, 2027 at midnight | Practice becomes read-only. The official dashboard starts at zero and reads July logs. |
+| August 1, 2027 at 6 am | Registration closes at the national closing bell. |
 
--- live: reps are accepted, inside the logging window
-update public.challenge_seasons set status = 'live' where year = 2027;
-```
+The web dashboard and iPhone app call `preseason(2027, action, id, reps)`.
+A signed-in user can read their own history, join after choosing a state,
+save a set with a stable UUID, or remove a set during practice. Retry a save
+with the same UUID. The separate `practice_sets` table has no public grants.
+It never feeds the official log, badge, or leaderboard calculations. Keep
+its rows after July. Deleting the account cascades through registrations.
 
-Writes are accepted only when the status is `registration` or `live` **and**
-`now()` is inside `[logging_opens_at, logging_closes_at)`. Both guards have to
-agree, so flipping the status early cannot accidentally open logging in April.
+The reminder list remains separate. A reminder subscription never enrolls
+someone in a season. The existing July email cron does not send a January
+registration announcement.
 
 ## Closing a season
 

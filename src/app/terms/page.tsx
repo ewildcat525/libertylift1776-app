@@ -15,15 +15,15 @@ export default function TermsPage() {
         </Link>
 
         <h1 className="app-title text-5xl mb-2">Terms of Use</h1>
-        <p className="text-white/50 text-sm mb-10">Last updated: August 1, 2026</p>
+        <p className="text-white/50 text-sm mb-10">Last updated: December 14, 2026</p>
 
         <div className="space-y-8 text-white/70 leading-relaxed">
           <section>
             <h2 className="font-bebas text-2xl text-liberty-red mb-2">The challenge</h2>
             <p>
               Liberty Lift 1776 is a free community fitness challenge: 1,776 push-ups logged
-              between July 1 and July 31, 2026. Progress is self-reported on the honor system.
-              Logging is limited to 500 push-ups per day to support safer participation and fair boards.
+              between July 1 and July 31, 2027. Practice sets logged from January through June stay in your personal history and never count toward official scores. Progress is self-reported on the honor system.
+              Official logging is limited to 500 push-ups per day to support safer participation and fair boards.
             </p>
           </section>
 

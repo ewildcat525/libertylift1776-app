@@ -1,5 +1,7 @@
 'use client'
 
+import { useRegistration } from '@/lib/useRegistration'
+
 import Brand from '@/components/Brand'
 import Link from 'next/link'
 import { useEffect, useMemo, useState } from 'react'
@@ -43,14 +45,6 @@ const challengeSteps = (pace: PaceInfo | null) => [
   },
 ]
 
-// Placeholder board shown until real reps start landing on July 1.
-const previewStateRanks = [
-  { rank: '01', state: 'Virginia', total: '184,932', width: '100%' },
-  { rank: '02', state: 'Texas', total: '172,410', width: '91%' },
-  { rank: '03', state: 'California', total: '161,088', width: '84%' },
-  { rank: '04', state: 'Pennsylvania', total: '142,776', width: '72%' },
-]
-
 interface BoardRow {
   rank: string
   state: string
@@ -71,6 +65,9 @@ export default function Home() {
   const [nextYearDone, setNextYearDone] = useState(false)
   const [nextYearError, setNextYearError] = useState<string | null>(null)
   const hallOpen = useHallOpen()
+  const registration = useRegistration()
+  const practice = registration === 'practice'
+  const practiceHref = user ? '/dashboard' : '/signup'
   const supabase = useMemo(() => createClient(), [])
 
   useEffect(() => {
@@ -166,7 +163,21 @@ export default function Home() {
     setNextYearDone(true)
   }
 
-  if (postContest) {
+  if (registration === 'archive') {
+    return (
+      <main className="app-surface min-h-screen grid place-items-center text-center px-6">
+        <div>
+          <Brand />
+          <h1 className="app-title my-6">July 2027 is in the books.</h1>
+          <Link href={user ? '/dashboard' : '/login?next=/dashboard'} className="btn-gold px-6 py-3">
+            View your record and practice history
+          </Link>
+        </div>
+      </main>
+    )
+  }
+
+  if (postContest || practice) {
     const total = fmt(RECORD_2026.pushups)
     const signedOut = authReady && !user
     const recruitView = !user
@@ -193,10 +204,10 @@ export default function Home() {
               </Link>
             )}
             <Link
-              href={user ? '/finale' : '#next-year'}
+              href={practice ? practiceHref : user ? '/finale' : '#next-year'}
               className="campaign-nav-cta"
             >
-              {user ? 'Hall of Honor' : 'Join the 2027 list'}
+              {practice ? 'Preseason' : user ? 'Hall of Honor' : 'Join the 2027 list'}
             </Link>
           </div>
         </header>
@@ -229,21 +240,28 @@ export default function Home() {
           <div className="offseason-content">
             <div className="campaign-kicker offseason-rise">
               <span className="campaign-kicker-line" aria-hidden="true" />
-              <span>Returns July 2027</span>
+              <span>{practice ? 'Registration open · July 2027' : 'Returns July 2027'}</span>
             </div>
 
             <h1 className="offseason-title">
-              <span className="offseason-rise offseason-rise-delay-1">2026</span>
-              <span className="offseason-rise offseason-rise-delay-2">In the books.</span>
+              <span className="offseason-rise offseason-rise-delay-1">{practice ? 'Train now.' : '2026'}</span>
+              <span className="offseason-rise offseason-rise-delay-2">{practice ? 'July 2027' : 'In the books.'}</span>
             </h1>
 
             <p className="offseason-declaration offseason-rise offseason-rise-delay-2">
-              {authReady && user
+              {practice ? '1,776 push-ups in July. Save your practice sets through June. Everyone starts at zero July 1.' : authReady && user
                 ? 'Thank you for answering the call. We’ll see you again in July 2027.'
                 : `America answered. ${RECORD_2026_LINE} We go again in July.`}
             </p>
 
-            {authReady && user ? (
+            {practice ? (
+              <div id="next-year" className="campaign-actions offseason-actions">
+                <Link href={practiceHref} className="campaign-button campaign-button-primary">
+                  {user ? 'Open preseason' : 'Sign up for July'}
+                </Link>
+                <Link href="/2026" className="campaign-button campaign-button-quiet">2026 results</Link>
+              </div>
+            ) : authReady && user ? (
               <div className="campaign-actions offseason-actions offseason-rise offseason-rise-delay-3">
                 <Link
                   href="/dashboard"
@@ -261,11 +279,11 @@ export default function Home() {
                 {nextYearDone ? (
                   <div className="offseason-success" role="status">
                     <strong>You&apos;re on the 2027 list.</strong>
-                    <span>We&apos;ll send one message when July 2027 enlistment opens.</span>
+                    <span>We&apos;ll send one message when registration opens January 1.</span>
                   </div>
                 ) : (
                   <form onSubmit={joinNextYear} className="offseason-signup-form">
-                    <label htmlFor="offseason-email">Be first to know when enlistment opens</label>
+                    <label htmlFor="offseason-email">Registration opens January 1, 2027</label>
                     <div className="offseason-signup-fields">
                       <input
                         id="offseason-email"
@@ -434,7 +452,7 @@ export default function Home() {
 
         <div className="campaign-hero-content">
           <div className="campaign-kicker">
-            <span>July 1-31, 2026</span>
+            <span>July 1–31, 2027</span>
             <span className="campaign-kicker-line" />
             <span>{postContest ? 'In the books' : 'All 50 states'}</span>
           </div>
@@ -582,12 +600,12 @@ export default function Home() {
           </Link>
         </div>
 
-        <div className="state-board" aria-label="Example state leaderboard">
+        <div className="state-board" aria-label="State leaderboard">
           <div className="state-board-header">
             <span>National board</span>
             <span>Push-ups logged</span>
           </div>
-          {(liveBoard || previewStateRanks).map((state) => (
+          {liveBoard?.map((state) => (
             <div key={state.state} className="state-rank">
               <span className="state-rank-number">{state.rank}</span>
               <div className="state-rank-main">
@@ -602,7 +620,7 @@ export default function Home() {
             </div>
           ))}
           {!liveBoard && (
-            <p className="state-board-note">Preview totals shown for campaign concept.</p>
+            <p className="state-board-note">The board starts at zero. State totals appear with the first official sets.</p>
           )}
         </div>
       </section>
@@ -634,7 +652,7 @@ export default function Home() {
 
       <section className="campaign-final">
         <div className="campaign-final-rule" />
-        <span className="campaign-final-eyebrow">July 1-31, 2026</span>
+        <span className="campaign-final-eyebrow">July 1–31, 2027</span>
         <h2>{postContest ? 'Your state answered.' : 'Will your state answer?'}</h2>
         <p>
           {postContest
