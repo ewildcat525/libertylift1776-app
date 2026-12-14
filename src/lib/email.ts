@@ -20,11 +20,15 @@ function unsubscribeSecrets(): string[] {
   )
 }
 
-function sign(secret: string, scope: 'profile' | 'subscriber', id: string) {
+// `interest` is a 2027 interest-list row (season_interests): people who asked
+// for one email and have no account or subscriber row.
+export type UnsubscribeScope = 'profile' | 'subscriber' | 'interest'
+
+function sign(secret: string, scope: UnsubscribeScope, id: string) {
   return createHmac('sha256', secret).update(`${scope}:${id}`).digest('hex')
 }
 
-export function unsubscribeToken(scope: 'profile' | 'subscriber', id: string) {
+export function unsubscribeToken(scope: UnsubscribeScope, id: string) {
   const [secret] = unsubscribeSecrets()
   return secret ? sign(secret, scope, id) : null
 }
@@ -32,7 +36,7 @@ export function unsubscribeToken(scope: 'profile' | 'subscriber', id: string) {
 // Accept a link signed with either secret, so links sent before
 // UNSUBSCRIBE_SECRET existed keep working until CRON_SECRET is rotated.
 export function verifyUnsubscribeToken(
-  scope: 'profile' | 'subscriber',
+  scope: UnsubscribeScope,
   id: string,
   token: string
 ) {
@@ -42,7 +46,7 @@ export function verifyUnsubscribeToken(
   })
 }
 
-export function unsubscribeUrl(scope: 'profile' | 'subscriber', id: string) {
+export function unsubscribeUrl(scope: UnsubscribeScope, id: string) {
   const token = unsubscribeToken(scope, id)
   if (!token) return siteUrl
   return `${siteUrl}/api/email/unsubscribe?scope=${scope}&id=${encodeURIComponent(id)}&token=${token}`

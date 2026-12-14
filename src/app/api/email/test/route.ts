@@ -7,6 +7,7 @@ import {
   sendEmailBatch,
   type OutboundEmail,
 } from '@/lib/email'
+import { buildLaunch2027Email } from '@/lib/launch-2027-email'
 
 export const dynamic = 'force-dynamic'
 
@@ -51,6 +52,17 @@ export async function POST(request: NextRequest) {
               ? 'final-run'
               : 'final-call',
       })
+      break
+    case 'launch-2027-returning':
+      message = buildLaunch2027Email({
+        audience: 'returning',
+        profileId: testProfileId,
+        displayName: 'Kevin',
+        totalPushups: 1842,
+      })
+      break
+    case 'launch-2027-interest':
+      message = buildLaunch2027Email({ audience: 'interest', interestId: testProfileId })
       break
     case 'final-push':
       message = buildFinalPushEmail({
