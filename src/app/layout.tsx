@@ -22,7 +22,10 @@ export const metadata: Metadata = {
   description: '219 patriots. 357,879 push-ups. Liberty Lift returns July 2027.',
   keywords: ['push-up challenge', '1776 push-ups', 'July fitness challenge', 'state fitness competition'],
   icons: {
-    icon: '/favicon.svg?v=2',
+    icon: [
+      { url: '/favicon.ico?v=3', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon.svg?v=3', sizes: 'any', type: 'image/svg+xml' },
+    ],
     apple: [{ url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {

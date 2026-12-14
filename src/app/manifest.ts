@@ -23,7 +23,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: 'maskable',
       },
       {
-        src: '/favicon.svg?v=2',
+        src: '/favicon.svg?v=3',
         sizes: 'any',
         type: 'image/svg+xml',
         purpose: 'any',
