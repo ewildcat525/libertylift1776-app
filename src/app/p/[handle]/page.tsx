@@ -1,3 +1,4 @@
+import Brand from '@/components/Brand'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { fetchEarnedBadges, fetchProfileStatsByHandle, fetchPublicProfileByHandle, isDeclarationSigner } from '@/lib/public-data'
@@ -70,10 +71,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
   return (
     <main className="auth-page">
       <header className="conversion-nav">
-        <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
-          <span className="campaign-nav-monogram">LL</span>
-          <span className="campaign-nav-name">Liberty Lift / 1776</span>
-        </Link>
+        <Brand />
         <div className="conversion-nav-actions">
           <Link href={`/signup${refQuery}`} className="campaign-nav-cta">
             Join the challenge

@@ -1,3 +1,4 @@
+import Brand from '@/components/Brand'
 import type { Metadata } from 'next'
 import localFont from 'next/font/local'
 import Image from 'next/image'
@@ -25,18 +26,6 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', title, description, images: [image] },
 }
 
-function Brand() {
-  return (
-    <Link href="/" className={styles.brand} aria-label="Liberty Lift 1776 home">
-      <svg width="43" height="30" viewBox="0 0 43 30" fill="currentColor" aria-hidden="true">
-        <path d="M10 0l2.5 6.2 6.7.4-5.2 4.3 1.7 6.5L10 13.8l-5.7 3.6L6 10.9.8 6.6l6.7-.4z"/>
-        <path fill="var(--red)" d="M22 3h21l-2 5H20zm-3 9h20l-2 5H17zM3 21h32l-2 5H1z"/>
-      </svg>
-      <span>Liberty Lift <b>1776</b></span>
-    </Link>
-  )
-}
-
 const stats = [
   { value: '219', label: 'Patriots enlisted', icon: <><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 3a4 4 0 0 1 0 8m2 3a5 5 0 0 1 4 5v2"/></> },
   { value: standings.length, label: 'States represented', icon: <><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></> },
@@ -56,7 +45,7 @@ export default function Record2026Page() {
     <main className={`${styles.review} ${anton.variable}`} id="top">
       <header className={styles.header}>
         <div className={styles.wrap}>
-          <Brand />
+          <Brand className={styles.brand} />
           <nav aria-label="Year in review">
             <a href="#states">State battle</a>
             <a href="#awards">Awards</a>
@@ -139,7 +128,7 @@ export default function Record2026Page() {
 
       <footer className={styles.footer}>
         <div className={styles.wrap}>
-          <Brand />
+          <Brand className={styles.brand} />
           <a href="#top" className={styles.textLink}>Back to top <span aria-hidden="true">↑</span></a>
           <ShareRecap {...share} />
         </div>

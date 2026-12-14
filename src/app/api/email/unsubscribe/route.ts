@@ -2,14 +2,14 @@
 // Links are HMAC-signed (see src/lib/email.ts) so they can't be forged.
 import { NextRequest, NextResponse } from 'next/server'
 import { createAdminClient } from '@/lib/supabase-admin'
-import { verifyUnsubscribeToken } from '@/lib/email'
+import { emailBrand, verifyUnsubscribeToken } from '@/lib/email'
 
 export const dynamic = 'force-dynamic'
 
 function htmlResponse(message: string, status = 200) {
   return new NextResponse(
     `<!DOCTYPE html><html><body style="background:#0A0A0F;color:#EBE7DC;font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;text-align:center;">
-      <div><div style="letter-spacing:4px;font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:16px;">LIBERTY LIFT / 1776</div>
+      <div>${emailBrand}
       <h1 style="font-size:24px;">${message}</h1></div>
     </body></html>`,
     { status, headers: { 'Content-Type': 'text/html' } }

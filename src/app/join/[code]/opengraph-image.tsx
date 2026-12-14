@@ -1,3 +1,4 @@
+import { BrandArtwork } from '@/components/BrandArtwork'
 import { ImageResponse } from 'next/og'
 import { fetchContestInvitePreview } from '@/lib/public-data'
 
@@ -38,8 +39,8 @@ export default async function Image({ params }: { params: Promise<{ code: string
         <div style={{ position: 'absolute', bottom: 0, left: 0, width: 80, height: 80, borderBottom: '5px solid #3C3B6E', borderLeft: '5px solid #3C3B6E' }} />
         <div style={{ position: 'absolute', bottom: 0, right: 0, width: 80, height: 80, borderBottom: '5px solid #B22234', borderRight: '5px solid #B22234' }} />
 
-        <div style={{ fontSize: 26, color: 'rgba(255,255,255,0.6)', letterSpacing: '0.3em', marginBottom: 24 }}>
-          LIBERTY LIFT / 1776
+        <div style={{ display: 'flex', marginBottom: 24 }}>
+          <BrandArtwork width={310} />
         </div>
 
         {contestName ? (
