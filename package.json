@@ -9,21 +9,9 @@
     "lint": "eslint src --ext .js,.jsx,.ts,.tsx --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "test": "TZ=America/New_York vitest run",
-    "db:types": "(echo \"// Generated from the live schema by \\`npm run db:types\\`. Do not edit by hand;\"; echo \"// corrections the generator cannot infer live in database.types.ts.\"; echo; npx supabase gen types typescript --linked --schema public) > src/lib/database.generated.ts",
-    "ios:sync": "cap sync ios",
-    "ios:open": "cap open ios",
-    "ios:run": "cap run ios",
-    "ios:assets": "capacitor-assets generate --ios --assetPath native/assets --logoSplashScale 0.42 --iconBackgroundColor '#10100F' --iconBackgroundColorDark '#10100F' --splashBackgroundColor '#10100F' --splashBackgroundColorDark '#10100F'"
+    "db:types": "(echo \"// Generated from the live schema by \\`npm run db:types\\`. Do not edit by hand;\"; echo \"// corrections the generator cannot infer live in database.types.ts.\"; echo; npx supabase gen types typescript --linked --schema public) > src/lib/database.generated.ts"
   },
   "dependencies": {
-    "@capacitor/app": "^8.1.1",
-    "@capacitor/browser": "^8.0.4",
-    "@capacitor/core": "^8.5.0",
-    "@capacitor/haptics": "^8.0.2",
-    "@capacitor/keyboard": "^8.0.5",
-    "@capacitor/share": "^8.0.1",
-    "@capacitor/splash-screen": "^8.0.2",
-    "@capacitor/status-bar": "^8.0.3",
     "@supabase/ssr": "^0.10.3",
     "@supabase/supabase-js": "^2.108.0",
     "@vercel/analytics": "^2.0.1",
@@ -36,9 +24,6 @@
     "recharts": "^2.15.4"
   },
   "devDependencies": {
-    "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^8.5.0",
-    "@capacitor/ios": "^8.5.0",
     "@types/node": "^20",
     "@types/react": "^18",
     "@types/react-dom": "^18",

@@ -6,7 +6,7 @@
 // it, sparks burst, and it lifts away. Several unlocks play one after another;
 // a tap moves to the next.
 import { useCallback, useEffect, useState } from 'react'
-import { celebrationHit } from '@/lib/native-auth'
+import { celebrationHit } from '@/lib/haptics'
 import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 import { useStageActive } from './stageActivity'
 

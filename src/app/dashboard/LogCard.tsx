@@ -27,11 +27,6 @@ interface LogCardProps {
   error: string | null
   fact: MilestoneFact | null
   onDismissFact: () => void
-  nativeMode: boolean
-  sheetOpen: boolean
-  onCloseSheet: () => void
-  sheetRef: RefObject<HTMLDivElement>
-  inputRef: RefObject<HTMLInputElement>
 }
 
 export default function LogCard({
@@ -49,11 +44,6 @@ export default function LogCard({
   error,
   fact,
   onDismissFact,
-  nativeMode,
-  sheetOpen,
-  onCloseSheet,
-  sheetRef,
-  inputRef,
 }: LogCardProps) {
   const share = (context: 'log_success' | 'milestone', className?: string) =>
     profile?.display_name && (
@@ -69,32 +59,7 @@ export default function LogCard({
 
   return (
     <>
-      {nativeMode && sheetOpen && (
-        <button
-          type="button"
-          className="native-sheet-backdrop"
-          onClick={onCloseSheet}
-          aria-label="Close rep logger"
-          tabIndex={-1}
-        />
-      )}
-      <div
-        ref={sheetRef}
-        id="log-pushups"
-        className={`card p-8 mb-8 ${nativeMode ? `native-log-sheet ${sheetOpen ? 'is-open' : ''}` : ''}`}
-        role={nativeMode && sheetOpen ? 'dialog' : undefined}
-        aria-modal={nativeMode && sheetOpen ? true : undefined}
-        aria-labelledby={nativeMode && sheetOpen ? 'native-log-sheet-title' : 'log-pushups-title'}
-      >
-        {nativeMode && (
-          <div className="native-sheet-header">
-            <div>
-              <span>Quick entry</span>
-              <strong id="native-log-sheet-title">Add push-ups</strong>
-            </div>
-            <button type="button" onClick={onCloseSheet} aria-label="Close rep logger">Done</button>
-          </div>
-        )}
+      <div id="log-pushups" className="card p-8 mb-8" aria-labelledby="log-pushups-title">
         <h2 id="log-pushups-title" className="font-bebas text-3xl text-liberty-red mb-5 text-center">
           LOG YOUR PUSH-UPS
         </h2>
@@ -125,7 +90,6 @@ export default function LogCard({
             <label htmlFor="pushup-count" className="sr-only native-field-label">Reps completed</label>
             <input
               id="pushup-count"
-              ref={inputRef}
               type="number"
               value={pushupCount}
               onChange={(e) => onPushupCountChange(e.target.value)}
@@ -154,7 +118,7 @@ export default function LogCard({
             disabled={logging || !pushupCount}
             className="btn-gold px-8 py-3 disabled:opacity-50 w-full max-w-xl"
           >
-            {logging ? 'Saving…' : nativeMode ? 'Save set' : 'Log push-ups'}
+            {logging ? 'Saving…' : 'Log push-ups'}
           </button>
         </div>
 

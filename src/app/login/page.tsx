@@ -5,8 +5,7 @@ import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase'
 import { postAuthLanding } from '@/lib/dates'
-import { isNativeApp, nativeAuthRedirect, openNativeOAuth } from '@/lib/native-auth'
-import { OAUTH_PROVIDER_LABEL, oauthOptions, type OAuthProvider } from '@/lib/auth-providers'
+import { oauthOptions, type OAuthProvider } from '@/lib/auth-providers'
 import { canUseMicrosoftSignIn } from '@/lib/flags'
 import EmailCodeForm from '@/components/EmailCodeForm'
 import MicrosoftMark from '@/components/MicrosoftMark'
@@ -55,13 +54,13 @@ export default function LoginPage() {
     // honor it verbatim rather than substituting the campaign landing.
     const explicitNext = getSafeNext(new URLSearchParams(window.location.search).get('next'))
     if (explicitNext) {
-      return nativeAuthRedirect(`${window.location.origin}/auth/callback?next=${encodeURIComponent(explicitNext)}`)
+      return `${window.location.origin}/auth/callback?next=${encodeURIComponent(explicitNext)}`
     }
 
     // No destination of their own: send the campaign landing, tagged so the
     // callback can re-resolve it if the closing bell rings between requesting
     // a magic link and opening it.
-    return nativeAuthRedirect(`${window.location.origin}/auth/callback?intent=login&next=${encodeURIComponent(postAuthLanding())}`)
+    return `${window.location.origin}/auth/callback?intent=login&next=${encodeURIComponent(postAuthLanding())}`
   }
 
   useEffect(() => {
@@ -77,32 +76,17 @@ export default function LoginPage() {
   }, [])
 
   const handleOAuthLogin = async (provider: OAuthProvider) => {
-    const label = OAUTH_PROVIDER_LABEL[provider]
     setError(null)
     setEmailSent(false)
     setLoadingProvider(provider)
 
-    const native = isNativeApp()
-    const { data, error: oauthError } = await supabase.auth.signInWithOAuth({
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
       provider,
-      options: oauthOptions(provider, getRedirectTo(), native),
+      options: oauthOptions(provider, getRedirectTo()),
     })
 
     if (oauthError) {
       setError(oauthError.message)
-      setLoadingProvider(null)
-    } else if (native && data.url) {
-      try {
-        await openNativeOAuth(data.url)
-        // Browser.open resolves once the sheet is presented. Re-enable the
-        // controls so cancelling the provider does not strand this screen.
-        setLoadingProvider(null)
-      } catch {
-        setError(`${label} sign-in could not be opened. Please try again or use email.`)
-        setLoadingProvider(null)
-      }
-    } else if (native) {
-      setError(`${label} sign-in could not be started. Please try again or use email.`)
       setLoadingProvider(null)
     }
   }
@@ -133,7 +117,6 @@ export default function LoginPage() {
 
   return (
     <main className="auth-page">
-      <div className="native-auth-mark"><Brand /></div>
       <header className="conversion-nav">
         <Brand />
 

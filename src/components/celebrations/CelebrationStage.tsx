@@ -5,7 +5,7 @@
 // an optional odometer, tap/Escape to skip, a haptic on the landing beat and
 // a screen-reader announcement. Scenes render their art as children.
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { celebrationHit } from '@/lib/native-auth'
+import { celebrationHit } from '@/lib/haptics'
 import { usePrefersReducedMotion } from './usePrefersReducedMotion'
 import { stageStarted } from './stageActivity'
 

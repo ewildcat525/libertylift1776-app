@@ -4,7 +4,6 @@
 // success and error notes, milestone facts, and the fireworks.
 import { useState } from 'react'
 import { track } from '@vercel/analytics'
-import { nativeRepLoggedFeedback } from '@/lib/native-auth'
 import { AMERICAN_FACTS, type UserStats } from '@/lib/supabase'
 import { isSeasonDay, seasonForLogging, type Season } from '@/lib/seasons'
 import { clearPushupsForDay, logPushups } from '@/lib/pushups'
@@ -77,7 +76,6 @@ export function useRepLogger(
     addToDay(logDate, count)
 
     track('pushups_logged', { count })
-    void nativeRepLoggedFeedback()
 
     // Crossing the season goal gets the full fireworks show; it outranks the
     // Independence Day easter egg for reps logged on July 4th.

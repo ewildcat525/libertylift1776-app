@@ -78,10 +78,9 @@ the corresponding production template with representative test stats.
 
 ### iOS App
 
-The App Store-ready Capacitor shell lives in `ios/`. Follow [`native/IOS.md`](native/IOS.md)
-for signing, associated-domain setup, native authentication redirects, device testing,
-and archive submission. Run `npm run ios:sync` whenever native dependencies or
-Capacitor configuration change.
+The iOS app is native SwiftUI and lives in its own repository,
+`ewildcat525/libertylift1776-ios`. It talks to the same Supabase project and
+signs in through `/auth/callback?native=1`.
 
 ### Install Dependencies
 

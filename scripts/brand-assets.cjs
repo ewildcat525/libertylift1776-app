@@ -1,7 +1,8 @@
 // Run with node scripts/brand-assets.cjs from the project root.
 // Coordinates in brand.json match /2026, with the Anton wordmark outlined.
 const fs = require('node:fs')
-const sharp = require('sharp')
+// The lockfile installs sharp under Next. Resolve it from there even when hoisted.
+const sharp = require('node:module').createRequire(require.resolve('next/package.json'))('sharp')
 const art = require('../src/lib/brand.json')
 
 function svg(viewBox, content) {
@@ -67,8 +68,6 @@ async function build() {
   fs.writeFileSync('public/brand/liberty-lift-mono.svg', svg('0 0 214 26', artwork(full, '#000000')))
   fs.writeFileSync('public/brand/emblem-mono.svg', svg('0 0 43 26', artwork(emblem, '#000000')))
   await buildFavicon()
-  fs.writeFileSync('native/assets/logo.svg', icon(56, 0, null))
-  fs.writeFileSync('native/web/emblem.svg', svg('0 0 43 26', mark))
   await sharp(Buffer.from(logo)).resize(642).png().toFile('public/brand/liberty-lift.png')
   for (const [file, size, side] of [
     ['apple-touch-icon', 180, 56],

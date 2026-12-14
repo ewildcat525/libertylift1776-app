@@ -1,17 +1,11 @@
 // Sign-in providers shared by /login and /signup.
 
+// Supabase calls Microsoft Entra ID / Microsoft 365 sign-in "azure".
 export type OAuthProvider = 'google' | 'azure'
 
-export const OAUTH_PROVIDER_LABEL: Record<OAuthProvider, string> = {
-  google: 'Google',
-  // Supabase calls Microsoft Entra ID / Microsoft 365 sign-in "azure".
-  azure: 'Microsoft',
-}
-
-export function oauthOptions(provider: OAuthProvider, redirectTo: string | undefined, native: boolean) {
+export function oauthOptions(provider: OAuthProvider, redirectTo: string | undefined) {
   return {
     redirectTo,
-    skipBrowserRedirect: native,
     // Supabase Auth rejects Microsoft sign-ins that come back without an
     // email address, so the email scope must be requested explicitly.
     ...(provider === 'azure' ? { scopes: 'email' } : {}),

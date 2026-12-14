@@ -18,9 +18,9 @@ function getSafeNext(next: string | null) {
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
 
-  // The OAuth browser cannot access the PKCE verifier stored by the native
-  // WKWebView. Hand the untouched result back to the app before attempting a
-  // server-side exchange; NativeBridge completes it in the original context.
+  // The native iOS app (libertylift1776-ios) signs in through this URL with
+  // ?native=1. Its PKCE verifier lives in the app, so hand the untouched
+  // result back to it instead of exchanging the code here.
   if (searchParams.get('native') === '1') {
     const appUrl = new URL(NATIVE_AUTH_CALLBACK)
     appUrl.search = searchParams.toString()
