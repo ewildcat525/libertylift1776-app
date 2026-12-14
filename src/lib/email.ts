@@ -48,6 +48,12 @@ export function unsubscribeUrl(scope: 'profile' | 'subscriber', id: string) {
   return `${siteUrl}/api/email/unsubscribe?scope=${scope}&id=${encodeURIComponent(id)}&token=${token}`
 }
 
+// Inbox images must live on a public, stable origin. Preview deployments can
+// be protected by Vercel, which leaves email clients showing a broken image.
+const EMAIL_ASSET_ORIGIN = 'https://libertylift1776.com'
+
+export const emailBrand = `<img src="${EMAIL_ASSET_ORIGIN}/brand/liberty-lift.png" alt="Liberty Lift 1776" width="214" height="26" style="display:block;margin:0 auto;max-width:100%;height:auto;color:#f3eee3;font:700 16px Arial,sans-serif;" />`
+
 interface EmailShellOptions {
   heading: string
   body: string
@@ -64,7 +70,7 @@ function emailShell({ heading, body, ctaLabel, ctaUrl, unsubscribe }: EmailShell
     <tr><td align="center">
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background-color:#181824;border:1px solid rgba(255,255,255,0.18);">
         <tr><td style="border-top:4px solid #B22234;padding:32px 32px 8px;text-align:center;">
-          <div style="color:#C9A227;font-size:12px;letter-spacing:4px;font-weight:bold;">LIBERTY LIFT / 1776</div>
+          ${emailBrand}
         </td></tr>
         <tr><td style="padding:16px 32px 0;text-align:center;">
           <h1 style="color:#FFFFFF;font-size:28px;margin:0 0 16px;">${heading}</h1>
@@ -315,10 +321,6 @@ const VARIANT_COPY = {
   },
 } as const
 
-// Inbox images must live on a public, stable origin. Preview deployments can
-// be protected by Vercel, which leaves email clients showing a broken image.
-const EMAIL_ASSET_ORIGIN = 'https://libertylift1776.com'
-
 // Display names are user-chosen, so they never go into markup unescaped.
 function escapeHtml(value: string) {
   return value
@@ -394,7 +396,7 @@ export function buildMerchCampaignEmail({
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;background:#101725;border:1px solid #31394A;">
         <tr><td style="height:6px;background:#B22234;"></td></tr>
         <tr><td align="center" style="padding:28px 28px 14px;">
-          <div style="color:#C9A227;font-size:12px;letter-spacing:4px;font-weight:bold;">LIBERTY LIFT / 1776</div>
+          ${emailBrand}
           <div style="margin-top:16px;color:#FFFFFF;font-size:12px;letter-spacing:3px;font-weight:bold;">${copy.badge}</div>
           <h1 style="margin:10px 0 0;color:#FFFFFF;font-size:34px;line-height:1.1;">${copy.headline}</h1>
         </td></tr>
@@ -497,7 +499,7 @@ export function buildMerchCampaignEmail({
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;background:#101725;border:1px solid #31394A;">
         <tr><td style="height:6px;background:#B22234;"></td></tr>
         <tr><td class="merch-email-header" align="center" style="padding:28px 28px 14px;">
-          <div style="color:#C9A227;font-size:12px;letter-spacing:4px;font-weight:bold;">LIBERTY LIFT / 1776</div>
+          ${emailBrand}
           <div style="margin-top:16px;color:#FFFFFF;font-size:12px;letter-spacing:3px;font-weight:bold;">${copy.badge}</div>
           <h1 class="merch-email-headline" style="margin:10px 0 0;color:#FFFFFF;font-size:34px;line-height:1.1;">${copy.headline}</h1>
         </td></tr>

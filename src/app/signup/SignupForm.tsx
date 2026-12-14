@@ -1,5 +1,6 @@
 'use client'
 
+import Brand from '@/components/Brand'
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { track } from '@vercel/analytics'
@@ -232,10 +233,7 @@ export default function SignupForm() {
   return (
     <main className="auth-page">
       <header className="conversion-nav">
-        <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
-          <span className="campaign-nav-monogram">LL</span>
-          <span className="campaign-nav-name">Liberty Lift / 1776</span>
-        </Link>
+        <Brand />
 
         <div className="conversion-nav-actions">
           <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="conversion-signin">

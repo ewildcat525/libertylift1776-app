@@ -21,8 +21,11 @@ export const metadata: Metadata = {
   description: `${RECORD_2026_LINE} Liberty Lift returns July 2027.`,
   keywords: ['push-up challenge', '1776 push-ups', 'July fitness challenge', 'state fitness competition'],
   icons: {
-    icon: '/favicon.svg',
-    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
+    icon: [
+      { url: '/favicon.ico?v=3', sizes: '16x16 32x32 48x48', type: 'image/x-icon' },
+      { url: '/favicon.svg?v=3', sizes: 'any', type: 'image/svg+xml' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png?v=2', sizes: '180x180', type: 'image/png' }],
   },
   appleWebApp: {
     capable: true,
@@ -40,7 +43,7 @@ export const metadata: Metadata = {
     description: `${RECORD_2026_LINE} We go again in July 2027.`,
     images: [
       {
-        url: '/og-2027.png',
+        url: '/brand/july-2027.jpg',
         width: 1200,
         height: 630,
         alt: 'Liberty Lift 1776 returns July 2027',
@@ -51,7 +54,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Liberty Lift 1776 — Returns July 2027',
     description: `${RECORD_2026_LINE} We go again in July 2027.`,
-    images: ['/og-2027.png'],
+    images: ['/brand/july-2027.jpg'],
   },
 }
 

@@ -22,8 +22,7 @@
 .header { padding-top: var(--safe-area-top); border-bottom: var(--rule); }
 .footer { border-top: var(--rule); }
 .header .wrap, .footer .wrap { min-height: 5rem; gap: clamp(2rem, 4vw, 4rem); }
-.brand { gap: .65rem; margin-right: auto; font: 1.45rem/1 var(--display); text-transform: uppercase; letter-spacing: .025em; }
-.brand b { color: var(--red); font-weight: 400; }
+.brand { margin-right: auto; }
 .header nav { gap: clamp(1.25rem, 2.8vw, 3rem); }
 .header nav, .share button, .cta, .textLink, .kicker, .stats span, .columns, .pager, .axis, .awards li span {
   text-transform: uppercase;
@@ -213,8 +212,6 @@
   .review { --gutter: 6vw; }
   .header nav, .footer .textLink { display: none; }
   .header .wrap, .footer .wrap { gap: .5rem; min-height: 4.25rem; }
-  .brand { font-size: 1.15rem; gap: .4rem; }
-  .brand svg { width: 2rem; }
   .share button { font-size: .65rem; padding-inline: .75rem; gap: .45rem; min-height: 2.55rem; }
   .hero .wrap { padding-block: min(54vw, 21rem) 2.2rem; }
   .hero .photo { height: min(73vw, 30rem) !important; object-position: right center; }
@@ -255,7 +252,6 @@
 }
 @media (max-width: 24rem) {
   .review { --gutter: 4vw; }
-  .brand { font-size: 1rem; }
   .share button { font-size: .59rem; padding-inline: .5rem; }
   .actions { gap: .85rem; }
   .hero .cta { padding-inline: .75rem; }

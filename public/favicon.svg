@@ -1,6 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect fill="#3C3B6E" width="100" height="100" rx="15"/>
-  <text y=".9em" x="50%" text-anchor="middle" font-size="65">🏋️</text>
-  <circle cx="80" cy="20" r="10" fill="#D4AF37"/>
-  <polygon points="80,12 82,18 88,18 83,22 85,28 80,24 75,28 77,22 72,18 78,18" fill="#3C3B6E"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <defs>
+    <clipPath id="tile"><rect width="16" height="16" rx="3.5"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="16" height="16" fill="#101014"/>
+    <path fill="#fff8e9" d="M5.4 1 6.8 4 10.1 4.35 7.6 6.55 8.25 9.9 5.4 8.2 2.5 9.9 3.2 6.55 .7 4.35 4 4Z"/>
+    <path fill="#ff3541" d="M12 2H16V5H10.8ZM10.8 7H16V10H9.6ZM2 12H16V16H.4Z"/>
+  </g>
 </svg>

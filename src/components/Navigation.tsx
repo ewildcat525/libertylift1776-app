@@ -1,5 +1,6 @@
 'use client'
 
+import Brand from '@/components/Brand'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect, useId, useRef } from 'react'
@@ -117,8 +118,6 @@ export default function Navigation() {
 
   const isActive = (href: string) => pathname === href
 
-  const homeLink = '/'
-
   return (
     <nav aria-label="Primary navigation" className={`fixed top-0 left-0 right-0 z-50 ${
       isCampaignHome ? 'campaign-nav' : 'campaign-nav app-nav'
@@ -126,13 +125,10 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href={homeLink} className="flex items-center gap-3 campaign-nav-mark" aria-label="Liberty Lift home">
-            <span className="campaign-nav-monogram" aria-hidden="true">LL</span>
-            <span className="campaign-nav-name">Liberty Lift / 1776</span>
-          </Link>
+          <Brand />
 
           {/* Desktop Nav */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
@@ -159,7 +155,7 @@ export default function Navigation() {
           {user && showChat && <NotificationBell userId={user.id} />}
 
           {/* Auth Buttons */}
-          <div className="hidden md:flex items-center gap-4">
+          <div className="hidden lg:flex items-center gap-4">
             {user ? (
               <button
                 onClick={handleSignOut}
@@ -184,7 +180,7 @@ export default function Navigation() {
             ref={menuButtonRef}
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
-            className="mobile-menu-button md:hidden text-white"
+            className="mobile-menu-button inline-flex lg:hidden text-white"
             aria-expanded={menuOpen}
             aria-controls={menuId}
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
@@ -202,7 +198,7 @@ export default function Navigation() {
 
         {/* Mobile Menu */}
         {menuOpen && (
-          <div id={menuId} className="mobile-nav-panel md:hidden">
+          <div id={menuId} className="mobile-nav-panel lg:hidden">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

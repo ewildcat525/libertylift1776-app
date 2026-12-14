@@ -1924,11 +1924,7 @@ textarea {
     0 0 2rem rgba(230, 189, 90, 0.13);
 }
 
-.finale-ceremony-seal span {
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1.65rem;
-  line-height: 0.85;
-}
+.finale-ceremony-seal svg { width: 54%; height: auto; }
 
 .finale-ceremony-seal small {
   display: block;
@@ -2112,10 +2108,6 @@ textarea {
     width: 3.4rem;
     height: 3.4rem;
     margin-bottom: 0.65rem;
-  }
-
-  .finale-ceremony-seal span {
-    font-size: 1.25rem;
   }
 
   .finale-ceremony-content h1 {
@@ -3241,7 +3233,6 @@ textarea {
 .mobile-menu-button {
   width: 2.75rem;
   height: 2.75rem;
-  display: inline-flex;
   align-items: center;
   justify-content: center;
 }
@@ -3304,26 +3295,33 @@ textarea {
   color: var(--campaign-paper);
 }
 
-.campaign-nav-mark {
-  color: var(--campaign-paper);
+.liberty-brand {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  width: clamp(10.5rem, 18vw, 13.375rem);
+  min-height: 2.75rem;
 }
 
-.campaign-nav-monogram {
-  display: grid;
-  width: 1.8rem;
-  height: 1.8rem;
-  place-items: center;
-  background: var(--campaign-red);
-  color: white;
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 1rem;
+.liberty-brand svg {
+  width: 100%;
+  height: auto;
 }
 
-.campaign-nav-name {
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
+.liberty-brand svg:last-child {
+  display: none;
+}
+
+@media (max-width: 800px) {
+  .liberty-brand { width: min(43vw, 10.5rem); }
+  .conversion-nav .conversion-nav-actions > * { white-space: nowrap; }
+  .conversion-nav .liberty-brand { flex: 0 1 10.5rem; min-width: 0; }
+}
+
+@media (max-width: 379px) {
+  .offseason-page:not(.offseason-page-recruit) .conversion-nav .liberty-brand { flex-basis: 2.5rem; }
+  .offseason-page:not(.offseason-page-recruit) .conversion-nav .liberty-brand svg:first-child { display: none; }
+  .offseason-page:not(.offseason-page-recruit) .conversion-nav .liberty-brand svg:last-child { display: block; }
 }
 
 .campaign-nav-cta {
@@ -4398,19 +4396,8 @@ html[data-app-environment='standalone'] .native-safe-bottom {
     min-height: 3.75rem;
   }
 
-  .conversion-nav .campaign-nav-name {
-    display: none;
-  }
-
   .conversion-nav .conversion-signin {
     display: none;
-  }
-
-  .conversion-nav-actions {
-    position: absolute;
-    right: max(1rem, var(--safe-area-right));
-    top: calc(50% + (var(--safe-area-top) / 2));
-    transform: translateY(-50%);
   }
 
   .conversion-nav .campaign-nav-cta {
@@ -5169,12 +5156,6 @@ html[data-app-environment='standalone'] .native-safe-bottom {
   background: rgba(11, 11, 12, 0.72);
 }
 
-.offseason-page-recruit .campaign-nav-monogram {
-  width: 2.65rem;
-  height: 2.65rem;
-  font-size: 1.35rem;
-}
-
 .offseason-hero {
   position: relative;
   min-height: 100svh;
@@ -5590,16 +5571,6 @@ html[data-app-environment='standalone'] .native-safe-bottom {
 @media (max-width: 800px) {
   .offseason-page .conversion-signin {
     display: inline-flex;
-  }
-
-  .offseason-page-recruit .campaign-nav-name {
-    display: none;
-  }
-
-  .offseason-page-recruit .campaign-nav-monogram {
-    width: 2.35rem;
-    height: 2.35rem;
-    font-size: 1.15rem;
   }
 
   .offseason-page-recruit .campaign-nav-cta {

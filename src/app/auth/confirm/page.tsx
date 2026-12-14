@@ -1,5 +1,6 @@
 'use client'
 
+import Brand from '@/components/Brand'
 import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -105,10 +106,7 @@ function AuthConfirmContent() {
   return (
     <main className="auth-page">
       <header className="conversion-nav">
-        <Link href="/" className="flex items-center gap-3 campaign-nav-mark">
-          <span className="campaign-nav-monogram">LL</span>
-          <span className="campaign-nav-name">Liberty Lift / 1776</span>
-        </Link>
+        <Brand />
       </header>
 
       <section className="auth-shell auth-shell-center">
