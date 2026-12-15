@@ -65,11 +65,6 @@ export default function LogCard({
           {practice ? 'Log practice push-ups' : 'Log your push-ups'}
         </h2>
 
-        <div className="native-safety-note mb-5 border border-amber-300/25 bg-amber-300/[0.06] p-4 text-sm leading-relaxed text-amber-100/80" role="note">
-          <strong className="text-amber-100">Train safely.</strong> Use controlled form, rest
-          between sets, and stop if anything feels wrong. Limit of {season.perLogCap.toLocaleString()} per set and {season.dailyCap.toLocaleString()} per day.
-        </div>
-
         {/* Quick Add Buttons */}
         <div className="native-log-presets grid grid-cols-5 gap-2 mb-4" aria-label="Rep presets">
           {PRESETS.map((num) => (
