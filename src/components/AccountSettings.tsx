@@ -97,7 +97,7 @@ export default function AccountSettings() {
         Account settings
       </h2>
       <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-white/45">
-        Permanently remove your account, public profile, logged reps, contest history,
+        Permanently remove your account, public profile, logged reps, crew history,
         chat activity, and achievements.
       </p>
       <button

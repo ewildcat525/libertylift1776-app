@@ -682,7 +682,7 @@ export default function FinaleClient({ initialData: loaded = null, initialYear }
               className="mb-8 p-4 bg-yellow-500/15 border border-yellow-500/40 text-center text-yellow-200 text-sm"
               role="status"
             >
-              🔔 <strong>Last call.</strong> The contest ended July 31, but the books stay open
+              🔔 <strong>Last call.</strong> The challenge ended July 31, but the books stay open
               through tonight for any July reps that didn&apos;t get logged. Standings below are
               certified in the morning.
             </div>

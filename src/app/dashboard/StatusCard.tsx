@@ -46,7 +46,7 @@ export default function StatusCard({
           className="web-dashboard-status mb-8 p-4 bg-yellow-500/15 border border-yellow-500/40 text-center text-yellow-200 text-sm"
           role="status"
         >
-          🔔 <strong>Last call.</strong> The contest ended {finalDay} — you have until midnight
+          🔔 <strong>Last call.</strong> The challenge ended {finalDay} — you have until midnight
           tonight to log any July reps you missed. After that, the books are closed for good.
         </div>
       )}

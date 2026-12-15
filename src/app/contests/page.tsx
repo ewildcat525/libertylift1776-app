@@ -6,7 +6,7 @@ import { useState, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient, Contest } from '@/lib/supabase'
-import { localDateString } from '@/lib/dates'
+import { ReturningCrew, type CrewHistory } from '@/components/CrewHistory'
 import { canEnroll } from '@/lib/years'
 import Navigation from '@/components/Navigation'
 import { canUsePublicContests } from '@/lib/flags'
@@ -23,6 +23,8 @@ function Content() {
   const [contests, setContests] = useState<Contest[]>([])
   const [myContests, setMyContests] = useState<Contest[]>([])
   const [loading, setLoading] = useState(true)
+  const [history, setHistory] = useState<CrewHistory[]>([])
+  const [pending, setPending] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const [joinCode, setJoinCode] = useState('')
   const [joinError, setJoinError] = useState<string | null>(null)
@@ -55,6 +57,11 @@ function Content() {
 
       // Load my contests if logged in
       if (user) {
+        if (canEnroll(season)) {
+          const { data, error } = await supabase.rpc('crew_history', { p_year: season.year })
+          if (error) setJoinError('Could not load your previous crews. Refresh to try again.')
+          setHistory(data ?? [])
+        }
         const { data: participating } = await supabase
           .from('contest_participants')
           .select('contest_id')
@@ -98,38 +105,17 @@ function Content() {
   const createContest = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!user) {
-      router.push('/login')
+      router.push('/login?next=/crews')
       return
     }
 
     setCreating(true)
     setCreateError(null)
-    const inviteCode = Math.random().toString(36).substring(2, 10).toUpperCase()
-    
-    const { data: contest, error } = await supabase
-      .from('contests')
-      .insert({
-        season_year: season.year,
-        name: contestName,
-        description: contestDesc,
-        creator_id: user.id,
-        invite_code: inviteCode,
-        is_public: publicContestsEnabled && isPublic,
-        start_date: localDateString(),
-        // The season's last day. The database enforces this too, so a client
-        // cannot create a crew that outlives its challenge.
-        end_date: season.endsOn,
-      })
-      .select()
-      .single()
-
+    const { data: contest, error } = await supabase.rpc('enter_crew', {
+      p_year: season.year, p_name: contestName.trim(), p_description: contestDesc.trim(),
+      p_public: publicContestsEnabled && isPublic,
+    })
     if (!error && contest) {
-      // Join own contest
-      await supabase.from('contest_participants').insert({
-        contest_id: contest.id,
-        user_id: user.id,
-      })
-
       setMyContests([contest, ...myContests])
       setShowCreate(false)
       setContestName('')
@@ -143,7 +129,7 @@ function Content() {
 
   const joinContest = async (directCode?: string) => {
     if (!user) {
-      router.push('/login')
+      router.push('/login?next=/crews')
       return
     }
 
@@ -155,10 +141,13 @@ function Content() {
       return
     }
 
-    const { data: contest, error } = await supabase.rpc('join_contest_by_invite_code', {
-      p_invite_code: normalizedCode,
+    if (pending) return
+    setPending(normalizedCode)
+    const { data: contest, error } = await supabase.rpc('enter_crew', {
+      p_year: season.year, p_code: normalizedCode,
     })
 
+    setPending('')
     if (error) {
       setJoinError(error.message.includes('Invalid invite code') ? 'Invalid invite code' : 'Failed to join crew')
       return
@@ -170,8 +159,9 @@ function Content() {
     }
 
     setMyContests(prev => prev.some(c => c.id === contest.id) ? prev : [contest, ...prev])
+    setHistory(prev => prev.filter(c => c.code !== contest.invite_code))
     setJoinCode('')
-    router.push(`/contests/${contest.id}`)
+    router.push(`/crews/${contest.id}`)
   }
 
   return (
@@ -182,42 +172,51 @@ function Content() {
           <YearMenu purpose="crews" />
           {/* Header */}
           <div className="mb-8">
-            <div className="app-eyebrow mb-3">Private rivalries</div>
+            <div className="app-eyebrow mb-3">July challenge</div>
             <h1 className="app-title text-6xl sm:text-7xl">Crews</h1>
-            <p className="text-white/60 mt-3">Train together, compete, and keep each other moving.</p>
+            <p className="text-white/60 mt-3">{canEnroll(season) ? 'Same crew, same invite link. Choose who to join this year. Only July reps count.' : 'Final standings and rosters for ' + season.year + '.'}</p>
           </div>
 
-          {canEnroll(season) ? (
-          <div className="native-crew-actions flex flex-col sm:flex-row gap-4 mb-8">
-            <button
-              ref={createCrewButtonRef}
-              onClick={() => user ? setShowCreate(true) : router.push('/login')}
-              className="btn-gold flex-1"
-            >
-              Create crew
-            </button>
-            <div className="flex-1 flex gap-2">
-              <input
-                aria-label="Crew invite code"
-                type="text"
-                value={joinCode}
-                onChange={(e) => setJoinCode(e.target.value)}
-                placeholder="Enter invite code"
-                className="input flex-1"
-              />
-              <button onClick={() => joinContest()} className="btn-secondary px-4">
-                Join
-              </button>
-            </div>
-          </div>
-
-          ) : <p className="mb-5">Archived crews · Read only</p>}
           {joinError && (
             <div className="mb-4 p-3 bg-liberty-red/20 border border-liberty-red/50 text-sm text-red-300">
               {joinError}
             </div>
           )}
 
+          {loading ? <p role="status" className="mb-5">Loading crews…</p> : !user ? (
+            <Link className="block mb-6 text-liberty-gold underline" href="/login?next=/crews">Sign in to see your crews</Link>
+          ) : canEnroll(season) && history.some(c => !c.current) && (
+            <section className="mb-8">
+              <h2 className="font-bebas text-3xl mb-3">Rejoin your crews</h2>
+              {history.filter(c => !c.current).map(c => <ReturningCrew key={c.code} crew={c} year={season.year}
+                pending={pending} join={() => joinContest(c.code)} />)}
+            </section>
+          )}
+          {canEnroll(season) ? (
+          <div className="native-crew-actions flex flex-col sm:flex-row gap-4 mb-8">
+            <button
+              ref={createCrewButtonRef}
+              onClick={() => user ? setShowCreate(true) : router.push('/login?next=/crews')}
+              className="btn-gold flex-1"
+            >
+              Create crew
+            </button>
+            <div className="flex-1 min-w-0 flex gap-2">
+              <input
+                aria-label="Crew invite code"
+                type="text"
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value)}
+                placeholder="Invite code"
+                className="input min-w-0 flex-1"
+              />
+              <button disabled={!!pending} onClick={() => joinContest()} className="btn-secondary px-4">
+                Join
+              </button>
+            </div>
+          </div>
+
+          ) : <p className="mb-5">Archived crews · Read only</p>}
           {/* Create Contest Modal */}
           {showCreate && (
             <>
@@ -229,7 +228,7 @@ function Content() {
                   <input
                     id="crew-name"
                     type="text"
-                    value={contestName}
+                    maxLength={100} value={contestName}
                     onChange={(e) => setContestName(e.target.value)}
                     className="input"
                     placeholder="e.g., Family Challenge"
@@ -240,7 +239,7 @@ function Content() {
                   <label htmlFor="crew-description" className="block text-sm text-white/70 mb-2">Description</label>
                   <textarea
                     id="crew-description"
-                    value={contestDesc}
+                    maxLength={1000} value={contestDesc}
                     onChange={(e) => setContestDesc(e.target.value)}
                     className="input"
                     placeholder="Optional description..."
@@ -287,10 +286,10 @@ function Content() {
               <h2 className="font-bebas text-3xl text-liberty-red mb-4">My crews</h2>
               <div className="space-y-4">
                 {myContests.map((contest) => (
-                  <Link key={contest.id} href={`/contests/${contest.id}`}>
+                  <Link key={contest.id} href={`/crews/${contest.id}`}>
                     <div className="card p-4 card-hover cursor-pointer">
-                      <div className="flex items-center justify-between">
-                        <div>
+                      <div className="flex items-center justify-between gap-2 break-words">
+                        <div className="min-w-0">
                           <h3 className="font-semibold text-white">{contest.name}</h3>
                           {contest.description && (
                             <p className="text-sm text-white/60">{contest.description}</p>
@@ -329,19 +328,19 @@ function Content() {
               <div className="space-y-4">
                 {contests.map((contest) => (
                   <div key={contest.id} className="card p-4 card-hover">
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-2 break-words">
                       <div>
                         <h3 className="font-semibold text-white">{contest.name}</h3>
                         {contest.description && (
                           <p className="text-sm text-white/60">{contest.description}</p>
                         )}
                       </div>
-                      <button
+                      {canEnroll(season) && <button
                         onClick={() => joinContest(contest.invite_code)}
                         className="btn-secondary text-sm py-2"
                       >
                         Join
-                      </button>
+                      </button>}
                     </div>
                   </div>
                 ))}

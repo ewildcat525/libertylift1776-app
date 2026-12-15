@@ -7,14 +7,15 @@ import { useParams, useRouter } from 'next/navigation'
 import { createClient, isValidStateCode, type TablesUpdate } from '@/lib/supabase'
 import { clearPendingSignup, generateDisplayName, readPendingSignup } from '@/lib/onboarding'
 
-type JoinState = 'loading' | 'needs-auth' | 'joining' | 'joined' | 'error'
+type JoinState = 'loading' | 'ready' | 'needs-auth' | 'joining' | 'joined' | 'error'
 
 interface JoinClientProps {
+  year: number
   contestName: string | null
   participantCount: number
 }
 
-export default function JoinClient({ contestName, participantCount }: JoinClientProps) {
+export default function JoinClient({ year, contestName, participantCount }: JoinClientProps) {
   const params = useParams()
   const router = useRouter()
   const inviteCode = String(params.code || '').trim().toUpperCase()
@@ -22,6 +23,7 @@ export default function JoinClient({ contestName, participantCount }: JoinClient
   const [state, setState] = useState<JoinState>('loading')
   const [message, setMessage] = useState('Checking your invite...')
 
+  const [confirmed, setConfirmed] = useState(false)
   useEffect(() => {
     const joinFromInvite = async () => {
       const supabase = createClient()
@@ -36,12 +38,17 @@ export default function JoinClient({ contestName, participantCount }: JoinClient
 
       if (!user) {
         setState('needs-auth')
-        setMessage('Sign up or sign in, then we will add you to this contest automatically.')
+        setMessage('Sign up or sign in to confirm your place on this crew.')
         return
       }
 
+      if (!confirmed) {
+        setState('ready')
+        setMessage('Practice stays private. Only official July reps count.')
+        return
+      }
       setState('joining')
-      setMessage('Adding you to the contest...')
+      setMessage('Adding you to the crew...')
 
       const pendingSignup = readPendingSignup()
       if (pendingSignup && isValidStateCode(pendingSignup.stateCode)) {
@@ -78,23 +85,23 @@ export default function JoinClient({ contestName, participantCount }: JoinClient
         clearPendingSignup()
       }
 
-      const { data: contest, error } = await supabase.rpc('join_contest_by_invite_code', {
-        p_invite_code: inviteCode,
+      const { data: contest, error } = await supabase.rpc('enter_crew', {
+        p_year: year, p_code: inviteCode,
       })
 
       if (error || !contest) {
         setState('error')
-        setMessage(error?.message?.includes('Invalid invite code') ? 'That invite code is not valid.' : 'Could not join this contest. Try again from the contests page.')
+        setMessage(error?.message?.includes('Invalid invite code') ? 'That invite code is not valid.' : 'Could not join this crew. Try again from the crews page.')
         return
       }
 
       setState('joined')
       setMessage(`You are in ${contest.name}.`)
-      router.replace(`/contests/${contest.id}`)
+      router.replace(`/crews/${contest.id}`)
     }
 
     joinFromInvite()
-  }, [inviteCode, router])
+  }, [inviteCode, router, confirmed, year])
 
   const next = `/join/${encodeURIComponent(inviteCode)}`
 
@@ -108,7 +115,7 @@ export default function JoinClient({ contestName, participantCount }: JoinClient
         <div className="auth-card">
           <div className="text-center mb-7">
             <div className="app-eyebrow justify-center mb-3">
-              {contestName ? 'You are invited to' : 'Contest invite'}
+              {contestName ? 'You are invited to' : 'Crew invite'}
             </div>
             <h1 className="app-title text-5xl">{contestName || 'Join the board'}</h1>
             {contestName && participantCount > 0 && (
@@ -123,6 +130,9 @@ export default function JoinClient({ contestName, participantCount }: JoinClient
             Invite code: <span className="font-mono text-white/70">{inviteCode || 'Missing'}</span>
           </p>
 
+          {state === 'ready' && (
+            <button className="btn-gold w-full py-3" onClick={() => setConfirmed(true)}>Join crew for {year}</button>
+          )}
           {state === 'needs-auth' && (
             <div className="flex flex-col gap-3">
               <Link href={`/signup?next=${encodeURIComponent(next)}`} className="btn-gold w-full py-3 text-center">
@@ -145,8 +155,8 @@ export default function JoinClient({ contestName, participantCount }: JoinClient
               <div className="auth-error" role="alert">
                 {message}
               </div>
-              <Link href="/contests" className="btn-secondary w-full py-3 text-center">
-                Browse contests
+              <Link href="/crews" className="btn-secondary w-full py-3 text-center">
+                Browse crews
               </Link>
             </div>
           )}

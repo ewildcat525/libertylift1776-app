@@ -138,7 +138,12 @@ function ActiveDashboard() {
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
           <YearMenu purpose="personal" />
-          {registration === 'practice' && <Link className="text-liberty-gold mb-6 inline-block" href="/pledge">Review my {loggingSeason.year} pledge →</Link>}
+          {registration === 'practice' && (
+            <div className="mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-liberty-gold">
+              <Link href="/pledge">My {loggingSeason.year} pledge →</Link>
+              <Link href="/crews">My crews →</Link>
+            </div>
+          )}
           {(registration === 'practice' || phase !== 'ended') && profile && !profile.state_code && (
             <StatePickerCard supabase={data.supabase} userId={user.id} onProfileChange={data.setProfile} />
           )}

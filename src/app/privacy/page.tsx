@@ -22,7 +22,7 @@ export default function PrivacyPage() {
             <h2 className="font-bebas text-2xl text-liberty-red mb-2">What we collect</h2>
             <p>
               When you create an account we store your email address, the public handle you
-              choose, your selected U.S. state, and the push-up counts and dates you log. Contest
+              choose, your selected U.S. state, and the push-up counts and dates you log. Crew
               membership, pledges, referral attribution, and content you submit to enabled
               community features are also stored. If you join an interest list, we store the
               email address you provide. Google sign-in supplies your email address.
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
             <h2 className="font-bebas text-2xl text-liberty-red mb-2">How we use it</h2>
             <p>
               We use your information to run the challenge: tracking progress, computing
-              leaderboards, and operating contests. If you joined the email list, we will send
+              leaderboards, and operating crews. If you joined the email list, we will send
               you challenge-related updates (such as a launch reminder). We do not sell your
               personal information.
             </p>

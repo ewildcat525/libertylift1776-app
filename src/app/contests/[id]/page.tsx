@@ -22,6 +22,8 @@ import {
   ReferenceLine,
 } from 'recharts'
 
+import { CrewRecords, type CrewHistory } from '@/components/CrewHistory'
+
 interface ContestMember {
   user_id: string
   display_name: string | null
@@ -56,6 +58,7 @@ export default function ContestDetailPage() {
   const contestId = params.id as string
   
   const [contest, setContest] = useState<Contest | null>(null)
+  const [history, setHistory] = useState<CrewHistory>()
   const [members, setMembers] = useState<ContestMember[]>([])
   const [chartData, setChartData] = useState<DailyData[]>([])
   const [user, setUser] = useState<User | null>(null)
@@ -80,11 +83,15 @@ export default function ContestDetailPage() {
         .single()
 
       if (error || !contestData) {
-        router.push('/contests')
+        router.push('/crews')
         return
       }
 
       setContest(contestData)
+      if (user) {
+        const { data } = await supabase.rpc('crew_history', { p_year: contestData.season_year })
+        setHistory(data?.find(c => c.current === contestId))
+      }
 
       const { data: participants } = await supabase
         .from('contest_participants')
@@ -192,14 +199,10 @@ export default function ContestDetailPage() {
       return
     }
 
+    if (!contest) return
     setJoining(true)
-    const { error } = await supabase
-      .from('contest_participants')
-      .insert({
-        contest_id: contestId,
-        user_id: user.id,
-      })
-
+    const { error } = await supabase.rpc('enter_crew', { p_year: contest.season_year, p_code: contest.invite_code })
+    if (error) setCopyError('Could not join this crew. Please try again.')
     if (!error) {
       setIsMember(true)
       window.location.reload()
@@ -237,7 +240,7 @@ export default function ContestDetailPage() {
         <Navigation />
         <div className="min-h-screen pt-20 pb-12 px-4">
           <div className="max-w-4xl mx-auto text-center text-white/50 py-12">
-            Loading contest...
+            Loading crew...
           </div>
         </div>
       </>
@@ -251,23 +254,23 @@ export default function ContestDetailPage() {
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-5xl mx-auto">
-          <Link href={`/contests?year=${contest.season_year}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
-            ← Back to Contests
+          <Link href={`/crews?year=${contest.season_year}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
+            ← Back to Crews
           </Link>
 
           {/* Contest Header */}
           <div className="card p-6 sm:p-8 mb-8">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
               <div>
-                <div className="app-eyebrow mb-3">{contest.season_year} · Private rivalry</div>
-                <h1 className="app-title text-5xl sm:text-7xl">
+                <div className="app-eyebrow mb-3">{contest.season_year} · Crew</div>
+                <h1 className="app-title text-5xl sm:text-7xl break-words">
                   {contest.name}
                 </h1>
                 {contest.description && (
-                  <p className="text-white/65 mt-3 max-w-2xl">{contest.description}</p>
+                  <p className="text-white/65 mt-3 max-w-2xl break-words">{contest.description}</p>
                 )}
               </div>
-              <span className={`text-xs px-3 py-2 border font-extrabold uppercase tracking-[0.12em] ${
+              <span className={`self-start text-xs px-3 py-2 border font-extrabold uppercase tracking-[0.12em] ${
                 contest.is_public ? 'bg-green-500/20 text-green-300 border-green-500/40' : 'bg-white/[0.04] text-white/60 border-white/15'
               }`}>
                 {contest.is_public ? 'Public' : 'Private'}
@@ -275,13 +278,13 @@ export default function ContestDetailPage() {
             </div>
 
             {canEnroll(seasonByYear(contest.season_year)!) ? <div className="flex flex-wrap items-center gap-4">
-              <div className="flex items-center gap-2 bg-white/[0.04] border border-white/15 px-4 py-3">
-                <span className="text-sm text-white/50">Invite code:</span>
-                <span className="font-mono text-liberty-gold font-bold">{contest.invite_code}</span>
-                <button onClick={() => void copyInvite(contest.invite_code, 'code')} className="text-white/50 hover:text-white transition-colors">
+              <div className="grid grid-cols-2 w-full sm:flex sm:w-auto items-center gap-3 bg-white/[0.04] border border-white/15 px-3 py-3">
+                <span className="sr-only sm:not-sr-only">Invite code</span>
+                <span className="col-span-2 text-center font-mono text-liberty-gold font-bold break-all">{contest.invite_code}</span>
+                <button onClick={() => void copyInvite(contest.invite_code, 'code')} className="rounded border border-white/20 py-2 px-1 text-sm text-white/85 hover:text-white transition-colors">
                   {copied === 'code' ? 'Copied' : 'Copy code'}
                 </button>
-                <button onClick={copyInviteLink} className="text-white/50 hover:text-white transition-colors">
+                <button onClick={copyInviteLink} className="rounded border border-white/20 py-2 px-1 text-sm text-white/85 hover:text-white transition-colors">
                   {copied === 'link' ? 'Copied' : 'Copy link'}
                 </button>
               </div>
@@ -292,19 +295,23 @@ export default function ContestDetailPage() {
               {!isMember && (
                 user ? (
                   <button onClick={joinContest} disabled={joining} className="btn-gold text-sm py-2 ml-auto">
-                    {joining ? 'Joining...' : 'Join contest'}
+                    {joining ? 'Joining...' : 'Join crew'}
                   </button>
                 ) : (
                   <Link href={`/join/${encodeURIComponent(contest.invite_code)}`} className="btn-gold text-sm py-2 ml-auto">
-                    Join contest
+                    Join crew
                   </Link>
                 )
               )}
             </div> : <p>Read only · Membership closed</p>}
           </div>
 
+          {history && <CrewRecords crew={history} year={contest.season_year}
+            total={members.reduce((sum, m) => sum + m.total_pushups, 0)} />}
+          {Date.now() < Date.parse(seasonByYear(contest.season_year)!.loggingOpensAt) &&
+            <p className="text-white/70 mb-5">Practice stays private. Crew scoring starts July 1, {contest.season_year}.</p>}
           {/* Progress Chart */}
-          {members.length > 0 && (
+          {members.length > 0 && Date.now() >= Date.parse(seasonByYear(contest.season_year)!.loggingOpensAt) && (
             <div className="card p-6 mb-8">
               <h2 className="font-bebas text-3xl text-liberty-red mb-4">Progress to 1776</h2>
               <div className="h-[300px] sm:h-[400px]">
@@ -393,7 +400,7 @@ export default function ContestDetailPage() {
           {members.length === 0 ? (
             <div className="card p-12 text-center">
               <h2 className="font-bebas text-3xl text-liberty-red mb-2">No lifters yet.</h2>
-              <p className="text-white/60">Be the first to join this contest.</p>
+              <p className="text-white/60">Be the first to join this crew.</p>
             </div>
           ) : (
             <div className="card overflow-hidden divide-y divide-white/10">

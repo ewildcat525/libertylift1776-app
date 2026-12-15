@@ -21,7 +21,7 @@ function decodeCode(code: string) {
 
 const fallbackTitle = 'You have been challenged — Liberty Lift 1776'
 const fallbackDescription =
-  'A friend challenged you to 1,776 push-ups in July. Join their contest, log your reps, and put your state on the board.'
+  'A friend challenged you to 1,776 push-ups in July. Join their crew, log your reps, and put your state on the board.'
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { code } = await params
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = preview ? `${preview.year} · ${preview.name} — Liberty Lift 1776` : fallbackTitle
   const description = preview
-    ? `You have been invited to ${preview.name}: 1,776 push-ups in July. Join the contest, log your reps, and put your state on the board.`
+    ? `You have been invited to ${preview.name}: 1,776 push-ups in July. Join the crew, log your reps, and put your state on the board.`
     : fallbackDescription
 
   return {
@@ -57,10 +57,11 @@ export default async function ContestInvitePage({ params }: PageProps) {
   if (!season || !canEnroll(season)) return <main className="min-h-screen pt-24 px-5 text-center app-surface">
     <h1 className="app-title text-5xl mb-6">{season ? season.year+' crew · Closed' : 'Invite unavailable'}</h1>
     <p>This invite isn’t open. Ask the organizer for a current invite.</p>
-    <Link className="text-liberty-gold" href="/contests">View crews</Link>
+    <Link className="text-liberty-gold" href="/crews">View crews</Link>
   </main>
   return (
     <JoinClient
+      year={season.year}
       contestName={preview ? preview.year+' · '+preview.name : null}
       participantCount={preview?.participant_count ?? 0}
     />

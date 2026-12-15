@@ -36,7 +36,7 @@ function buildCaptions(reps: number, isJulyFourth: boolean) {
     },
     {
       label: 'Gym / group chat',
-      text: `Squad challenge: 1,776 push-ups each by July 31 (${reps} a day if you start today), tracked on a live leaderboard, state vs state. I'm setting up a private contest — reply and I'll send the invite link.\n\n#LibertyLift1776`,
+      text: `Squad challenge: 1,776 push-ups each by July 31 (${reps} a day if you start today), tracked on a live leaderboard, state vs state. I'm setting up a private crew — reply and I'll send the invite link.\n\n#LibertyLift1776`,
     },
     {
       label: 'Short-form video script',
@@ -102,8 +102,8 @@ export default function SpreadTheWordPage() {
                 <span className="font-mono">{siteUrl}/states/TX</span> (works for any state code)
               </li>
               <li>
-                <span className="text-white/40">Contest invites:</span>{' '}
-                create one on the <Link href="/contests" className="text-liberty-gold hover:underline">contests page</Link>{' '}
+                <span className="text-white/40">Crew invites:</span>{' '}
+                create one on the <Link href="/crews" className="text-liberty-gold hover:underline">crews page</Link>{' '}
                 and share the invite link.
               </li>
             </ul>

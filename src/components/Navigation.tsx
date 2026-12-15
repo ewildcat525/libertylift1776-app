@@ -95,7 +95,7 @@ export default function Navigation() {
         { href: '/leaderboard', label: 'Leaderboard' },
         { href: '/pledge/leaderboard', label: 'Pledges' },
         { href: '/states', label: 'States' },
-        { href: '/contests', label: 'Contests' },
+        { href: '/crews', label: 'Crews' },
         { href: '/merch', label: 'Merch' },
       ]
     : user
@@ -104,7 +104,7 @@ export default function Navigation() {
         { href: '/leaderboard', label: 'Leaderboard' },
         { href: '/pledge/leaderboard', label: 'Pledges' },
         { href: '/states', label: 'States' },
-        { href: '/contests', label: 'Contests' },
+        { href: '/crews', label: 'Crews' },
         { href: '/merch', label: 'Merch' },
       ]
     : [
@@ -112,7 +112,7 @@ export default function Navigation() {
         { href: '/leaderboard', label: 'Leaderboard' },
         { href: '/pledge/leaderboard', label: 'Pledges' },
         { href: '/states', label: 'States' },
-        { href: '/contests', label: 'Contests' },
+        { href: '/crews', label: 'Crews' },
         { href: '/merch', label: 'Merch' },
       ]
 

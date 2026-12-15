@@ -114,7 +114,13 @@ type Pledges = Simplify<{
 
 type TableOverrides = {
   // enforce_contest_season() stamps the season on insert.
-  contests: TriggerFilled<'contests', 'season_year'>
+  contests: Omit<TriggerFilled<'contests', 'season_year'>, 'Row'> & {
+    Row: Omit<GeneratedTables['contests']['Row'], 'creator_id'> & {
+      creator_id: string | null
+      crew_id: string
+      original_id: string | null
+    }
+  }
   pledges: Pledges
 }
 
@@ -134,6 +140,11 @@ export interface CommunityProgress {
 
 type GeneratedFunctions = Generated['public']['Functions']
 type FunctionOverrides = {
+  enter_crew: {
+    Args: { p_year: number; p_code?: string; p_name?: string; p_description?: string; p_public?: boolean }
+    Returns: TableOverrides['contests']['Row']
+  }
+  crew_history: { Args: { p_year: number }; Returns: import('@/components/CrewHistory').CrewHistory[] }
   season_summary: { Args: { p_year: number }; Returns: CommunityProgress & { participants: number } }
   preseason: {
     Args: { p_year: number; p_action: 'read' | 'join' | 'save' | 'remove'; p_id?: string; p_reps?: number; p_day?: string }
