@@ -24,16 +24,17 @@ const previewRequest: PracticeRequest = async (action, id, reps, day) => {
 export default function Preview({ embedded = false }: { embedded?: boolean }) {
   const [july, setJuly] = useState(false)
   return (
-    <main className="app-surface min-h-screen px-4 py-8">
+    <main className={`app-surface min-h-screen px-4 pb-8 ${embedded ? '' : 'pt-8'}`}>
       <div className="max-w-4xl mx-auto">
         <div className="flex items-center justify-between gap-3 pb-4 border-b border-white/10">
-          {embedded ? <strong>Practice preview</strong> : <Brand />}
+          {embedded ? <strong>{july ? `July 1, ${officialSeason.year} simulation` : 'Practice preview'}</strong> : <Brand />}
           <button className="font-semibold text-sm underline underline-offset-4 min-h-11" onClick={() => setJuly(!july)}>
             {july ? 'Back to practice' : 'Preview July 1'}
           </button>
         </div>
         <p className="my-5 text-sm text-white/60">
-          {july ? `July 1, ${officialSeason.year} simulation` : 'Practice preview'} · Test sets stay in this tab and won’t be saved to your account.
+          {!embedded && (july ? `July 1, ${officialSeason.year} simulation · ` : 'Practice preview · ')}
+          Test sets stay in this tab and won’t be saved to your account.
         </p>
         <PracticePanel key={String(july)} phase={july ? 'official' : 'practice'} stateCode="MD"
           displayName="Demo" preview send={previewRequest}>

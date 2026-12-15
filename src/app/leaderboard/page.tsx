@@ -190,30 +190,18 @@ function Content() {
       <div className="native-standings-screen min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
           <YearMenu purpose="results" />
-          {/* Header */}
-          <div className="mb-8">
-            <div className="app-eyebrow mb-3">National board</div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <h1 className="app-title text-6xl sm:text-7xl">Standings</h1>
+          <header className="mb-5">
+            <div className="app-eyebrow mb-2">National board</div>
+            <div className="flex flex-wrap items-center justify-between gap-x-3">
+              <h1 className="app-title text-5xl sm:text-7xl">Standings</h1>
               {ended && (
-                <span className="inline-flex items-center gap-1 px-3 py-1 border-2 border-liberty-gold text-liberty-gold text-xs font-extrabold uppercase tracking-[0.2em] -rotate-2">
-                  🇺🇸 Final
-                </span>
+                <Link href={`/finale?year=${season.year}`} className="inline-flex items-center min-h-11 text-sm font-semibold text-liberty-gold hover:underline">
+                  Hall of Honor →
+                </Link>
               )}
             </div>
-            <p className="text-white/60 mt-3">
-              {ended
-                ? `The ${season.year} books are closed. These standings are permanent.`
-                : phase === 'grace'
-                  ? 'Last call — standings are certified after tonight.'
-                  : 'The people putting in the work.'}
-            </p>
-            {ended && (
-              <Link href={`/finale?year=${season.year}`} className="inline-block mt-3 text-sm text-liberty-gold hover:underline">
-                See the champions in the Hall of Honor →
-              </Link>
-            )}
-          </div>
+            {phase === 'grace' && <p className="text-white/70 mt-3">Results are provisional until July logging closes.</p>}
+          </header>
 
           <div className="native-board-extras">
             {/* Nationwide count + milestone celebration */}
@@ -224,7 +212,7 @@ function Content() {
           </div>
 
           {/* Filter Tabs */}
-          <div className="-mx-4 mb-8 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:justify-center sm:px-0" role="tablist" aria-label="Leaderboard category">
+          <div className="-mx-4 mb-5 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:justify-center sm:px-0" role="tablist" aria-label="Leaderboard category">
             {[
               { key: 'all', label: 'Total Push-ups' },
               { key: 'streak', label: 'Best Streak' },
