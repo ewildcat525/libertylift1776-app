@@ -9,7 +9,7 @@
 // Server-only. Sent by /api/email/launch-2027 and previewed by /api/email/test.
 import { siteUrl } from '@/lib/site'
 import { CHALLENGE_TOTAL } from '@/lib/dates'
-import { emailBrand, unsubscribeUrl } from '@/lib/email'
+import { unsubscribeUrl } from '@/lib/email'
 
 export type Launch2027Audience = 'returning' | 'interest'
 
@@ -32,6 +32,10 @@ const ASSET_ORIGIN = 'https://libertylift1776.com'
 // the mp4 hosted on the site.
 export const HYPE_VIDEO_URL = `${ASSET_ORIGIN}/media/libertylift-2027-hype.mp4`
 const HYPE_THUMB_URL = `${ASSET_ORIGIN}/email/launch-2027-video.jpg`
+// The header is one image with its dark band baked in: Gmail's dark mode
+// inverts background colors (a dark band turned light and hid the logo), but
+// never touches images.
+const HEADER_URL = `${ASSET_ORIGIN}/email/launch-2027-header.png`
 
 function escapeHtml(value: string) {
   return value
@@ -71,8 +75,7 @@ export type Launch2027EmailArgs = ReturningArgs | InterestArgs
 
 // Light body on purpose: Gmail on iOS dark mode inverts colors, and a dark
 // design with light text comes out gray on black. A light design inverts
-// cleanly. Only the logo band stays dark, because the logo is light and
-// images are never inverted.
+// cleanly. The header is an image so it is never inverted.
 const P = 'margin:0 0 16px;'
 const LINK = 'color:#244A86;'
 
@@ -85,8 +88,7 @@ function shell(preheader: string, title: string, bodyRows: string, unsubscribe: 
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#EDEAE1;">
     <tr><td align="center" style="padding:28px 14px 60px;">
       <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;background:#FFFFFF;border:1px solid #D9D4C7;">
-        <tr><td style="height:6px;background:#B22234;"></td></tr>
-        <tr><td align="center" bgcolor="#101725" style="padding:26px 28px;background:#101725;">${emailBrand}</td></tr>
+        <tr><td style="padding:0;line-height:0;font-size:0;"><img src="${HEADER_URL}" alt="Liberty Lift 1776" width="620" style="display:block;width:100%;max-width:620px;height:auto;border:0;" /></td></tr>
         ${bodyRows}
         <tr><td align="center" style="padding:22px 32px;background:#F5F2E8;border-top:1px solid #D9D4C7;">
           <div style="color:#5B6270;font-size:11px;"><a href="${unsubscribe}" style="color:#5B6270;">Unsubscribe from these emails</a></div>
