@@ -64,24 +64,28 @@ interface InterestArgs {
 
 export type Launch2027EmailArgs = ReturningArgs | InterestArgs
 
+// Light body on purpose: Gmail on iOS dark mode inverts colors, and a dark
+// design with light text comes out gray on black. A light design inverts
+// cleanly. Only the logo band stays dark, because the logo is light and
+// images are never inverted.
 const P = 'margin:0 0 16px;'
-const LINK = 'color:#C9A227;'
+const LINK = 'color:#244A86;'
 
 function shell(preheader: string, title: string, bodyRows: string, unsubscribe: string) {
   return `<!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title></head>
-<body style="margin:0;padding:0;background:#070B14;color:#F5F2E8;font-family:Arial,Helvetica,sans-serif;">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light"><title>${title}</title></head>
+<body style="margin:0;padding:0;background:#EDEAE1;color:#1B2333;font-family:Arial,Helvetica,sans-serif;">
   <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${preheader}</div>
-  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#070B14;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#EDEAE1;">
     <tr><td align="center" style="padding:28px 14px 60px;">
-      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;background:#101725;border:1px solid #31394A;">
+      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:620px;background:#FFFFFF;border:1px solid #D9D4C7;">
         <tr><td style="height:6px;background:#B22234;"></td></tr>
-        <tr><td align="center" style="padding:28px 28px 8px;">${emailBrand}</td></tr>
+        <tr><td align="center" bgcolor="#101725" style="padding:26px 28px;background:#101725;">${emailBrand}</td></tr>
         ${bodyRows}
-        <tr><td align="center" style="padding:22px 32px;background:#0B101B;border-top:1px solid #31394A;">
-          <div style="color:#9A9AA5;font-size:13px;">Follow along: <a href="${X_URL}" style="${LINK}">X</a> · <a href="${INSTAGRAM_URL}" style="${LINK}">Instagram</a></div>
-          <div style="margin-top:14px;color:#9A9AA5;font-size:11px;"><a href="${unsubscribe}" style="color:#9A9AA5;">Unsubscribe from these emails</a></div>
+        <tr><td align="center" style="padding:22px 32px;background:#F5F2E8;border-top:1px solid #D9D4C7;">
+          <div style="color:#5B6270;font-size:13px;">Follow along: <a href="${X_URL}" style="${LINK}">X</a> · <a href="${INSTAGRAM_URL}" style="${LINK}">Instagram</a></div>
+          <div style="margin-top:14px;color:#5B6270;font-size:11px;"><a href="${unsubscribe}" style="color:#5B6270;">Unsubscribe from these emails</a></div>
         </td></tr>
         <tr><td style="height:6px;background:#244A86;"></td></tr>
       </table>
@@ -92,7 +96,7 @@ function shell(preheader: string, title: string, bodyRows: string, unsubscribe: 
 }
 
 function button(href: string, label: string) {
-  return `<a href="${href}" style="display:inline-block;background:#C9A227;color:#090D16;text-decoration:none;font-size:16px;font-weight:bold;padding:16px 30px;border-radius:3px;">${label}</a>`
+  return `<a href="${href}" style="display:inline-block;background:#B22234;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:bold;padding:16px 30px;border-radius:3px;">${label}</a>`
 }
 
 function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs) {
@@ -125,27 +129,27 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
   const html = shell(
     preheader,
     subject,
-    `<tr><td style="padding:18px 38px 4px;color:#E6E6EC;font-size:16px;line-height:1.65;">
+    `<tr><td style="padding:18px 38px 4px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="${P}">Hi ${name},</p>
           ${paragraphs.map((p) => `<p style="${P}">${escapeHtml(p)}</p>`).join('\n          ')}
         </td></tr>
         <tr><td align="center" style="padding:6px 38px 22px;">${button(`${siteUrl}/login`, 'SIGN IN AND LOG PRACTICE REPS →')}</td></tr>
-        <tr><td style="padding:0 38px 18px;color:#E6E6EC;font-size:16px;line-height:1.65;">
+        <tr><td style="padding:0 38px 18px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="margin:0;">${escapeHtml(closing)}</p>
         </td></tr>
         <tr><td style="padding:0 38px 18px;">
-          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #31394A;background:#0B101B;">
-            <tr><td style="padding:18px 22px;color:#E6E6EC;font-size:15px;line-height:1.7;">
-              <div style="color:#C9A227;font-size:11px;letter-spacing:2px;font-weight:bold;margin-bottom:6px;">YOUR INVITE LINK</div>
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border:1px solid #D9D4C7;background:#F5F2E8;">
+            <tr><td style="padding:18px 22px;color:#1B2333;font-size:15px;line-height:1.7;">
+              <div style="color:#B22234;font-size:11px;letter-spacing:2px;font-weight:bold;margin-bottom:6px;">YOUR INVITE LINK</div>
               <div><a href="${invite}" style="${LINK}word-break:break-all;">${escapeHtml(invite.replace(/^https?:\/\//, ''))}</a></div>
               <div style="margin-top:12px;"><a href="${share.x}" style="${LINK}font-weight:bold;">Post on X</a> &nbsp;·&nbsp; <a href="${share.sms}" style="${LINK}font-weight:bold;">Text a friend</a> &nbsp;·&nbsp; <a href="${share.email}" style="${LINK}font-weight:bold;">Email a friend</a></div>
-              <div style="margin-top:12px;color:#9A9AA5;font-size:13px;">Or copy and paste this: "${escapeHtml(share.text)}"</div>
+              <div style="margin-top:12px;color:#5B6270;font-size:13px;">Or copy and paste this: "${escapeHtml(share.text)}"</div>
             </td></tr>
           </table>
         </td></tr>
-        <tr><td style="padding:4px 38px 28px;color:#E6E6EC;font-size:16px;line-height:1.65;">
+        <tr><td style="padding:4px 38px 28px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="margin:0;">See you in July.</p>
-          <p style="margin:18px 0 0;color:#FFFFFF;">Kevin<br/>LibertyLift1776</p>
+          <p style="margin:18px 0 0;color:#1B2333;font-weight:bold;">Kevin<br/>LibertyLift1776</p>
         </td></tr>`,
     unsubscribe
   )
@@ -190,15 +194,15 @@ function buildInterest({ interestId }: InterestArgs) {
   const html = shell(
     preheader,
     subject,
-    `<tr><td style="padding:18px 38px 4px;color:#E6E6EC;font-size:16px;line-height:1.65;">
+    `<tr><td style="padding:18px 38px 4px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="${P}">Hey,</p>
           ${paragraphs.map((p) => `<p style="${P}">${escapeHtml(p)}</p>`).join('\n          ')}
         </td></tr>
         <tr><td align="center" style="padding:6px 38px 22px;">${button(`${siteUrl}/signup`, 'SIGN UP FOR 2027 →')}</td></tr>
-        <tr><td style="padding:0 38px 28px;color:#E6E6EC;font-size:16px;line-height:1.65;">
+        <tr><td style="padding:0 38px 28px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="${P}">${escapeHtml(after)}</p>
-          <p style="margin:18px 0 0;color:#FFFFFF;">Kevin<br/>LibertyLift1776</p>
-          <p style="margin:22px 0 0;color:#9A9AA5;font-size:13px;">${escapeHtml(footer)}</p>
+          <p style="margin:18px 0 0;color:#1B2333;font-weight:bold;">Kevin<br/>LibertyLift1776</p>
+          <p style="margin:22px 0 0;color:#5B6270;font-size:13px;">${escapeHtml(footer)}</p>
         </td></tr>`,
     unsubscribe
   )
