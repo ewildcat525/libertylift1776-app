@@ -13,8 +13,9 @@ export function practiceToday() {
 
 export function practiceMonth(day: string) {
   const month = day.slice(0, 7)
-  const days = new Date(2027, Number(month.slice(5)), 0).getDate()
-  return { ...july, startsOn: month + '-01', endsOn: month + '-' + days, goal: practicePace * days }
+  const year = Number(day.slice(0, 4))
+  const days = new Date(year, Number(month.slice(5)), 0).getDate()
+  return { ...july, year, startsOn: month + '-01', endsOn: month + '-' + days, goal: practicePace * days }
 }
 
 export function practiceProgress(sets: PracticeSnapshot['sets'], today: string) {

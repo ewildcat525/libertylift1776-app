@@ -16,3 +16,10 @@ it('uses the July daily and single-entry limits for practice', () => {
   expect(july.perLogCap).toBe(1000)
   expect(practiceMonth('2027-03-01').dailyCap).toBe(july.dailyCap)
 })
+
+it('uses the preview date for the calendar year and month length', () => {
+  expect(practiceMonth('2026-12-14')).toMatchObject({
+    year: 2026, startsOn: '2026-12-01', endsOn: '2026-12-31',
+  })
+  expect(practiceMonth('2024-02-15').endsOn).toBe('2024-02-29')
+})

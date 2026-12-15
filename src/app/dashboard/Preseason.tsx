@@ -7,7 +7,7 @@ import PracticeDashboard from './PracticeDashboard'
 
 type Props = {
   displayName?: string
-  todayOverride?: string
+  preview?: boolean
   phase: ReturnType<typeof registrationPhase>
   stateCode: string | null
   children?: ReactNode
@@ -29,7 +29,7 @@ export default function Preseason(props: Props) {
   return <PracticePanel {...props} send={accountRequest} />
 }
 
-export function PracticePanel({ phase, stateCode, children, send, displayName, todayOverride }: Props & { send: PracticeRequest }) {
+export function PracticePanel({ phase, stateCode, children, send, displayName, preview }: Props & { send: PracticeRequest }) {
   const [snapshot, setSnapshot] = useState<PracticeSnapshot>()
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -87,7 +87,7 @@ export function PracticePanel({ phase, stateCode, children, send, displayName, t
       {error && <p className="mb-4 text-red-300" role="alert">Couldn’t confirm your changes. <button className="underline" disabled={busy}
           onClick={() => void request('read')}>Refresh your registration and sets</button></p>}
       {canLog && snapshot && (
-        <PracticeDashboard displayName={displayName || 'Patriot'} todayOverride={todayOverride}
+        <PracticeDashboard displayName={displayName || 'Patriot'} preview={preview}
           sets={snapshot.sets} busy={busy} history={total ? history : null}
           save={(id, reps, day) => request('save', id, reps, day)} />
       )}

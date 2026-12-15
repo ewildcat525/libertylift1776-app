@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { localDateString } from '@/lib/dates'
 import { buildChartData } from '@/lib/progress'
 import { july, practiceEnd, practiceMonth, practiceProgress, practiceStart, practiceToday } from '@/lib/practice'
 import type { PracticeSnapshot } from '@/lib/preseason'
@@ -11,15 +12,17 @@ import ProgressChart from './ProgressChart'
 
 type Props = {
   displayName: string
-  todayOverride?: string
+  preview?: boolean
   sets: PracticeSnapshot['sets']
   busy: boolean
   save: (id: string, reps: number, day: string) => Promise<boolean>
   history: ReactNode
 }
 
-export default function PracticeDashboard({ displayName, todayOverride, sets, busy, save, history }: Props) {
-  const [today, setToday] = useState(todayOverride ?? practiceToday)
+export default function PracticeDashboard({ displayName, preview, sets, busy, save, history }: Props) {
+  const getToday = preview ? localDateString : practiceToday
+  const [today, setToday] = useState(getToday)
+  const firstDay = preview ? today.slice(0, 4) + '-01-01' : practiceStart
   const [day, setDay] = useState(today)
   const [count, setCount] = useState('')
   const [viewDay, setViewDay] = useState(today)
@@ -32,9 +35,8 @@ export default function PracticeDashboard({ displayName, todayOverride, sets, bu
     .filter(point => month.startsOn.slice(0, 8) + String(point.day).padStart(2, '0') <= today)
 
   useEffect(() => {
-    if (todayOverride) return
     function syncDay() {
-      const next = practiceToday()
+      const next = getToday()
       if (next > practiceEnd || next === today) return
       setToday(next)
       setViewDay(value => value === today ? next : value)
@@ -46,7 +48,7 @@ export default function PracticeDashboard({ displayName, todayOverride, sets, bu
       window.clearInterval(timer)
       window.removeEventListener('focus', syncDay)
     }
-  }, [today, todayOverride])
+  }, [today, getToday])
 
   useEffect(() => {
     if (!last) return
@@ -63,13 +65,13 @@ export default function PracticeDashboard({ displayName, todayOverride, sets, bu
   function selectDay(value: string) {
     resetFeedback()
     setDay(value)
-    if (value >= practiceStart && value <= today) setViewDay(value)
+    if (value >= firstDay && value <= today) setViewDay(value)
   }
 
   async function log() {
     const reps = Number(count)
     if (!Number.isInteger(reps) || reps < 1 || reps > july.perLogCap) return setMessage(`Enter 1 to ${july.perLogCap.toLocaleString()} whole push-ups.`)
-    if (!day || day < practiceStart || day > today) return setMessage('Choose a date between January 1 and today.')
+    if (!day || day < firstDay || day > today) return setMessage('Choose a date between January 1 and today.')
     const remaining = july.dailyCap - (progress.totals[day] || 0)
     if (remaining <= 0) return setMessage('Daily limit reached. Choose another date to record earlier sets.')
     if (reps > remaining) return setMessage(`You can log ${remaining} more push-ups for this date.`)
@@ -86,7 +88,7 @@ export default function PracticeDashboard({ displayName, todayOverride, sets, bu
       <header className="web-dashboard-header mb-6">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="bg-liberty-gold px-3 py-1 text-black font-bold text-xs uppercase tracking-widest">Practice mode</span>
-          <span className="text-sm text-white/70">Jan 1 – Jun 30, 2027</span>
+          <span className="text-sm text-white/70">{preview ? 'Demo account' : 'Jan 1 – Jun 30, 2027'}</span>
         </div>
         <h1 className="app-title text-5xl sm:text-7xl break-words">Welcome back, <em>{displayName}</em></h1>
         <p className="text-white/70 mt-2">Your practice history stays private. Everyone starts at zero July 1.</p>
@@ -95,7 +97,7 @@ export default function PracticeDashboard({ displayName, todayOverride, sets, bu
         <div>
           <LogCard
             practice
-            season={{ ...july, startsOn: practiceStart, endsOn: today }}
+            season={{ ...july, startsOn: firstDay, endsOn: today }}
             profile={null} stats={null}
             pushupCount={count} onPushupCountChange={value => { resetFeedback(); setCount(value) }}
             logDate={day} onLogDateChange={selectDay}

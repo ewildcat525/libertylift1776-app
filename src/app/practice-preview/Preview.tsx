@@ -8,7 +8,6 @@ import { PracticePanel, type PracticeRequest } from '../dashboard/Preseason'
 import type { PracticeSnapshot } from '@/lib/preseason'
 
 const key = 'libertylift.practice-preview.2027.v2'
-const demoToday = '2027-06-12'
 
 // The preview uses the real dashboard controls with a tab-local practice log.
 const previewRequest: PracticeRequest = async (action, id, reps, day) => {
@@ -34,10 +33,10 @@ export default function Preview() {
           </button>
         </div>
         <p className="my-5 text-sm text-white/60">
-          Demo · {july ? 'July 1' : 'June 12'}, 2027 · Test sets stay in this tab.
+          {july ? 'July 1, 2027 simulation' : 'Practice preview'} · Test sets stay in this tab.
         </p>
         <PracticePanel key={String(july)} phase={july ? 'official' : 'practice'} stateCode="MD"
-          displayName="Demo" todayOverride={demoToday} send={previewRequest}>
+          displayName="Demo" preview send={previewRequest}>
           <h1 className="app-title text-5xl mb-5">July 1 <em>Official score</em></h1>
           <StatsCard stats={null} season={officialSeason} />
         </PracticePanel>
