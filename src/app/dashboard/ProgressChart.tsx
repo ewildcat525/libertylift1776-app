@@ -18,10 +18,12 @@ import type { Season } from '@/lib/seasons'
 interface ProgressChartProps {
   chartData: ChartPoint[]
   requiredPerDay: number | null
+  practice?: boolean
   season: Season
 }
 
-export default function ProgressChart({ chartData, requiredPerDay, season }: ProgressChartProps) {
+export default function ProgressChart({ chartData, requiredPerDay, season, practice = false }: ProgressChartProps) {
+  const month = new Date(season.startsOn + 'T12:00:00').toLocaleString('en-US', { month: 'long' })
   const dailyPace = dailyPaceFor(season)
   const seriesName = (name: string) =>
     name === 'you'
@@ -33,7 +35,7 @@ export default function ProgressChart({ chartData, requiredPerDay, season }: Pro
   return (
     <div className="web-dashboard-detail card p-6 mb-8">
       <h2 className="font-bebas text-2xl text-liberty-red mb-4 text-center">
-        YOUR PROGRESS TO {season.goal.toLocaleString()}
+        {practice ? `${month} practice progress` : `Your progress to ${season.goal.toLocaleString()}`}
       </h2>
       <div className="h-[300px] sm:h-[350px]">
         <ResponsiveContainer width="100%" height="100%">
@@ -42,14 +44,13 @@ export default function ProgressChart({ chartData, requiredPerDay, season }: Pro
             <XAxis
               dataKey="day"
               stroke="#666"
-              tick={{ fill: '#999', fontSize: 12 }}
-              label={{ value: 'July', position: 'insideBottom', offset: -5, fill: '#666' }}
+              tick={{ fill: '#aaa', fontSize: 12 }}
             />
             <YAxis
               stroke="#666"
-              tick={{ fill: '#999', fontSize: 12 }}
-              domain={[0, season.goal]}
-              ticks={[0, 0.25, 0.5, 0.75, 1].map(fraction => Math.round(season.goal * fraction))}
+              tick={{ fill: '#aaa', fontSize: 12 }}
+              domain={[0, practice ? 'auto' : season.goal]}
+              ticks={practice ? undefined : [0, 0.25, 0.5, 0.75, 1].map(fraction => Math.round(season.goal * fraction))}
             />
             <Tooltip
               contentStyle={{
@@ -59,9 +60,9 @@ export default function ProgressChart({ chartData, requiredPerDay, season }: Pro
               }}
               labelStyle={{ color: '#999' }}
               formatter={(value: number, name: string) => [value.toLocaleString(), seriesName(name)]}
-              labelFormatter={(day) => `July ${day}`}
+              labelFormatter={(day) => `${month} ${day}`}
             />
-            <Legend formatter={(value) => seriesName(value)} />
+            <Legend wrapperStyle={{ paddingTop: 8 }} formatter={(value) => seriesName(value)} />
 
             {/* Pace line */}
             <Line
@@ -99,17 +100,17 @@ export default function ProgressChart({ chartData, requiredPerDay, season }: Pro
             />
 
             {/* Season goal line */}
-            <ReferenceLine
+            {!practice && <ReferenceLine
               y={season.goal}
               stroke="#EBE7DC"
               strokeDasharray="3 3"
               label={{ value: season.goal.toLocaleString(), fill: '#EBE7DC', fontSize: 12, position: 'right' }}
-            />
+            />}
           </LineChart>
         </ResponsiveContainer>
       </div>
       <p className="text-center text-white/40 text-sm mt-2">
-        Dashed gray line = {dailyPace} push-ups/day pace to hit {season.goal.toLocaleString()} by the final day.
+        The gray line shows a pace of {dailyPace} push-ups a day.
         {requiredPerDay !== null && (
           <> Dashed blue line = {requiredPerDay} push-ups/day needed from today to finish.</>
         )}

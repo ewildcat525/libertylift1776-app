@@ -1,0 +1,38 @@
+import { seasonByYear } from './seasons'
+import type { PracticeSnapshot } from './preseason'
+
+export const practiceStart = '2027-01-01'
+export const practiceEnd = '2027-06-30'
+export const july = seasonByYear(2027)!
+export const practicePace = Math.ceil(july.goal / 31)
+
+const easternDay = new Intl.DateTimeFormat('sv-SE', { timeZone: july.timeZone })
+export function practiceToday() {
+  return easternDay.format(new Date())
+}
+
+export function practiceMonth(day: string) {
+  const month = day.slice(0, 7)
+  const days = new Date(2027, Number(month.slice(5)), 0).getDate()
+  return { ...july, startsOn: month + '-01', endsOn: month + '-' + days, goal: practicePace * days }
+}
+
+export function practiceProgress(sets: PracticeSnapshot['sets'], today: string) {
+  const totals: Record<string, number> = {}
+  let total = 0
+  for (const row of sets) {
+    totals[row.day] = (totals[row.day] ?? 0) + row.count
+    total += row.count
+  }
+  const cursor = new Date(today + 'T12:00:00Z')
+  if (!totals[today]) cursor.setUTCDate(cursor.getUTCDate() - 1)
+  let streak = 0
+  while (totals[cursor.toISOString().slice(0, 10)]) {
+    streak++
+    cursor.setUTCDate(cursor.getUTCDate() - 1)
+  }
+  return {
+    totals, total, streak, today: totals[today] ?? 0,
+    best: Math.max(0, ...Object.values(totals)), days: Object.keys(totals).length,
+  }
+}

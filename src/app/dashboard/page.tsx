@@ -108,7 +108,7 @@ export default function DashboardPage() {
           )}
           {registration === 'practice' && !profile && <p>Loading your profile…</p>}
           {registration === 'practice' && profile && (
-            <Preseason key={user.id} phase={registration} stateCode={profile.state_code} />
+            <Preseason key={user.id} phase={registration} displayName={profile.display_name || undefined} stateCode={profile.state_code} />
           )}
           {registration !== 'practice' && (
             <SeasonAccess key={user.id} phase={registration} stateCode={profile?.state_code ?? null}>

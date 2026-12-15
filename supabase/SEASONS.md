@@ -90,7 +90,10 @@ is needed.
 | July 1, 2027 at midnight | Practice becomes read-only. The official dashboard starts at zero and reads July logs. |
 | August 1, 2027 at 6 am | Registration closes at the national closing bell. |
 
-The web dashboard and iPhone app call `preseason(2027, action, id, reps)`.
+Both modes allow 5,000 reps per day in sets of up to 1,000.
+The web dashboard and iPhone app call `preseason(2027, action, id, reps, day)`.
+The optional day defaults to today in Eastern time. Practice dates run from
+January 1 through today, ending June 30.
 A signed-in user can read their own history, join after choosing a state,
 save a set with a stable UUID, or remove a set during practice. Retry a save
 with the same UUID. The separate `practice_sets` table has no public grants.
@@ -121,7 +124,7 @@ insert into public.challenge_seasons (
   final_push_on, final_push_opens_at, final_push_deadline
 ) values (
   2028, 'Liberty Lift 1776 — 2028', date '2028-07-01', date '2028-07-31', 'interest',
-  1776, 500, 1000, 'America/New_York',
+  1776, 5000, 1000, 'America/New_York',
   timestamptz '2028-06-30 00:00:00+00', timestamptz '2028-08-02 10:00:00+00',
   date '2028-07-31', timestamptz '2028-07-31 04:00:00+00', timestamptz '2028-08-01 10:00:00+00'
 );

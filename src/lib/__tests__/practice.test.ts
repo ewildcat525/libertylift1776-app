@@ -1,0 +1,18 @@
+import { expect, it } from 'vitest'
+import { july, practiceMonth, practiceProgress } from '../practice'
+
+it('keeps practice totals and streaks across month boundaries', () => {
+  const sets = ['01-31', '02-01', '02-01'].map((day, i) => ({
+    day: '2027-' + day, count: 20, date: '', id: String(i),
+  }))
+  expect(practiceProgress(sets, '2027-02-01')).toMatchObject({ total: 60, today: 40, best: 40, days: 2, streak: 2 })
+  expect(practiceProgress(sets, '2027-02-02').streak).toBe(2)
+  expect(practiceProgress(sets, '2027-02-03').streak).toBe(0)
+  expect(practiceMonth('2027-02-14').endsOn).toBe('2027-02-28')
+})
+
+it('uses the July daily and single-entry limits for practice', () => {
+  expect(july.dailyCap).toBe(5000)
+  expect(july.perLogCap).toBe(1000)
+  expect(practiceMonth('2027-03-01').dailyCap).toBe(july.dailyCap)
+})

@@ -55,7 +55,7 @@ export const SEASONS: Season[] = [
     year: 2027,
     name: 'Liberty Lift 1776 — 2027',
     goal: 1776,
-    dailyCap: 500,
+    dailyCap: 5000,
     perLogCap: 1000,
     timeZone: 'America/New_York',
     startsOn: '2027-07-01',

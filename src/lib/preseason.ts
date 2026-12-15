@@ -11,5 +11,5 @@ export function registrationPhase(now = Date.now()) {
 
 export type PracticeSnapshot = {
   registered: boolean
-  sets: { id: string; count: number; date: string }[]
+  sets: { id: string; count: number; date: string; day: string }[]
 }

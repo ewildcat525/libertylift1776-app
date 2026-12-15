@@ -1,0 +1,120 @@
+'use client'
+
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { buildChartData } from '@/lib/progress'
+import { july, practiceEnd, practiceMonth, practiceProgress, practiceStart, practiceToday } from '@/lib/practice'
+import type { PracticeSnapshot } from '@/lib/preseason'
+import LogCard from './LogCard'
+import StatsCard from './StatsCard'
+import SeasonCalendar from './SeasonCalendar'
+import ProgressChart from './ProgressChart'
+
+type Props = {
+  displayName: string
+  todayOverride?: string
+  sets: PracticeSnapshot['sets']
+  busy: boolean
+  save: (id: string, reps: number, day: string) => Promise<boolean>
+  history: ReactNode
+}
+
+export default function PracticeDashboard({ displayName, todayOverride, sets, busy, save, history }: Props) {
+  const [today, setToday] = useState(todayOverride ?? practiceToday)
+  const [day, setDay] = useState(today)
+  const [count, setCount] = useState('')
+  const [viewDay, setViewDay] = useState(today)
+  const [last, setLast] = useState(0)
+  const [message, setMessage] = useState('')
+  const pending = useRef<string>()
+  const progress = practiceProgress(sets, today)
+  const month = practiceMonth(viewDay)
+  const charts = buildChartData(progress.totals, month, new Date(today + 'T12:00:00'))
+    .filter(point => month.startsOn.slice(0, 8) + String(point.day).padStart(2, '0') <= today)
+
+  useEffect(() => {
+    if (todayOverride) return
+    function syncDay() {
+      const next = practiceToday()
+      if (next > practiceEnd || next === today) return
+      setToday(next)
+      setViewDay(value => value === today ? next : value)
+      setDay(value => value === today ? next : value)
+    }
+    const timer = window.setInterval(syncDay, 30000)
+    window.addEventListener('focus', syncDay)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('focus', syncDay)
+    }
+  }, [today, todayOverride])
+
+  useEffect(() => {
+    if (!last) return
+    const timer = window.setTimeout(() => setLast(0), 5000)
+    return () => clearTimeout(timer)
+  }, [last])
+
+  function resetFeedback() {
+    pending.current = undefined
+    setMessage('')
+    setLast(0)
+  }
+
+  function selectDay(value: string) {
+    resetFeedback()
+    setDay(value)
+    if (value >= practiceStart && value <= today) setViewDay(value)
+  }
+
+  async function log() {
+    const reps = Number(count)
+    if (!Number.isInteger(reps) || reps < 1 || reps > july.perLogCap) return setMessage(`Enter 1 to ${july.perLogCap.toLocaleString()} whole push-ups.`)
+    if (!day || day < practiceStart || day > today) return setMessage('Choose a date between January 1 and today.')
+    const remaining = july.dailyCap - (progress.totals[day] || 0)
+    if (remaining <= 0) return setMessage('Daily limit reached. Choose another date to record earlier sets.')
+    if (reps > remaining) return setMessage(`You can log ${remaining} more push-ups for this date.`)
+    pending.current ??= crypto.randomUUID()
+    if (await save(pending.current, reps, day)) {
+      resetFeedback()
+      setCount('')
+      setLast(reps)
+    }
+  }
+
+  return (
+    <>
+      <header className="web-dashboard-header mb-6">
+        <div className="flex flex-wrap items-center gap-3 mb-3">
+          <span className="bg-liberty-gold px-3 py-1 text-black font-bold text-xs uppercase tracking-widest">Practice mode</span>
+          <span className="text-sm text-white/70">Jan 1 – Jun 30, 2027</span>
+        </div>
+        <h1 className="app-title text-5xl sm:text-7xl break-words">Welcome back, <em>{displayName}</em></h1>
+        <p className="text-white/70 mt-2">Your practice history stays private. Everyone starts at zero July 1.</p>
+      </header>
+      <div className="grid lg:grid-cols-2 lg:gap-x-6">
+        <div>
+          <LogCard
+            practice
+            season={{ ...july, startsOn: practiceStart, endsOn: today }}
+            profile={null} stats={null}
+            pushupCount={count} onPushupCountChange={value => { resetFeedback(); setCount(value) }}
+            logDate={day} onLogDateChange={selectDay}
+            logging={busy} onLog={log} showSuccess={last > 0} lastLogged={last}
+            error={message || null} fact={null} onDismissFact={() => {}}
+          />
+        </div>
+        <StatsCard practice={progress} stats={null} season={july} />
+      </div>
+      {history}
+      <div className="grid lg:grid-cols-2 lg:gap-x-6">
+        <SeasonCalendar season={month} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today}
+          onChangeMonth={setViewDay}
+          onSelectDate={date => {
+            selectDay(date)
+            document.getElementById('log-pushups')?.scrollIntoView({ block: 'center' })
+          }} />
+        <ProgressChart practice season={month} chartData={charts} requiredPerDay={null} />
+      </div>
+    </>
+  )
+}

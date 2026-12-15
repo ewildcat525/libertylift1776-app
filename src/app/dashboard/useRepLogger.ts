@@ -44,10 +44,14 @@ export function useRepLogger(
   }
 
   const log = async () => {
-    const count = parseInt(pushupCount)
+    const count = Number(pushupCount)
     if (!count || count < 1 || !user) return
 
     const season = seasonForLogging()
+    if (!Number.isInteger(count) || count > season.perLogCap) {
+      flashError(`Enter 1 to ${season.perLogCap.toLocaleString()} whole push-ups per set.`, 4000)
+      return
+    }
     if (!isSeasonDay(logDate, season)) {
       flashError('🇺🇸 The Liberty Lift challenge is for the month of July only!', 4000)
       return

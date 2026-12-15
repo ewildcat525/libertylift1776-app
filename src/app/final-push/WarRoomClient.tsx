@@ -585,7 +585,7 @@ export default function WarRoomClient() {
                     time zone standing — 6:00am ET on August 1. Reps logged after it still count
                     toward your {SEASON.goal.toLocaleString()}, but not toward the crown.
                   </li>
-                  <li>Safety cap is {DAILY_CAP.toLocaleString()} in a day. Log only completed sets.</li>
+                  <li>Daily limit is {DAILY_CAP.toLocaleString()} reps. Log only completed sets.</li>
                 </ul>
               </section>
             </div>
@@ -685,7 +685,7 @@ export default function WarRoomClient() {
                             type="number"
                             inputMode="numeric"
                             min={1}
-                            max={Math.max(1, Math.min(1000, capLeft))}
+                            max={Math.max(1, Math.min(SEASON.perLogCap, capLeft))}
                             value={amount}
                             onChange={(e) => setAmount(e.target.value)}
                             placeholder="Reps"

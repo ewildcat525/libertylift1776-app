@@ -23,7 +23,7 @@ export default function TermsPage() {
             <p>
               Liberty Lift 1776 is a free community fitness challenge: 1,776 push-ups logged
               between July 1 and July 31, 2027. Practice sets logged from January through June stay in your personal history and never count toward official scores. Progress is self-reported on the honor system.
-              Official logging is limited to 500 push-ups per day to support safer participation and fair boards.
+              Practice and official logs allow up to 1,000 push-ups per set and 5,000 per day.
             </p>
           </section>
 

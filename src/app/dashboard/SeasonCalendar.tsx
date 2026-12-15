@@ -14,7 +14,9 @@ interface SeasonCalendarProps {
   selectedDate: string
   onSelectDate: (date: string) => void
   phase: ChallengePhase | null
-  onClearDay: () => void
+  onClearDay?: () => void
+  practiceToday?: string
+  onChangeMonth?: (date: string) => void
 }
 
 export default function SeasonCalendar({
@@ -24,18 +26,34 @@ export default function SeasonCalendar({
   onSelectDate,
   phase,
   onClearDay,
+  practiceToday,
+  onChangeMonth,
 }: SeasonCalendarProps) {
   const dailyTarget = dailyPaceFor(season)
   const month = new Date(`${season.startsOn}T12:00:00`)
   const daysInMonth = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate()
   const startingDay = new Date(month.getFullYear(), month.getMonth(), 1).getDay()
-  const today = localDateString()
+  const today = practiceToday ?? localDateString()
+  const monthName = month.toLocaleString('en-US', { month: 'long' })
+
+  const adjacentMonth = (offset: number) =>
+    localDateString(new Date(month.getFullYear(), month.getMonth() + offset, 1))
 
   return (
     <div className="web-dashboard-detail card p-6 mb-8">
-      <h2 className="font-bebas text-3xl text-liberty-red text-center mb-4">
-        JULY {season.year}
-      </h2>
+      <div className="flex items-center justify-center gap-3 mb-4">
+        {onChangeMonth && (
+          <button className="w-11 h-11 text-2xl disabled:opacity-25" aria-label="Previous month"
+            disabled={month.getMonth() === 0} onClick={() => onChangeMonth(adjacentMonth(-1))}>‹</button>
+        )}
+        <h2 className="font-bebas text-3xl text-liberty-red text-center flex-1" aria-live="polite">
+          {monthName} {season.year}
+        </h2>
+        {onChangeMonth && (
+          <button className="w-11 h-11 text-2xl disabled:opacity-25" aria-label="Next month"
+            disabled={adjacentMonth(1) > today} onClick={() => onChangeMonth(adjacentMonth(1))}>›</button>
+        )}
+      </div>
 
       <div className="grid grid-cols-7 gap-1 mb-2">
         {WEEKDAYS.map(day => (
@@ -62,9 +80,10 @@ export default function SeasonCalendar({
               key={day}
               type="button"
               onClick={() => onSelectDate(dateStr)}
-              aria-label={`July ${day}: ${count > 0 ? `${count} push-ups logged` : 'no push-ups logged'}`}
+              disabled={!!practiceToday && dateStr > today}
+              aria-label={`${monthName} ${day}: ${count > 0 ? `${count} push-ups logged` : 'no push-ups logged'}`}
               aria-pressed={selectedDate === dateStr}
-              className={`aspect-square flex flex-col items-center justify-center cursor-pointer transition-all text-xs
+              className={`aspect-square flex flex-col items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-default transition-all text-xs
                 ${count > 0
                   ? count >= dailyTarget
                     ? 'bg-liberty-red/40 border border-liberty-red/60'
@@ -103,7 +122,7 @@ export default function SeasonCalendar({
 
       {/* Clear day button (retired with the rest of the editing UI once
           the books are closed — the database freeze would reject it) */}
-      {phase !== 'ended' && dailyLogs[selectedDate] > 0 && (
+      {onClearDay && phase !== 'ended' && dailyLogs[selectedDate] > 0 && (
         <button
           onClick={onClearDay}
           className="mt-4 w-full py-2 text-sm text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors"

@@ -256,7 +256,7 @@ export default function LeaderboardPage() {
                     </h2>
                     <p className="text-white/60">
                       One final day to contribute at your own safe pace. The biggest verified
-                      single-day total takes the crown, within the 500-rep safety cap.
+                      single-day total takes the crown, within the 5,000-rep daily limit.
                     </p>
                   </>
                 ) : (
