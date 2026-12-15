@@ -21,6 +21,8 @@ import { SIGNUP_START } from '@/lib/preseason'
 export const dynamic = 'force-dynamic'
 export const maxDuration = 300
 
+// Public signup opened early. The announcement remains manual and January-only at the earliest.
+const SEND_AFTER = Math.max(SIGNUP_START, Date.parse('2027-01-01T05:00:00Z'))
 const CAMPAIGN = 'launch-2027'
 const PREVIOUS_SEASON = 2026
 const NEXT_SEASON = 2027
@@ -142,15 +144,17 @@ export async function POST(request: NextRequest) {
       returningAlreadyEmailed: sentAlready.size,
       interestNotIn2026: interest.length,
       signupsOpenAt: new Date(SIGNUP_START).toISOString(),
+      earliestSendAt: new Date(SEND_AFTER).toISOString(),
       confirmationRequired: CONFIRM[audience],
     })
   }
 
   // The email says signups are open. Never send it before they are.
-  if (Date.now() < SIGNUP_START) {
+  if (Date.now() < SEND_AFTER) {
     return NextResponse.json(
       {
-        error: 'Signups are not open yet; refusing to send an email that says they are',
+        error: 'The January announcement window has not opened.',
+        earliestSendAt: new Date(SEND_AFTER).toISOString(),
         signupsOpenAt: new Date(SIGNUP_START).toISOString(),
       },
       { status: 409 }

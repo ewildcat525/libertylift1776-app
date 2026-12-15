@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { july, practiceMonth, practiceProgress } from '../practice'
+import { practiceStart, july, practiceMonth, practiceProgress } from '../practice'
 
 it('keeps practice totals and streaks across month boundaries', () => {
   const sets = ['01-31', '02-01', '02-01'].map((day, i) => ({
@@ -22,4 +22,11 @@ it('uses the preview date for the calendar year and month length', () => {
     year: 2026, startsOn: '2026-12-01', endsOn: '2026-12-31',
   })
   expect(practiceMonth('2024-02-15').endsOn).toBe('2024-02-29')
+})
+
+it('keeps December practice in the 2027 season across New Year', () => {
+  expect(practiceStart).toBe('2026-12-15')
+  expect(july.year).toBe(2027)
+  const sets = ['2026-12-31','2027-01-01'].map(day => ({ id:day, day, date:day, count:25 }))
+  expect(practiceProgress(sets, '2027-01-01')).toMatchObject({total:50, today:25, streak:2})
 })

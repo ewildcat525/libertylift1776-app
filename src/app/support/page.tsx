@@ -29,7 +29,7 @@ export default function SupportPage() {
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <section className="card p-5">
             <h2 className="font-bebas text-2xl text-white">Seasons and practice</h2>
-            <p className="text-sm text-white/65">Register each year starting January 1. Your practice history stays private. Official scores start at zero July 1. Use the season menu on your dashboard to see earlier results. Confirm your pledge separately each year.</p>
+            <p className="text-sm text-white/65">Register on your dashboard each season. Your practice history stays private. Official scores start at zero July 1. Use the season menu on your dashboard to see earlier results. Confirm your pledge separately each year.</p>
           </section>
           <section className="card p-5">
             <h2 className="font-bebas text-2xl text-white">Account deletion</h2>

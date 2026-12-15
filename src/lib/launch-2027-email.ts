@@ -1,8 +1,7 @@
 // The Jan 1, 2027 "signups are open" emails. Two audiences:
 //
-// - returning: everyone who logged reps in 2026. They are enrolled in 2027
-//   automatically, so the email never asks them to sign up; it asks them to
-//   sign in, log practice reps, and bring people with their invite link.
+// - returning: everyone who logged reps in 2026. They can use their existing
+//   account and confirm their 2027 registration on the dashboard.
 // - interest: people on the 2027 interest list who were not in 2026. They
 //   were promised exactly one email when signups opened; this is it.
 //
@@ -97,8 +96,8 @@ function button(href: string, label: string) {
 
 function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs) {
   const goal = CHALLENGE_TOTAL.toLocaleString()
-  const subject = "You're already in for 2027"
-  const preheader = 'No signup needed. Practice reps start today.'
+  const subject = "LibertyLift is back for 2027"
+  const preheader = 'Use your existing account to join the 2027 challenge.'
   const unsubscribe = unsubscribeUrl('profile', profileId)
   const firstName = displayName?.trim() || 'Patriot'
   const name = escapeHtml(firstName)
@@ -113,11 +112,11 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
     : null
 
   const paragraphs = [
-    `Happy New Year. You did LibertyLift last July, so you're already signed up for 2027. Nothing to fill out.`,
+    `Happy New Year. Your account from last July is ready. Sign in and select Register for July 2027 on your dashboard if you haven’t already.`,
     `Quick look back at what you were part of: ${RECORD.people} people in ${RECORD.states} states did ${RECORD.pushups} push-ups. ${RECORD.finishers} of you went the full ${goal}. Together we sent ${RECORD.donated} to Wounded Warrior Project.`,
     ...(personal ? [personal] : []),
     `Same deal in 2027: ${goal} push-ups, July 1 to 31. That's 58 a day.`,
-    `Starting today the app is in preseason. Sign in and log practice reps whenever you want. They stay on your profile, but everybody starts at zero on July 1 when the real count begins.`,
+    `Practice is open. Log your reps whenever you want. They stay on your profile, but everybody starts at zero on July 1 when the real count begins.`,
   ]
 
   const closing = `Last year was ${RECORD.people} people. I want to blow past that, and the fastest way there is you dragging a friend, a coworker, or your entire group chat in with you. They do have to sign up.`

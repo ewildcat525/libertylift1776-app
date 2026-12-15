@@ -86,7 +86,7 @@ is needed.
 
 | Eastern time | What changes |
 | --- | --- |
-| January 1, 2027 at midnight | New and returning users can register and save private practice sets. |
+| December 15, 2026 at midnight | New and returning users can register and save private practice sets. |
 | July 1, 2027 at midnight | Practice becomes read-only. The official dashboard starts at zero and reads July logs. |
 | August 1, 2027 at 6 am | Registration closes at the national closing bell. |
 

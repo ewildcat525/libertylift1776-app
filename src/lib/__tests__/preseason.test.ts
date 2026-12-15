@@ -3,6 +3,9 @@ import { registrationPhase, JULY_START, SIGNUP_START, SIGNUP_END } from '../pres
 import { challengePhase, postAuthLanding, seasonForDisplay } from '../dates'
 
 it('opens at Eastern midnight in winter and switches to official logging at Eastern midnight in summer', () => {
+  expect(SIGNUP_START).toBe(Date.parse('2026-12-15T00:00:00-05:00'))
+  expect(registrationPhase(SIGNUP_START)).toBe('practice')
+  expect(seasonForDisplay(new Date(SIGNUP_START)).year).toBe(2026)
   expect(registrationPhase(SIGNUP_START - 1)).toBe('waiting')
   expect(registrationPhase(Date.parse('2027-01-01T00:00:00-05:00'))).toBe('practice')
   expect(postAuthLanding(new Date(SIGNUP_START))).toBe('/dashboard')

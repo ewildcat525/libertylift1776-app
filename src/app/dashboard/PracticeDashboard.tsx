@@ -71,7 +71,7 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
   async function log() {
     const reps = Number(count)
     if (!Number.isInteger(reps) || reps < 1 || reps > july.perLogCap) return setMessage(`Enter 1 to ${july.perLogCap.toLocaleString()} whole push-ups.`)
-    if (!day || day < firstDay || day > today) return setMessage('Choose a date between January 1 and today.')
+    if (!day || day < firstDay || day > today) return setMessage('Choose a date from the start of practice through today.')
     const remaining = july.dailyCap - (progress.totals[day] || 0)
     if (remaining <= 0) return setMessage('Daily limit reached. Choose another date to record earlier sets.')
     if (reps > remaining) return setMessage(`You can log ${remaining} more push-ups for this date.`)
@@ -88,7 +88,7 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
       <header className="web-dashboard-header mb-6">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="bg-liberty-gold px-3 py-1 text-black font-bold text-xs uppercase tracking-widest">Practice mode</span>
-          <span className="text-sm text-white/70">{preview ? 'Demo account' : `Jan 1 – Jun 30, ${july.year}`}</span>
+          <span className="text-sm text-white/70">{preview ? 'Demo account' : `Through June 30, ${july.year}`}</span>
         </div>
         <h1 className="app-title text-5xl sm:text-7xl break-words">Welcome back, <em>{displayName}</em></h1>
         <p className="text-white/70 mt-2">Your practice history stays private. Everyone starts at zero July 1.</p>
@@ -109,7 +109,7 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
       </div>
       {history}
       <div className="grid lg:grid-cols-2 lg:gap-x-6">
-        <SeasonCalendar season={month} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today}
+        <SeasonCalendar season={month} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today} practiceStart={firstDay}
           onChangeMonth={setViewDay}
           onSelectDate={date => {
             selectDay(date)

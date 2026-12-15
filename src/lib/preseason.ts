@@ -2,7 +2,8 @@ import { SEASONS } from './seasons'
 
 // Publish the next campaign in the season catalog after the current freeze.
 export const campaign = SEASONS[SEASONS.length - 1]
-export const SIGNUP_START = Date.parse(`${campaign.year}-01-01T05:00:00Z`)
+export const signupDay = campaign.year === 2027 ? '2026-12-15' : `${campaign.year}-01-01`
+export const SIGNUP_START = Date.parse(`${signupDay}T05:00:00Z`)
 export const JULY_START = Date.parse(campaign.loggingOpensAt)
 export const SIGNUP_END = Date.parse(campaign.finalPushDeadline)
 

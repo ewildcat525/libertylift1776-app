@@ -15,6 +15,7 @@ interface SeasonCalendarProps {
   onSelectDate: (date: string) => void
   phase: ChallengePhase | null
   onClearDay?: () => void
+  practiceStart?: string
   practiceToday?: string
   onChangeMonth?: (date: string) => void
 }
@@ -26,6 +27,7 @@ export default function SeasonCalendar({
   onSelectDate,
   phase,
   onClearDay,
+  practiceStart,
   practiceToday,
   onChangeMonth,
 }: SeasonCalendarProps) {
@@ -44,7 +46,7 @@ export default function SeasonCalendar({
       <div className="flex items-center justify-center gap-3 mb-4">
         {onChangeMonth && (
           <button className="w-11 h-11 text-2xl disabled:opacity-25" aria-label="Previous month"
-            disabled={month.getMonth() === 0} onClick={() => onChangeMonth(adjacentMonth(-1))}>‹</button>
+            disabled={!!practiceStart && season.startsOn <= practiceStart} onClick={() => onChangeMonth(adjacentMonth(-1))}>‹</button>
         )}
         <h2 className="font-bebas text-3xl text-liberty-red text-center flex-1" aria-live="polite">
           {monthName} {season.year}
@@ -80,7 +82,7 @@ export default function SeasonCalendar({
               key={day}
               type="button"
               onClick={() => onSelectDate(dateStr)}
-              disabled={!!practiceToday && dateStr > today}
+              disabled={(!!practiceToday && dateStr > today) || (!!practiceStart && dateStr < practiceStart)}
               aria-label={`${monthName} ${day}: ${count > 0 ? `${count} push-ups logged` : 'no push-ups logged'}`}
               aria-pressed={selectedDate === dateStr}
               className={`aspect-square flex flex-col items-center justify-center cursor-pointer disabled:opacity-30 disabled:cursor-default transition-all text-xs

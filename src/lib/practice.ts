@@ -1,7 +1,7 @@
-import { campaign } from './preseason'
+import { campaign, signupDay } from './preseason'
 import type { PracticeSnapshot } from './preseason'
 
-export const practiceStart = `${campaign.year}-01-01`
+export const practiceStart = signupDay
 export const practiceEnd = `${campaign.year}-06-30`
 export const july = campaign
 export const practicePace = Math.ceil(july.goal / 31)
