@@ -28,7 +28,7 @@ describe('launch 2027 emails', () => {
   it('builds share links around the invite url', () => {
     const links = shareLinksFor(inviteUrlFor('Kevin'))
     expect(decodeURIComponent(links.x)).toContain('/p/Kevin')
-    expect(links.sms.startsWith('sms:?&body=')).toBe(true)
+    expect(links).not.toHaveProperty("sms")
     expect(links.email.startsWith('mailto:?subject=')).toBe(true)
   })
 })

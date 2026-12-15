@@ -26,6 +26,12 @@ const RECORD = {
 const X_URL = 'https://x.com/libertylift1776'
 const INSTAGRAM_URL = 'https://www.instagram.com/libertylift1776/'
 const FROM = 'Kevin <kevin@libertylift1776.com>'
+// Inbox images must come from the production origin, never a preview deploy.
+const ASSET_ORIGIN = 'https://libertylift1776.com'
+// Email clients don't play video, so the trailer is a thumbnail that opens
+// the mp4 hosted on the site.
+export const HYPE_VIDEO_URL = `${ASSET_ORIGIN}/media/libertylift-2027-hype.mp4`
+const HYPE_THUMB_URL = `${ASSET_ORIGIN}/email/launch-2027-video.jpg`
 
 function escapeHtml(value: string) {
   return value
@@ -45,7 +51,6 @@ export function shareLinksFor(inviteUrl: string) {
   return {
     text: withUrl,
     x: `https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(inviteUrl)}`,
-    sms: `sms:?&body=${encodeURIComponent(withUrl)}`,
     email: `mailto:?subject=${encodeURIComponent(`Do ${CHALLENGE_TOTAL.toLocaleString()} push-ups with me in July`)}&body=${encodeURIComponent(withUrl)}`,
   }
 }
@@ -84,8 +89,7 @@ function shell(preheader: string, title: string, bodyRows: string, unsubscribe: 
         <tr><td align="center" bgcolor="#101725" style="padding:26px 28px;background:#101725;">${emailBrand}</td></tr>
         ${bodyRows}
         <tr><td align="center" style="padding:22px 32px;background:#F5F2E8;border-top:1px solid #D9D4C7;">
-          <div style="color:#5B6270;font-size:13px;">Follow along: <a href="${X_URL}" style="${LINK}">X</a> · <a href="${INSTAGRAM_URL}" style="${LINK}">Instagram</a></div>
-          <div style="margin-top:14px;color:#5B6270;font-size:11px;"><a href="${unsubscribe}" style="color:#5B6270;">Unsubscribe from these emails</a></div>
+          <div style="color:#5B6270;font-size:11px;"><a href="${unsubscribe}" style="color:#5B6270;">Unsubscribe from these emails</a></div>
         </td></tr>
         <tr><td style="height:6px;background:#244A86;"></td></tr>
       </table>
@@ -95,8 +99,23 @@ function shell(preheader: string, title: string, bodyRows: string, unsubscribe: 
 </html>`
 }
 
+function videoRow() {
+  return `<tr><td align="center" style="padding:6px 38px 22px;">
+          <a href="${HYPE_VIDEO_URL}" style="text-decoration:none;"><img src="${HYPE_THUMB_URL}" alt="Watch the 2027 trailer (36 seconds)" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;" /></a>
+          <div style="margin-top:8px;font-size:13px;"><a href="${HYPE_VIDEO_URL}" style="${LINK}font-weight:bold;">Watch the 2027 trailer (36 sec)</a></div>
+        </td></tr>`
+}
+
+function followRow() {
+  const outline = 'display:inline-block;border:2px solid #3E6BB5;color:#244A86;text-decoration:none;font-size:14px;font-weight:bold;padding:10px 18px;border-radius:3px;margin:4px;'
+  return `<tr><td align="center" style="padding:0 38px 22px;">
+          <div style="color:#1B2333;font-size:15px;margin-bottom:8px;">Follow along for 2027:</div>
+          <a href="${X_URL}" style="${outline}">Follow on X</a><a href="${INSTAGRAM_URL}" style="${outline}">Follow on Instagram</a>
+        </td></tr>`
+}
+
 function button(href: string, label: string) {
-  return `<a href="${href}" style="display:inline-block;background:#B22234;color:#FFFFFF;text-decoration:none;font-size:16px;font-weight:bold;padding:16px 30px;border-radius:3px;">${label}</a>`
+  return `<a href="${href}" style="display:inline-block;background:#F2CC4F;border:2px solid #C9A227;color:#141A26;text-decoration:none;font-size:16px;font-weight:bold;padding:14px 28px;border-radius:3px;">${label}</a>`
 }
 
 function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs) {
@@ -131,7 +150,11 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
     subject,
     `<tr><td style="padding:18px 38px 4px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="${P}">Hi ${name},</p>
-          ${paragraphs.map((p) => `<p style="${P}">${escapeHtml(p)}</p>`).join('\n          ')}
+          <p style="${P}">${escapeHtml(paragraphs[0])}</p>
+        </td></tr>
+        ${videoRow()}
+        <tr><td style="padding:0 38px 4px;color:#1B2333;font-size:16px;line-height:1.65;">
+          ${paragraphs.slice(1).map((p) => `<p style="${P}">${escapeHtml(p)}</p>`).join('\n          ')}
         </td></tr>
         <tr><td align="center" style="padding:6px 38px 22px;">${button(`${siteUrl}/login`, 'SIGN IN AND LOG PRACTICE REPS →')}</td></tr>
         <tr><td style="padding:0 38px 18px;color:#1B2333;font-size:16px;line-height:1.65;">
@@ -142,11 +165,12 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
             <tr><td style="padding:18px 22px;color:#1B2333;font-size:15px;line-height:1.7;">
               <div style="color:#B22234;font-size:11px;letter-spacing:2px;font-weight:bold;margin-bottom:6px;">YOUR INVITE LINK</div>
               <div><a href="${invite}" style="${LINK}word-break:break-all;">${escapeHtml(invite.replace(/^https?:\/\//, ''))}</a></div>
-              <div style="margin-top:12px;"><a href="${share.x}" style="${LINK}font-weight:bold;">Post on X</a> &nbsp;·&nbsp; <a href="${share.sms}" style="${LINK}font-weight:bold;">Text a friend</a> &nbsp;·&nbsp; <a href="${share.email}" style="${LINK}font-weight:bold;">Email a friend</a></div>
+              <div style="margin-top:12px;"><a href="${share.x}" style="${LINK}font-weight:bold;">Post it on X</a> &nbsp;·&nbsp; <a href="${share.email}" style="${LINK}font-weight:bold;">Email a friend</a></div>
               <div style="margin-top:12px;color:#5B6270;font-size:13px;">Or copy and paste this: "${escapeHtml(share.text)}"</div>
             </td></tr>
           </table>
         </td></tr>
+        ${followRow()}
         <tr><td style="padding:4px 38px 28px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="margin:0;">See you in July.</p>
           <p style="margin:18px 0 0;color:#1B2333;font-weight:bold;">Kevin<br/>LibertyLift1776</p>
@@ -157,7 +181,11 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
   const text = [
     `Hi ${firstName},`,
     '',
-    ...paragraphs.flatMap((p) => [p, '']),
+    paragraphs[0],
+    '',
+    `Watch the 2027 trailer: ${HYPE_VIDEO_URL}`,
+    '',
+    ...paragraphs.slice(1).flatMap((p) => [p, '']),
     `Sign in: ${siteUrl}/login`,
     '',
     closing,
@@ -170,7 +198,8 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
     'Kevin',
     'LibertyLift1776',
     '',
-    `Follow along: X ${X_URL} · Instagram ${INSTAGRAM_URL}`,
+    `Follow on X: ${X_URL}`,
+    `Follow on Instagram: ${INSTAGRAM_URL}`,
     `Unsubscribe: ${unsubscribe}`,
   ].join('\n')
 
@@ -196,12 +225,19 @@ function buildInterest({ interestId }: InterestArgs) {
     subject,
     `<tr><td style="padding:18px 38px 4px;color:#1B2333;font-size:16px;line-height:1.65;">
           <p style="${P}">Hey,</p>
-          ${paragraphs.map((p) => `<p style="${P}">${escapeHtml(p)}</p>`).join('\n          ')}
+          <p style="${P}">${escapeHtml(paragraphs[0])}</p>
+        </td></tr>
+        ${videoRow()}
+        <tr><td style="padding:0 38px 4px;color:#1B2333;font-size:16px;line-height:1.65;">
+          ${paragraphs.slice(1).map((p) => `<p style="${P}">${escapeHtml(p)}</p>`).join('\n          ')}
         </td></tr>
         <tr><td align="center" style="padding:6px 38px 22px;">${button(`${siteUrl}/signup`, 'SIGN UP FOR 2027 →')}</td></tr>
-        <tr><td style="padding:0 38px 28px;color:#1B2333;font-size:16px;line-height:1.65;">
-          <p style="${P}">${escapeHtml(after)}</p>
-          <p style="margin:18px 0 0;color:#1B2333;font-weight:bold;">Kevin<br/>LibertyLift1776</p>
+        <tr><td style="padding:0 38px 18px;color:#1B2333;font-size:16px;line-height:1.65;">
+          <p style="margin:0;">${escapeHtml(after)}</p>
+        </td></tr>
+        ${followRow()}
+        <tr><td style="padding:4px 38px 28px;color:#1B2333;font-size:16px;line-height:1.65;">
+          <p style="margin:0;color:#1B2333;font-weight:bold;">Kevin<br/>LibertyLift1776</p>
           <p style="margin:22px 0 0;color:#5B6270;font-size:13px;">${escapeHtml(footer)}</p>
         </td></tr>`,
     unsubscribe
@@ -210,7 +246,11 @@ function buildInterest({ interestId }: InterestArgs) {
   const text = [
     'Hey,',
     '',
-    ...paragraphs.flatMap((p) => [p, '']),
+    paragraphs[0],
+    '',
+    `Watch the 2027 trailer: ${HYPE_VIDEO_URL}`,
+    '',
+    ...paragraphs.slice(1).flatMap((p) => [p, '']),
     `Sign up: ${siteUrl}/signup`,
     '',
     after,
@@ -218,7 +258,8 @@ function buildInterest({ interestId }: InterestArgs) {
     'Kevin',
     'LibertyLift1776',
     '',
-    `Follow along: X ${X_URL} · Instagram ${INSTAGRAM_URL}`,
+    `Follow on X: ${X_URL}`,
+    `Follow on Instagram: ${INSTAGRAM_URL}`,
     footer,
     `Unsubscribe: ${unsubscribe}`,
   ].join('\n')
