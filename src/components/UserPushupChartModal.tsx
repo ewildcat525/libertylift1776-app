@@ -14,7 +14,7 @@ import {
   YAxis,
 } from 'recharts'
 import { createClient, US_STATES } from '@/lib/supabase'
-import { seasonForDisplay } from '@/lib/seasons'
+import { useSelectedSeason } from './SeasonPage'
 
 const DAYS_IN_JULY = 31
 
@@ -31,9 +31,10 @@ interface ProfileSummary {
 
 // Read the deliberately public daily aggregate. Raw pushup_logs rows are
 // owner-only, so public charts never receive notes, IDs, or exact timestamps.
-const season = seasonForDisplay()
+
 
 function useUserDailyPushups(userId: string | null) {
+  const season = useSelectedSeason()
   const [data, setData] = useState<DayBar[]>([])
   const [summary, setSummary] = useState<ProfileSummary>({ total: 0, bestDay: 0, daysLogged: 0 })
   const [loading, setLoading] = useState(true)
@@ -101,7 +102,7 @@ function useUserDailyPushups(userId: string | null) {
     return () => {
       cancelled = true
     }
-  }, [userId])
+  }, [userId, season])
 
   return { data, summary, loading, error }
 }
@@ -127,6 +128,7 @@ interface ChartModalProps {
 }
 
 function ChartModal({ userId, displayName, stateCode, onClose }: ChartModalProps) {
+  const season = useSelectedSeason()
   const { data, summary, loading, error } = useUserDailyPushups(userId)
   const [mounted, setMounted] = useState(false)
 

@@ -1,4 +1,5 @@
 'use client'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import type { User } from '@supabase/supabase-js'
 import { useState, useEffect, useMemo, useRef } from 'react'
@@ -6,13 +7,18 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient, Contest } from '@/lib/supabase'
 import { localDateString } from '@/lib/dates'
-import { seasonForLogging } from '@/lib/seasons'
+import { canEnroll } from '@/lib/years'
 import Navigation from '@/components/Navigation'
 import { canUsePublicContests } from '@/lib/flags'
 
 const publicContestsEnabled = canUsePublicContests()
 
 export default function ContestsPage() {
+  return <SeasonPage purpose="crews"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const [user, setUser] = useState<User | null>(null)
   const [contests, setContests] = useState<Contest[]>([])
   const [myContests, setMyContests] = useState<Contest[]>([])
@@ -41,7 +47,7 @@ export default function ContestsPage() {
         const { data: publicContests } = await supabase
           .from('contests')
           .select('*')
-          .eq('is_public', true)
+          .eq('season_year',season.year).eq('is_public', true)
           .order('created_at', { ascending: false })
 
         setContests(publicContests || [])
@@ -59,7 +65,7 @@ export default function ContestsPage() {
           const { data: myContestData } = await supabase
             .from('contests')
             .select('*')
-            .in('id', contestIds)
+            .eq('season_year',season.year).in('id', contestIds)
           
           setMyContests(myContestData || [])
         }
@@ -69,7 +75,7 @@ export default function ContestsPage() {
     }
 
     loadData()
-  }, [supabase])
+  }, [supabase,season])
 
   useEffect(() => {
     if (!showCreate) return
@@ -103,6 +109,7 @@ export default function ContestsPage() {
     const { data: contest, error } = await supabase
       .from('contests')
       .insert({
+        season_year: season.year,
         name: contestName,
         description: contestDesc,
         creator_id: user.id,
@@ -111,7 +118,7 @@ export default function ContestsPage() {
         start_date: localDateString(),
         // The season's last day. The database enforces this too, so a client
         // cannot create a crew that outlives its challenge.
-        end_date: seasonForLogging().endsOn,
+        end_date: season.endsOn,
       })
       .select()
       .single()
@@ -172,6 +179,7 @@ export default function ContestsPage() {
       <Navigation />
       <div className="native-crews-screen min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
+          <YearMenu purpose="crews" />
           {/* Header */}
           <div className="mb-8">
             <div className="app-eyebrow mb-3">Private rivalries</div>
@@ -179,7 +187,7 @@ export default function ContestsPage() {
             <p className="text-white/60 mt-3">Train together, compete, and keep each other moving.</p>
           </div>
 
-          {/* Actions */}
+          {canEnroll(season) ? (
           <div className="native-crew-actions flex flex-col sm:flex-row gap-4 mb-8">
             <button
               ref={createCrewButtonRef}
@@ -203,6 +211,7 @@ export default function ContestsPage() {
             </div>
           </div>
 
+          ) : <p className="mb-5">Archived crews · Read only</p>}
           {joinError && (
             <div className="mb-4 p-3 bg-liberty-red/20 border border-liberty-red/50 text-sm text-red-300">
               {joinError}

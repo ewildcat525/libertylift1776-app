@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import React from 'react'
-import stateCard from './states/[code]/opengraph-image'
-import profileCard from './p/[handle]/opengraph-image'
+import stateCard from './states/[code]/ShareImage'
+import profileCard from './p/[handle]/ShareImage'
 
 vi.mock('@/lib/public-data', () => ({
   fetchStateStats: async () => ({ participants: 44, total_pushups: 91939, state_rank: 1 }),

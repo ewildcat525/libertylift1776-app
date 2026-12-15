@@ -1,9 +1,9 @@
-import { seasonByYear } from './seasons'
+import { campaign } from './preseason'
 import type { PracticeSnapshot } from './preseason'
 
-export const practiceStart = '2027-01-01'
-export const practiceEnd = '2027-06-30'
-export const july = seasonByYear(2027)!
+export const practiceStart = `${campaign.year}-01-01`
+export const practiceEnd = `${campaign.year}-06-30`
+export const july = campaign
 export const practicePace = Math.ceil(july.goal / 31)
 
 const easternDay = new Intl.DateTimeFormat('sv-SE', { timeZone: july.timeZone })

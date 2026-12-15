@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createClient, US_STATES } from '@/lib/supabase'
-import type { PracticeSnapshot, registrationPhase } from '@/lib/preseason'
+import Link from 'next/link'
+import { campaign, type PracticeSnapshot, type registrationPhase } from '@/lib/preseason'
 import PracticeDashboard from './PracticeDashboard'
 
 type Props = {
@@ -19,7 +20,7 @@ export type PracticeRequest = (
 
 const accountRequest: PracticeRequest = async (action, id, reps, day) => {
   const { data, error } = await createClient().rpc('preseason', {
-    p_year: 2027, p_action: action, p_id: id, p_reps: reps, p_day: day,
+    p_year: campaign.year, p_action: action, p_id: id, p_reps: reps, p_day: day,
   })
   if (error || !data) throw error
   return data
@@ -92,17 +93,18 @@ export function PracticePanel({ phase, stateCode, children, send, displayName, p
           save={(id, reps, day) => request('save', id, reps, day)} />
       )}
       {!canLog && (!archive || error || !!total) && <section className="card mb-8 p-6 sm:p-8">
-        <div className="app-eyebrow mb-2">July 2027 · {stateCode && US_STATES[stateCode]}</div>
+        <div className="app-eyebrow mb-2">July {campaign.year} · {stateCode && US_STATES[stateCode]}</div>
         {!snapshot && !error && <p>Checking registration…</p>}
         {snapshot && !archive && !enrolled && <>
           <h1 className="font-bebas text-4xl">Join the July challenge</h1>
           <p className="mb-5 text-white/80">1,776 push-ups from July 1–31. {practice && 'Start practicing now. Your July score starts at zero.'}</p>
-          {stateCode && <button className="btn-gold px-6 py-3" disabled={busy} onClick={() => void request('join')}>Register for July 2027</button>}
+          {stateCode && <button className="btn-gold px-6 py-3" disabled={busy} onClick={() => void request('join')}>Register for July {campaign.year}</button>}
         </>}
-        {enrolled && !practice && !archive && <p>You’re registered for July 2027.</p>}
+        {enrolled && !practice && !archive && <p>You’re registered for July {campaign.year}.</p>}
         {!!total && history}
       </section>}
-      {(archive || (enrolled && !practice)) && children}
+      {archive && snapshot && !enrolled && <p>Registration is closed. <Link href="/leaderboard" className="text-liberty-gold">View the standings</Link></p>}
+      {enrolled && !practice && children}
     </>
   )
 }

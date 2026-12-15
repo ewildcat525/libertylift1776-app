@@ -1,6 +1,10 @@
-export const SIGNUP_START = Date.parse('2027-01-01T05:00:00Z')
-export const JULY_START = Date.parse('2027-07-01T04:00:00Z')
-export const SIGNUP_END = Date.parse('2027-08-01T10:00:00Z')
+import { SEASONS } from './seasons'
+
+// Publish the next campaign in the season catalog after the current freeze.
+export const campaign = SEASONS[SEASONS.length - 1]
+export const SIGNUP_START = Date.parse(`${campaign.year}-01-01T05:00:00Z`)
+export const JULY_START = Date.parse(campaign.loggingOpensAt)
+export const SIGNUP_END = Date.parse(campaign.finalPushDeadline)
 
 export function registrationPhase(now = Date.now()) {
   if (now < SIGNUP_START) return 'waiting'

@@ -1,11 +1,11 @@
 'use client'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import { useState, useEffect } from 'react'
 import { createClient, LeaderboardEntry, US_STATES } from '@/lib/supabase'
 import {
   challengePhase,
   ChallengePhase,
-  FINAL_PUSH_DATE,
   finalPushPhase,
   localDateString,
   seasonForDisplay,
@@ -36,6 +36,11 @@ function sortColumn(filter: BoardFilter, ended: boolean) {
 }
 
 export default function LeaderboardPage() {
+  return <SeasonPage purpose="results"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const [leaderboard, setLeaderboard] = useState<LeaderboardEntry[]>([])
   const [myStanding, setMyStanding] = useState<{ entry: LeaderboardEntry; rank: number } | null>(null)
   const [loading, setLoading] = useState(true)
@@ -48,14 +53,14 @@ export default function LeaderboardPage() {
   const [finalPushRows, setFinalPushRows] = useState<FinalPushRow[] | null>(null)
 
   useEffect(() => {
-    setPhase(challengePhase())
+    setPhase(season.year < seasonForDisplay().year ? 'ended' : challengePhase())
     const t = localDateString()
     setToday(t)
     // While the blitz is running, the Final Push board is the main event.
     // Keyed to the phase, not the date, so it stays the default tab through
     // the small hours of August 1 — the bell is midnight in Hawaii.
-    if (finalPushPhase() === 'live') setFilter('finalpush')
-  }, [])
+    if (new URLSearchParams(location.search).get('tab') === 'finalpush' || (season.year === seasonForDisplay().year && finalPushPhase() === 'live')) setFilter('finalpush')
+  }, [season, ])
 
   // Fetched on every switch to the tab (not cached) so re-tabbing on the
   // 31st pulls fresh standings.
@@ -63,12 +68,12 @@ export default function LeaderboardPage() {
     if (filter !== 'finalpush') return
     const supabase = createClient()
     supabase
-      .from('final_push_board')
-      .select('*')
+      .from('season_final_push_board')
+      .select('*').eq('season_year', season.year)
       .order('final_push_rank', { ascending: true })
       .limit(500)
       .then(({ data }) => setFinalPushRows((data as FinalPushRow[]) || []))
-  }, [filter])
+  }, [season, filter])
 
   useEffect(() => {
     const supabase = createClient()
@@ -76,7 +81,7 @@ export default function LeaderboardPage() {
       setUserId(user?.id ?? null)
       setShowChat(canUseChat(user?.email))
     })
-  }, [])
+  }, [season, ])
 
   // Once the contest ends every current streak has expired to 0 (the view
   // applies the live-streak rule), so the final board ranks longest streak.
@@ -93,8 +98,8 @@ export default function LeaderboardPage() {
     setLoading(true)
     const supabase = createClient()
     supabase
-      .from('leaderboard')
-      .select('*')
+      .from('season_leaderboard')
+      .select('*').eq('season_year', season.year)
       .order(column, { ascending: false })
       .order('total_pushups', { ascending: false })
       .limit(BOARD_SIZE)
@@ -107,7 +112,7 @@ export default function LeaderboardPage() {
     return () => {
       cancelled = true
     }
-  }, [filter, board, ended, phase])
+  }, [season, filter, board, ended, phase])
 
   // A patriot below the top 100 still gets to see where they stand.
   useEffect(() => {
@@ -118,8 +123,8 @@ export default function LeaderboardPage() {
     let cancelled = false
     const supabase = createClient()
     supabase
-      .from('leaderboard')
-      .select('*')
+      .from('season_leaderboard')
+      .select('*').eq('season_year', season.year)
       .eq('id', userId)
       .maybeSingle()
       .then(async ({ data: me }) => {
@@ -127,15 +132,15 @@ export default function LeaderboardPage() {
         // Competition ranking, like the view's global_rank: one more than
         // the number of patriots strictly ahead.
         const { count } = await supabase
-          .from('leaderboard')
-          .select('id', { count: 'exact', head: true })
+          .from('season_leaderboard')
+          .select('id', { count: 'exact', head: true }).eq('season_year', season.year)
           .gt(column, me[column])
         if (!cancelled && count !== null) setMyStanding({ entry: me, rank: count + 1 })
       })
     return () => {
       cancelled = true
     }
-  }, [userId, leaderboard, loading, filter, board, ended])
+  }, [season, userId, leaderboard, loading, filter, board, ended])
 
   const renderRow = (entry: LeaderboardEntry, rank: number) => (
     <div key={entry.id} className={`native-leaderboard-row flex items-center gap-4 p-4 transition-colors ${entry.id === userId ? 'is-you' : ''}`} role="listitem">
@@ -184,6 +189,7 @@ export default function LeaderboardPage() {
       <Navigation />
       <div className="native-standings-screen min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
+          <YearMenu purpose="results" />
           {/* Header */}
           <div className="mb-8">
             <div className="app-eyebrow mb-3">National board</div>
@@ -197,13 +203,13 @@ export default function LeaderboardPage() {
             </div>
             <p className="text-white/60 mt-3">
               {ended
-                ? `The ${seasonForDisplay().year} books are closed. These standings are permanent.`
+                ? `The ${season.year} books are closed. These standings are permanent.`
                 : phase === 'grace'
                   ? 'Last call — standings are certified after tonight.'
                   : 'The people putting in the work.'}
             </p>
             {ended && (
-              <Link href="/finale" className="inline-block mt-3 text-sm text-liberty-gold hover:underline">
+              <Link href={`/finale?year=${season.year}`} className="inline-block mt-3 text-sm text-liberty-gold hover:underline">
                 See the champions in the Hall of Honor →
               </Link>
             )}
@@ -211,10 +217,10 @@ export default function LeaderboardPage() {
 
           <div className="native-board-extras">
             {/* Nationwide count + milestone celebration */}
-            <CommunityMilestoneBanner userId={userId} className="mb-8" />
+            {!ended && <CommunityMilestoneBanner userId={userId} className="mb-8" />}
 
             {/* The Final Push: last-day blitz hype, live board, then results */}
-            <FinalPushBanner userId={userId} className="mb-8" />
+            {!ended && <FinalPushBanner userId={userId} className="mb-8" />}
           </div>
 
           {/* Filter Tabs */}
@@ -249,7 +255,7 @@ export default function LeaderboardPage() {
               <div className="text-center text-white/50 py-12">Loading the day board...</div>
             ) : finalPushRows.length === 0 ? (
               <div className="card p-12 text-center">
-                {today !== null && today < FINAL_PUSH_DATE ? (
+                {today !== null && today < season.finalPushOn ? (
                   <>
                     <h2 className="font-bebas text-3xl text-liberty-red mb-2">
                       This board fills on July 31.
@@ -269,8 +275,8 @@ export default function LeaderboardPage() {
                     </p>
                   </>
                 )}
-                <Link href="/final-push" className="inline-block mt-4 text-sm text-liberty-gold hover:underline">
-                  Go to the war room →
+                <Link href={ended || phase==='grace' ? `/finale?year=${season.year}` : `/final-push?year=${season.year}`} className="inline-block mt-4 text-sm text-liberty-gold hover:underline">
+                  {ended || phase==='grace' ? 'Hall of Honor →' : 'Go to the war room →'}
                 </Link>
               </div>
             ) : (
@@ -309,8 +315,8 @@ export default function LeaderboardPage() {
                 ))}
               </div>
               <div className="text-center mt-4">
-                <Link href="/final-push" className="text-sm text-liberty-gold hover:underline">
-                  Watch the day live in the war room →
+                <Link href={ended || phase==='grace' ? `/finale?year=${season.year}` : `/final-push?year=${season.year}`} className="text-sm text-liberty-gold hover:underline">
+                  {ended || phase==='grace' ? 'Hall of Honor →' : 'Watch the day live in the war room →'}
                 </Link>
               </div>
               </>
@@ -325,7 +331,11 @@ export default function LeaderboardPage() {
           ) : (
             <>
             <div className="native-leaderboard-list card overflow-hidden divide-y divide-white/10" role="list">
-              {leaderboard.map((entry, index) => renderRow(entry, index + 1))}
+              {leaderboard.map((entry, index) => {
+                const value = sortColumn(board, ended)
+                const rank = board === 'all' ? entry.global_rank : leaderboard.findIndex(row => row[value] === entry[value]) + 1
+                return renderRow(entry, rank || index + 1)
+              })}
             </div>
             {myStanding && (
               <div className="mt-4">

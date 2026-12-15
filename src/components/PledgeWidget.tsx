@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { createClient, Pledge } from '@/lib/supabase'
 import { CHARITY_DONATE_URLS } from '@/lib/charities'
+import { seasonForDisplay } from '@/lib/seasons'
 import Link from 'next/link'
 
 interface PledgeWidgetProps {
@@ -25,7 +26,7 @@ export default function PledgeWidget({ userId, totalPushups }: PledgeWidgetProps
       const { data } = await supabase
         .from('pledges')
         .select('*')
-        .eq('user_id', userId)
+        .eq('user_id', userId).eq('season_year',seasonForDisplay().year)
         .eq('is_active', true)
         .single()
       

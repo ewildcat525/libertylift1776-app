@@ -1,5 +1,6 @@
 'use client'
 
+import { campaign } from '@/lib/preseason'
 import { useRegistration } from '@/lib/useRegistration'
 
 import Brand from '@/components/Brand'
@@ -251,7 +252,7 @@ export default function SignupForm() {
 
       <section className="auth-shell">
         <div className="auth-copy">
-          <div className="app-eyebrow mb-4">July 2027 · Join your state</div>
+          <div className="app-eyebrow mb-4">July {campaign.year} · Join your state</div>
           <h1 className="app-title auth-title">
             1776 push-ups.
             <br />

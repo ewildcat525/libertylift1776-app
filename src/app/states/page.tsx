@@ -1,4 +1,5 @@
 'use client'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import { useState, useEffect, useMemo } from 'react'
 import Link from 'next/link'
@@ -14,6 +15,11 @@ interface StateStats {
 }
 
 export default function StatesPage() {
+  return <SeasonPage purpose="results"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const [stateStats, setStateStats] = useState<StateStats[]>([])
   const [loading, setLoading] = useState(true)
   const supabase = useMemo(() => createClient(), [])
@@ -21,8 +27,8 @@ export default function StatesPage() {
   useEffect(() => {
     const loadStats = async () => {
       const { data } = await supabase
-        .from('state_leaderboard')
-        .select('*')
+        .from('season_state_leaderboard')
+        .select('*').eq('season_year', season.year)
         .order('total_pushups', { ascending: false })
       
       setStateStats(data || [])
@@ -30,13 +36,14 @@ export default function StatesPage() {
     }
 
     loadStats()
-  }, [supabase])
+  }, [season, supabase])
 
   return (
     <>
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
+          <YearMenu purpose="results" />
           {/* Header */}
           <div className="mb-8">
             <div className="app-eyebrow mb-3">State versus state</div>
@@ -86,7 +93,7 @@ export default function StatesPage() {
                 {stateStats.map((state, index) => (
                   <Link
                     key={state.state_code}
-                    href={`/states/${state.state_code}`}
+                    href={`/states/${state.state_code}?year=${season.year}`}
                     className="flex items-center gap-4 p-4 hover:bg-white/5 transition-colors"
                     aria-label={`View ${US_STATES[state.state_code] || state.state_code} state leaderboard`}
                   >

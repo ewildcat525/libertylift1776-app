@@ -61,9 +61,9 @@ export function challengePhase(date: Date = new Date()): ChallengePhase {
     // A western US participant can still see June 30 when the board opens.
     return registrationPhase(date.getTime()) === 'official' ? 'live' : 'before'
   }
+  if (date.getTime() >= Date.parse(season.loggingClosesAt)) return 'ended'
   if (today <= season.endsOn) return 'live'
-  if (today === dayAfter(season.endsOn)) return 'grace'
-  return 'ended'
+  return 'grace'
 }
 
 // Days of the challenge still available to log, counting today.
@@ -162,7 +162,7 @@ export function isFinalPushWindow(date: Date = new Date()): boolean {
 // so routing a brand-new patriot straight to the war room would strand them
 // without either.
 export function postAuthLanding(date: Date = new Date()): string {
-  if (registrationPhase(date.getTime()) === 'practice') return '/dashboard'
+  if (registrationPhase(date.getTime()) === 'practice' || (registrationPhase(date.getTime()) === 'waiting' && date.getTime() >= Date.parse(seasonForDisplay(date).loggingClosesAt))) return '/dashboard'
   if (isHallOpen(date)) return '/finale'
   return isFinalPushWindow(date) ? '/final-push' : '/dashboard'
 }

@@ -1,4 +1,5 @@
 'use client'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import { useState, useEffect, useMemo } from 'react'
 import { createClient } from '@/lib/supabase'
@@ -39,6 +40,11 @@ const US_STATES: Record<string, string> = {
 }
 
 export default function PledgeLeaderboardPage() {
+  return <SeasonPage purpose="results"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const [entries, setEntries] = useState<PledgeLeaderEntry[]>([])
   const [loading, setLoading] = useState(true)
   const [totalPledged, setTotalPledged] = useState(0)
@@ -47,8 +53,8 @@ export default function PledgeLeaderboardPage() {
   useEffect(() => {
     const loadLeaderboard = async () => {
       const { data: leaders } = await supabase
-        .from('pledge_leaderboard')
-        .select('user_id, display_name, state_code, charity, pledge_type, rate_cents, total_pushups, pledged_amount')
+        .from('season_pledge_leaderboard')
+        .select('user_id, display_name, state_code, charity, pledge_type, rate_cents, total_pushups, pledged_amount').eq('season_year', season.year)
         .order('pledged_amount', { ascending: false })
         .limit(LEADERBOARD_LIMIT)
 
@@ -68,7 +74,7 @@ export default function PledgeLeaderboardPage() {
     }
 
     loadLeaderboard()
-  }, [supabase])
+  }, [season, supabase])
 
   const filteredEntries = entries
 
@@ -77,11 +83,13 @@ export default function PledgeLeaderboardPage() {
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
+          <YearMenu purpose="results" />
           {/* Header */}
           <div className="mb-8">
+            <Link href="/pledge" className="inline-block text-liberty-gold mb-4 underline">My pledge and history</Link>
             <div className="app-eyebrow mb-3">Pledge board</div>
             <h1 className="app-title text-6xl sm:text-7xl">Pledge Leaderboard</h1>
-            <p className="text-white/60 mt-3">Top {LEADERBOARD_LIMIT} active pledges, ranked by current amount.</p>
+            <p className="text-white/60 mt-3">The top {LEADERBOARD_LIMIT} confirmed pledges for {season.year}.</p>
           </div>
 
           {/* Total Pledged Banner */}
@@ -92,7 +100,7 @@ export default function PledgeLeaderboardPage() {
             </div>
             <div className="flex justify-center items-center gap-2 text-sm text-white/50">
               <span>🎖️</span>
-              <span>Honor-system pledges, 5¢–$1 per push-up completed</span>
+              <span>Estimated pledges from official reps · Payments are made directly to the charity</span>
             </div>
           </div>
 
@@ -104,7 +112,7 @@ export default function PledgeLeaderboardPage() {
               <h2 className="font-bebas text-3xl text-liberty-red mb-2">No pledges yet.</h2>
               <p className="text-white/60 mb-6">Be the first to make a pledge and support a great cause.</p>
               <Link href="/pledge" className="btn-gold px-6 py-3 inline-block">
-                Make a Pledge
+                My pledges
               </Link>
             </div>
           ) : (

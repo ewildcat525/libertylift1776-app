@@ -11,7 +11,7 @@ import type { User } from '@supabase/supabase-js'
 import { track } from '@vercel/analytics'
 import { createClient, LeaderboardEntry, US_STATES } from '@/lib/supabase'
 import { challengePhase, ChallengePhase, seasonForDisplay } from '@/lib/dates'
-import { useHallOpen } from '@/lib/useHallOpen'
+import { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 import { CHARITY_DONATE_URLS } from '@/lib/charities'
 import Navigation from '@/components/Navigation'
 import MilestoneCelebration from '@/components/celebrations/MilestoneCelebration'
@@ -230,7 +230,9 @@ const NO_FINAL_PUSH: FinalPushRow[] = []
 const NO_STATES: StateRow[] = []
 const NO_FINISHERS: FinisherRow[] = []
 
-export default function FinaleClient({ initialData = null }: { initialData?: HallData | null }) {
+export default function FinaleClient({ initialData: loaded = null, initialYear }: { initialData?: HallData | null; initialYear?: number }) {
+  const season = useSelectedSeason()
+  const initialData = season.year === initialYear ? loaded : null
   const [phase, setPhase] = useState<ChallengePhase | null>(null)
   const [previewMode, setPreviewMode] = useState(false)
   const [ceremony, setCeremony] = useState<'closed' | 'opening' | 'open'>('closed')
@@ -260,13 +262,13 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
   const trophyShelfRef = useRef<HTMLDivElement>(null)
   const supabase = createClient()
   const registration = useRegistration()
-  const clockHallOpen = useHallOpen()
+  const clockHallOpen = Date.now() >= Date.parse(season.finalPushDeadline)
   const hallOpen = previewMode || clockHallOpen
 
   useEffect(() => {
     const preview = new URLSearchParams(window.location.search).get('preview') === 'grand-finale'
     setPreviewMode(preview)
-    setPhase(preview ? 'ended' : challengePhase())
+    setPhase(preview || season.year !== seasonForDisplay().year ? 'ended' : challengePhase())
     // A deep link asks for one section, not the ceremony. Offseason /signup
     // traffic lands on #next-year wanting the 2027 form, so open the doors
     // for them the same way "Skip ceremony" does.
@@ -274,7 +276,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
       setDeepLinkHash(window.location.hash.slice(1))
       setCeremony('open')
     }
-  }, [])
+  }, [season])
 
   // The browser gives up on the fragment long before the Hall replaces its
   // pre-mount shell, so the scroll has to be re-run once the target exists.
@@ -290,8 +292,8 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
   // The bell can ring on a tab that was already open, so re-read the phase.
   // Never in preview, which pins itself to 'ended' to show the certified Hall.
   useEffect(() => {
-    if (clockHallOpen && !previewMode) setPhase(challengePhase())
-  }, [clockHallOpen, previewMode])
+    if (clockHallOpen && !previewMode) setPhase(season.year === seasonForDisplay().year ? challengePhase() : 'ended')
+  }, [clockHallOpen, previewMode,season])
 
   useEffect(() => {
     if (!hallOpen) return
@@ -323,13 +325,13 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
     supabase.auth.getUser().then(({ data: { user: current } }) => setUser(current))
 
     if (initialData) return
-    loadHallData(supabase, seasonForDisplay().goal, { strict: false })
+    loadHallData(supabase, season.goal, season.year, { strict: false })
       .then(setHall)
       .catch((error) => console.error('Hall of Honor failed to load:', error))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hallOpen, previewMode])
 
-  const total = seasonForDisplay().year === 2026 ? RECORD_2026.pushups : progress?.total_pushups ?? null
+  const total = season.year === 2026 ? RECORD_2026.pushups : progress?.total_pushups ?? null
   const shownTotal = useCountUp(total)
 
   const hitMilestones = useMemo(
@@ -353,7 +355,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
     if (nationalChampion) {
       awards.push({
         id: 'national-champion',
-        eyebrow: 'The 2026 crown',
+        eyebrow: `The ${season.year} crown`,
         title: 'National Champion',
         name: nationalChampion.display_name || 'A patriot',
         place: nationalChampion.state_code ? US_STATES[nationalChampion.state_code] : null,
@@ -412,7 +414,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
         value: dayChamps[0].best_day.toLocaleString(),
         unit: 'push-ups in one day',
         story:
-          'One calendar day. One extraordinary number. The biggest single-day performance of the 2026 Liberty Lift.',
+          `The biggest single-day performance of the ${season.year} Liberty Lift.`,
         tone: 'bronze',
       })
     }
@@ -448,7 +450,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
     }
 
     return awards
-  }, [podium, finalPushChamps, streakChamps, dayChamps, recruitChamps, topStates])
+  }, [podium, finalPushChamps, streakChamps, dayChamps, recruitChamps, topStates,season])
 
   useEffect(() => {
     if (!trophies.length) return
@@ -466,7 +468,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
     : certified
       ? 'The Liberty Lift 1776 challenge is in the books. See the Hall of Honor: 🇺🇸'
       : 'The closing bell has rung. Enter the Liberty Lift 1776 Hall of Honor: 🇺🇸'
-  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/finale` : ''
+  const shareUrl = typeof window !== 'undefined' ? `${window.location.origin}/finale?year=${season.year}` : ''
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'
 
   const nativeShare = async () => {
@@ -610,7 +612,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
               <Emblem mono />
               <small>MMXXVI</small>
             </div>
-            <div className="finale-kicker">Class of 2026</div>
+            <div className="finale-kicker">Class of {season.year}</div>
             <h1>The Hall <span>of Honor</span></h1>
             {certified ? (
               <p>
@@ -669,6 +671,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
         aria-hidden={ceremony !== 'open'}
       >
         <div className="max-w-6xl mx-auto">
+          <YearMenu purpose="hall" />
           {previewMode && (
             <div className="finale-preview-note" role="status">
               Private grand-finale preview · Live standings are shown until the books close.
@@ -691,7 +694,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
               {phase === 'ended' ? 'Final — certified' : 'Hall of Honor'}
             </div>
             <h1>The Hall <em>of Honor</em></h1>
-            <p className="finale-hero-subtitle">July 1–31, 2026 · One nation · One count</p>
+            <p className="finale-hero-subtitle">July 1–31, {season.year} · One nation · One count</p>
 
             <div className="finale-total">
               <div className="finale-total-label">Together, America pressed</div>
@@ -782,10 +785,10 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
           </section>
 
           {/* ============ The Finisher's Case ============ */}
-          <section className="finale-merch-showcase" aria-labelledby="finisher-shirt-title">
+          {season.year === 2026 && <section className="finale-merch-showcase" aria-labelledby="finisher-shirt-title">
             <div className="finale-merch-heading">
               <div className="finale-kicker">The finisher&apos;s case</div>
-              <span>Official issue · Class of 2026</span>
+              <span>Official issue · Class of {season.year}</span>
             </div>
 
             <div className="finale-merch-case">
@@ -847,7 +850,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                 </small>
               </div>
             </div>
-          </section>
+          </section>}
 
           {/* ============ State Battle ============ */}
           {topStates.length > 0 && (
@@ -913,7 +916,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                 )}
               </div>
               <div className="text-right mt-2">
-                <Link href="/states" className="text-sm text-white/50 hover:text-white">
+                <Link href={`/states?year=${season.year}`} className="text-sm text-white/50 hover:text-white">
                   Full state board →
                 </Link>
               </div>
@@ -993,7 +996,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
               </>
             ) : (
               <p className="text-white/60 text-sm">
-                The full 1,776 stood unconquered this year. 2027 is waiting.
+                The full 1,776 stood unconquered this year.
               </p>
             )}
           </section>
@@ -1026,7 +1029,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                   >
                     Fulfill your pledge
                   </a>
-                  <Link href="/pledge/leaderboard" className="btn-secondary px-8 py-3">
+                  <Link href={`/pledge/leaderboard?year=${season.year}`} className="btn-secondary px-8 py-3">
                     Pledge board
                   </Link>
                 </div>
@@ -1062,7 +1065,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
           </section>
 
           {/* ============ See You in 2027 ============ */}
-          <section id="next-year" className="scroll-mt-24" aria-label="July 2027">
+          {season.year === 2026 && registration !== 'archive' && <section id="next-year" className="scroll-mt-24" aria-label="July 2027">
             <div className="card p-8 text-center border-liberty-red/40">
               <div className="app-eyebrow mb-3 justify-center">The sequel</div>
               <h2 className="font-bebas text-4xl sm:text-5xl text-white mb-3">
@@ -1072,7 +1075,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                 {registration === 'waiting' ? 'Get one email when registration opens January 1.' : '1,776 push-ups. July 1–31.'}
               </p>
 
-              {registration === 'archive' ? null : registration !== 'waiting' ? (
+              {registration !== 'waiting' ? (
                 <Link href={user ? '/dashboard' : '/signup'} className="btn-gold px-6 py-3">Join July 2027</Link>
               ) : nextYearDone ? (
                 <div className="p-4 bg-green-500/20 border border-green-500/50 text-green-300 max-w-md mx-auto">
@@ -1121,7 +1124,7 @@ export default function FinaleClient({ initialData = null }: { initialData?: Hal
                 </div>
               )}
             </div>
-          </section>
+          </section>}
         </div>
       </div>
     </>

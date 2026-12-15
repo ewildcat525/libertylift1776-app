@@ -1,4 +1,5 @@
 import { BrandArtwork } from '@/components/BrandArtwork'
+import { publicSeason } from '@/lib/years'
 import { ImageResponse } from 'next/og'
 import { fetchProfileStatsByHandle, fetchPublicProfileByHandle } from '@/lib/public-data'
 import { US_STATES } from '@/lib/supabase'
@@ -8,7 +9,7 @@ export const alt = 'Liberty Lift 1776 personal progress'
 export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 
-export default async function Image({ params }: { params: Promise<{ handle: string }> }) {
+export default async function Image({ params, year }: { year?:string; params: Promise<{ handle: string }> }) {
   const { handle: rawHandle } = await params
   let handle = rawHandle
   try {
@@ -17,11 +18,13 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
     // keep raw value
   }
 
-  const stats = await fetchProfileStatsByHandle(handle)
+  const season = publicSeason(year)
+  if (!season) return new Response(null,{status:404})
+  const stats = await fetchProfileStatsByHandle(handle,season.year)
   const fallback = stats ? null : await fetchPublicProfileByHandle(handle)
   const name = (stats?.display_name || fallback?.display_name || handle).slice(0, 26)
   const total = stats?.total_pushups ?? 0
-  const streak = stats?.current_streak ?? 0
+  const streak = stats?.longest_streak ?? 0
   const rank = stats?.global_rank
   const stateCode = stats?.state_code || fallback?.state_code || null
   const stateName = stateCode ? US_STATES[stateCode] : null
@@ -98,14 +101,14 @@ export default async function Image({ params }: { params: Promise<{ handle: stri
         <div style={{ display: 'flex', gap: 64 }}>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{String(streak)}</div>
-            <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.15em' }}>DAY STREAK</div>
+            <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.15em' }}>BEST STREAK</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{String(stats?.best_day ?? 0)}</div>
             <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.15em' }}>BEST DAY</div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-            <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>JULY 2026</div>
+            <div style={{ fontSize: 40, fontWeight: 900, color: '#FFFFFF' }}>{'JULY '+season.year}</div>
             <div style={{ fontSize: 16, color: 'rgba(255,255,255,0.5)', letterSpacing: '0.15em' }}>THINK YOU CAN KEEP UP?</div>
           </div>
         </div>

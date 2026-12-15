@@ -17,7 +17,7 @@ export default async function Image({ params }: { params: Promise<{ code: string
   }
 
   const preview = await fetchContestInvitePreview(code)
-  const contestName = preview?.name.slice(0, 60)
+  const contestName = preview ? preview.year+' · '+preview.name.slice(0, 54) : null
 
   return new ImageResponse(
     (

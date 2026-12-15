@@ -7,6 +7,7 @@ import Navigation from '@/components/Navigation'
 import AccountSettings from '@/components/AccountSettings'
 import ShareProgress from '@/components/ShareProgress'
 import { createClient, Profile, UserStats, US_STATES } from '@/lib/supabase'
+import { seasonForDisplay, SEASONS } from '@/lib/seasons'
 import { liveStreak } from '@/lib/dates'
 
 export default function ProfilePage() {
@@ -152,9 +153,14 @@ export default function ProfilePage() {
                 </div>
               </header>
 
-              <section className="native-profile-stats" aria-label="Challenge totals">
+              <div className="my-5 flex flex-wrap gap-5 text-liberty-gold">
+                {SEASONS.slice().reverse().map(s=><a href={'/dashboard?year='+s.year} key={s.year}>{s.year} dashboard</a>)}
+                <a href="/pledge">My pledges</a>
+              </div>
+              <h2 className="app-eyebrow">{seasonForDisplay().year} official results</h2>
+              <section className="native-profile-stats"  aria-label="Challenge totals">
                 <div><strong>{stats?.total_pushups.toLocaleString() || 0}</strong><span>Total reps</span></div>
-                <div><strong>{liveStreak(stats?.current_streak, stats?.last_log_date)}</strong><span>Day streak</span></div>
+                <div><strong>{stats?.longest_streak || 0}</strong><span>Best streak</span></div>
                 <div><strong>{stats?.best_day || 0}</strong><span>Best day</span></div>
               </section>
 

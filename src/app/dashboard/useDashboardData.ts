@@ -113,7 +113,7 @@ export function useDashboardData(season: Season, phase: ChallengePhase | null) {
     const loadData = async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) {
-        router.push('/login')
+        router.push('/login?next='+encodeURIComponent(location.pathname+location.search))
         return
       }
       setUser(user)
@@ -123,11 +123,10 @@ export function useDashboardData(season: Season, phase: ChallengePhase | null) {
       const { data: recruits } = await supabase.rpc('get_recruit_count')
       setRecruitCount(recruits || 0)
 
-      // user_stats is a view over this season's stats with a zeroed row for
-      // every profile, so there is never a missing row to create.
+      // A returning participant can have no row until the first official set.
       const { data: statsData } = await supabase
-        .from('user_stats')
-        .select('*')
+        .from('season_user_stats')
+        .select('*').eq('season_year',season.year)
         .eq('user_id', user.id)
         .maybeSingle()
       setStats(statsData)
@@ -156,27 +155,27 @@ export function useDashboardData(season: Season, phase: ChallengePhase | null) {
   useEffect(() => {
     if (phase !== 'ended' || !user) return
     supabase
-      .from('leaderboard')
-      .select('global_rank')
+      .from('season_leaderboard')
+      .select('global_rank').eq('season_year',season.year)
       .eq('id', user.id)
       .limit(1)
       .then(({ data }) => setFinalRank(data?.[0]?.global_rank ?? null))
     supabase
-      .from('leaderboard')
-      .select('id', { count: 'exact', head: true })
+      .from('season_leaderboard')
+      .select('id', { count: 'exact', head: true }).eq('season_year',season.year)
       .then(({ count }) => setBoardSize(count ?? null))
-  }, [phase, user, supabase])
+  }, [phase, user, supabase,season.year])
 
   const refreshStats = useCallback(async () => {
     if (!user) return null
     const { data: newStats } = await supabase
-      .from('user_stats')
-      .select('*')
+      .from('season_user_stats')
+      .select('*').eq('season_year',season.year)
       .eq('user_id', user.id)
-      .single()
+      .maybeSingle()
     setStats(newStats)
     return newStats
-  }, [supabase, user])
+  }, [supabase, user,season.year])
 
   // Keep the local daily totals in step with a log or a cleared day.
   const addToDay = useCallback((day: string, count: number) => {

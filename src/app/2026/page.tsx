@@ -68,7 +68,7 @@ export default function Record2026Page() {
           <p>In July, {R.enlisted} patriots joined our first public challenge. <strong>1,776 push-ups in {daily.length} days.</strong></p>
           <div className={styles.actions}>
             <a href="#states" className={styles.cta}>Explore results <span aria-hidden="true">↓</span></a>
-            <a href="#next-year" className={styles.textLink}>Join us in 2027 <span aria-hidden="true">→</span></a>
+            <Link href="/leaderboard?year=2026" className={styles.textLink}>2026 standings →</Link>
           </div>
         </div>
       </section>
@@ -100,7 +100,7 @@ export default function Record2026Page() {
                 </li>
               ))}
             </ul>
-            <Link className={styles.textLink} href="/finale">Enter the Hall of Honor <span aria-hidden="true">→</span></Link>
+            <Link className={styles.textLink} href="/finale?year=2026">Enter the Hall of Honor <span aria-hidden="true">→</span></Link>
           </div>
         </div>
       </section>
@@ -123,9 +123,10 @@ export default function Record2026Page() {
 
       <section className={styles.next} id="next-year" aria-labelledby="next-heading">
         <div className={styles.wrap}>
-          <p className={styles.kicker}>July 1–31, 2027</p>
-          <h2 id="next-heading">Your turn in 2027.</h2>
+          <p className={styles.kicker}>Liberty Lift 1776</p>
+          <h2 id="next-heading">Explore the challenge.</h2>
           <Notify2027 />
+          <Link className={styles.textLink} href="/dashboard">Open dashboard →</Link>
         </div>
       </section>
 

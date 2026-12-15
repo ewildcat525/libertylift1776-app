@@ -88,7 +88,7 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
       <header className="web-dashboard-header mb-6">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="bg-liberty-gold px-3 py-1 text-black font-bold text-xs uppercase tracking-widest">Practice mode</span>
-          <span className="text-sm text-white/70">{preview ? 'Demo account' : 'Jan 1 – Jun 30, 2027'}</span>
+          <span className="text-sm text-white/70">{preview ? 'Demo account' : `Jan 1 – Jun 30, ${july.year}`}</span>
         </div>
         <h1 className="app-title text-5xl sm:text-7xl break-words">Welcome back, <em>{displayName}</em></h1>
         <p className="text-white/70 mt-2">Your practice history stays private. Everyone starts at zero July 1.</p>

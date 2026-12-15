@@ -3,10 +3,12 @@ import Link from 'next/link'
 import CopyBlock from '@/components/CopyBlock'
 import Navigation from '@/components/Navigation'
 import { siteUrl } from '@/lib/site'
+import { registrationPhase } from '@/lib/preseason'
+import { seasonForLogging } from '@/lib/seasons'
 import { catchUpPace, easternNow } from '@/lib/dates'
 
 // Captions quote today's catch-up pace, so re-render at most hourly.
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = {
   title: 'Spread the Word — Liberty Lift 1776',
@@ -55,8 +57,15 @@ function buildCaptions(reps: number, isJulyFourth: boolean) {
 export default function SpreadTheWordPage() {
   const now = easternNow()
   const reps = catchUpPace(now) ?? 58
-  const isJulyFourth = now.getFullYear() === 2026 && now.getMonth() === 6 && now.getDate() === 4
-  const captions = buildCaptions(reps, isJulyFourth)
+  const isJulyFourth = now.getMonth() === 6 && now.getDate() === 4
+  const year = seasonForLogging().year
+  const phase = registrationPhase()
+  const captions = phase === 'official' ? buildCaptions(reps, isJulyFourth) : [{
+    label: `Liberty Lift ${year}`,
+    text: phase === 'waiting' ? `Join me for 1,776 push-ups in July ${year}. Registration opens January 1. ${siteUrl}` :
+      phase === 'practice' ? `I’m training for July ${year}. Join me for private practice before the July 1 start. ${siteUrl}/signup` :
+      `See how our state finished in Liberty Lift ${year}. ${siteUrl}/states?year=${year}`
+  }]
 
   return (
     <>
@@ -70,8 +79,7 @@ export default function SpreadTheWordPage() {
               Copy a caption, post it anywhere, and use the hashtag{' '}
               <span className="text-liberty-gold font-bold">#LibertyLift1776</span>. Share your
               personal page from the dashboard so recruits count toward your total — every state
-              page and profile link unfurls with its own scoreboard image. Captions already show
-              today&apos;s catch-up pace, so recruits know it&apos;s not too late to join.
+              page and profile link unfurls with its own scoreboard image.
             </p>
           </div>
 

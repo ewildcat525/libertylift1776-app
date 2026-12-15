@@ -1,4 +1,6 @@
 'use client'
+import { seasonForLogging } from '@/lib/seasons'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -21,6 +23,11 @@ type Tab = 'people' | 'departments'
 // A company's members-only board. Members appear by public handle only, the
 // same handle they use on the national and state boards.
 export default function CompanyPage() {
+  return <SeasonPage purpose="personal"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const params = useParams()
   const router = useRouter()
   const slug = String(params.slug ?? '').toLowerCase()
@@ -38,9 +45,9 @@ export default function CompanyPage() {
 
   const load = useCallback(async () => {
     const [overviewResult, peopleResult, departmentResult] = await Promise.all([
-      supabase.rpc('get_org_overview', { p_slug: slug }),
-      supabase.rpc('get_org_leaderboard', { p_slug: slug }),
-      supabase.rpc('get_org_department_board', { p_slug: slug }),
+      supabase.rpc('get_org_overview', { p_slug: slug, p_season_year: season.year }),
+      supabase.rpc('get_org_leaderboard', { p_slug: slug, p_season_year: season.year }),
+      supabase.rpc('get_org_department_board', { p_slug: slug, p_season_year: season.year }),
     ])
 
     if (overviewResult.error || !overviewResult.data) {
@@ -51,7 +58,7 @@ export default function CompanyPage() {
     setOverview(overviewResult.data)
     setPeople(peopleResult.data ?? [])
     setDepartments(departmentResult.data ?? [])
-  }, [slug, supabase])
+  }, [slug, supabase, season])
 
   useEffect(() => {
     if (!canUseCompanySpaces()) {
@@ -150,14 +157,14 @@ export default function CompanyPage() {
             {overview.tagline && <p className="text-white/65 mt-2">{overview.tagline}</p>}
           </div>
           {isOrgAdmin(overview.my_role) && (
-            <Link href={`/co/${overview.slug}/admin`} className="btn-gold text-sm py-2 self-start">
+            <Link href={`/co/${overview.slug}/admin?year=${season.year}`} className="btn-gold text-sm py-2 self-start">
               Company report
             </Link>
           )}
         </div>
 
         <div className="grid grid-cols-3 gap-3 mt-6 text-center">
-          <Stat label="Members" value={overview.member_count} />
+          <Stat label="Current members" value={overview.member_count} />
           <Stat label="Logging reps" value={overview.active_count} />
           <Stat label="Push-ups" value={overview.total_pushups} />
         </div>
@@ -179,7 +186,7 @@ export default function CompanyPage() {
           </div>
         </div>
 
-        {hasDepartments && (
+        {season.year === seasonForLogging().year && hasDepartments && (
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <label htmlFor="my-department" className="text-sm text-white/60">
               My department
@@ -236,7 +243,7 @@ export default function CompanyPage() {
                   <td className="p-3 text-white/50">{row.company_rank}</td>
                   <td className="p-3 font-bold">
                     {row.display_name ? (
-                      <Link href={`/p/${encodeURIComponent(row.display_name)}`} className="hover:underline">
+                      <Link href={`/p/${encodeURIComponent(row.display_name)}?year=${season.year}`} className="hover:underline">
                         {row.display_name}
                       </Link>
                     ) : (
@@ -300,7 +307,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <>
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
-        <div className="max-w-5xl mx-auto">{children}</div>
+        <div className="max-w-5xl mx-auto"><YearMenu purpose="personal" />{children}</div>
       </div>
     </>
   )

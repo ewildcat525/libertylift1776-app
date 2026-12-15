@@ -7,7 +7,8 @@ import { createClient, Contest, US_STATES, DAILY_PACE } from '@/lib/supabase'
 import Navigation from '@/components/Navigation'
 import ClickableName from '@/components/UserPushupChartModal'
 import Link from 'next/link'
-import { liveStreak, seasonForDisplay } from '@/lib/dates'
+import { canEnroll } from '@/lib/years'
+import { SelectedSeason } from '@/components/SeasonPage'
 import { seasonByYear } from '@/lib/seasons'
 import {
   LineChart,
@@ -93,7 +94,8 @@ export default function ContestDetailPage() {
       if (participants && participants.length > 0) {
         const userIds = participants.map(p => p.user_id)
         // Chart the month of the season this contest belongs to.
-        const season = seasonByYear(contestData.season_year) ?? seasonForDisplay()
+        const season = seasonByYear(contestData.season_year)
+        if (!season) return
         
         const { data: profiles } = await supabase
           .from('public_profiles')
@@ -101,15 +103,15 @@ export default function ContestDetailPage() {
           .in('id', userIds)
 
         const { data: stats } = await supabase
-          .from('user_stats')
-          .select('user_id, total_pushups, current_streak, best_day, last_log_date')
-          .in('user_id', userIds)
+          .from('season_leaderboard')
+          .select('*').eq('season_year',season.year)
+          .in('id', userIds)
 
         // Public contest charts use daily totals; raw activity rows are private
         // to their owner and are never sent to other contest participants.
         const { data: logs } = await supabase
           .from('public_user_daily_pushups')
-          .select('user_id, daily_pushups, log_date')
+          .select('user_id, daily_pushups, log_date').eq('season_year',season.year)
           .in('user_id', userIds)
           .gte('log_date', season.startsOn)
           .lte('log_date', season.endsOn)
@@ -117,13 +119,13 @@ export default function ContestDetailPage() {
 
         const memberData: ContestMember[] = participants.map((p) => {
           const profile = profiles?.find(pr => pr.id === p.user_id)
-          const stat = stats?.find(s => s.user_id === p.user_id)
+          const stat = stats?.find(s => s.id === p.user_id)
           return {
             user_id: p.user_id,
             display_name: profile?.display_name || null,
-            state_code: profile?.state_code || null,
+            state_code: stat ? stat.state_code : profile?.state_code || null,
             total_pushups: stat?.total_pushups || 0,
-            current_streak: liveStreak(stat?.current_streak, stat?.last_log_date),
+            current_streak: (Date.now()>=Date.parse(season.loggingClosesAt) ? stat?.longest_streak : stat?.current_streak) ?? 0,
             best_day: stat?.best_day || 0,
             joined_at: p.joined_at,
           }
@@ -245,11 +247,11 @@ export default function ContestDetailPage() {
   if (!contest) return null
 
   return (
-    <>
+    <SelectedSeason.Provider value={seasonByYear(contest.season_year) ?? null}>
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-5xl mx-auto">
-          <Link href="/contests" className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
+          <Link href={`/contests?year=${contest.season_year}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
             ← Back to Contests
           </Link>
 
@@ -257,7 +259,7 @@ export default function ContestDetailPage() {
           <div className="card p-6 sm:p-8 mb-8">
             <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
               <div>
-                <div className="app-eyebrow mb-3">Private rivalry</div>
+                <div className="app-eyebrow mb-3">{contest.season_year} · Private rivalry</div>
                 <h1 className="app-title text-5xl sm:text-7xl">
                   {contest.name}
                 </h1>
@@ -272,7 +274,7 @@ export default function ContestDetailPage() {
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4">
+            {canEnroll(seasonByYear(contest.season_year)!) ? <div className="flex flex-wrap items-center gap-4">
               <div className="flex items-center gap-2 bg-white/[0.04] border border-white/15 px-4 py-3">
                 <span className="text-sm text-white/50">Invite code:</span>
                 <span className="font-mono text-liberty-gold font-bold">{contest.invite_code}</span>
@@ -298,7 +300,7 @@ export default function ContestDetailPage() {
                   </Link>
                 )
               )}
-            </div>
+            </div> : <p>Read only · Membership closed</p>}
           </div>
 
           {/* Progress Chart */}
@@ -447,6 +449,6 @@ export default function ContestDetailPage() {
           )}
         </div>
       </div>
-    </>
+    </SelectedSeason.Provider>
   )
 }

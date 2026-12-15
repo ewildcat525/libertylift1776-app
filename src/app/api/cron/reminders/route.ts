@@ -63,7 +63,7 @@ async function selectIn<Row>(
 
 // Opted-in profiles not yet in the ledger for `campaign`, walking the whole
 // table in id order so nobody is starved by a fixed LIMIT.
-async function pendingRecipients(supabase: Admin, campaign: string): Promise<Recipient[]> {
+async function pendingRecipients(supabase: Admin, campaign: string, year: number): Promise<Recipient[]> {
   const pending: Recipient[] = []
   let cursor: string | null = null
 
@@ -85,8 +85,11 @@ async function pendingRecipients(supabase: Admin, campaign: string): Promise<Rec
     const sent = await selectIn(ids, (chunk) =>
       supabase.from('email_campaign_sends').select('user_id').eq('campaign', campaign).in('user_id', chunk)
     )
+    const registered = await selectIn(ids, chunk=>supabase.from('season_registrations').select('user_id').eq('season_year',year).in('user_id',chunk))
+    const enrolled = new Set(registered.map(r=>r.user_id))
     const alreadySent = new Set(sent.map((row) => row.user_id))
     for (const p of page) {
+      if (!enrolled.has(p.id)) continue
       if (!alreadySent.has(p.id)) pending.push(p as Recipient)
     }
 
@@ -112,9 +115,10 @@ async function recordSends(supabase: Admin, campaign: string, userIds: string[])
 async function sendCampaign(
   supabase: Admin,
   campaign: string,
+  year: number,
   build: (recipients: Recipient[]) => Promise<OutboundEmail[]>
 ): Promise<number> {
-  const recipients = await pendingRecipients(supabase, campaign)
+  const recipients = await pendingRecipients(supabase, campaign, year)
   if (recipients.length === 0) return 0
 
   const messages = await build(recipients)
@@ -172,7 +176,7 @@ export async function GET(request: NextRequest) {
     if (due.launch) {
       result.launchEmails = await sendCampaign(
         supabase,
-        campaignKey('launch', season, today),
+        campaignKey('launch', season, today), season.year,
         async (recipients) =>
           recipients.map((p) => ({ key: p.id, to: p.email, ...buildLaunchEmail(p.id) }))
       )
@@ -182,7 +186,7 @@ export async function GET(request: NextRequest) {
     if (due.reminder) {
       result.reminders = await sendCampaign(
         supabase,
-        campaignKey('reminder', season, today),
+        campaignKey('reminder', season, today), season.year,
         async (recipients) => {
           const ids = recipients.map((p) => p.id)
           const { dayStart, dayEnd } = dayBounds(today, season.timeZone)
@@ -192,9 +196,9 @@ export async function GET(request: NextRequest) {
               ids,
               (chunk) =>
                 supabase
-                  .from('user_stats')
+                  .from('season_user_stats')
                   .select('user_id, total_pushups, current_streak, last_log_date')
-                  .in('user_id', chunk)
+                  .eq('season_year',season.year).in('user_id', chunk)
             ),
             selectIn(ids, (chunk) =>
               supabase
@@ -202,10 +206,10 @@ export async function GET(request: NextRequest) {
                 .select('user_id')
                 .gte('logged_at', dayStart)
                 .lt('logged_at', dayEnd)
-                .in('user_id', chunk)
+                .eq('season_year',season.year).in('user_id', chunk)
             ),
             selectIn(ids, (chunk) =>
-              supabase.from('pledges').select('user_id').eq('is_active', true).in('user_id', chunk)
+              supabase.from('pledges').select('user_id').eq('is_active', true).eq('season_year',season.year).in('user_id', chunk)
             ),
           ])
 
@@ -239,11 +243,11 @@ export async function GET(request: NextRequest) {
     if (due.finalPush) {
       result.finalPushEmails = await sendCampaign(
         supabase,
-        campaignKey('final-push', season, today),
+        campaignKey('final-push', season, today), season.year,
         async (recipients) => {
           const stats = await selectIn(
             recipients.map((p) => p.id),
-            (chunk) => supabase.from('user_stats').select('user_id, total_pushups').in('user_id', chunk)
+            (chunk) => supabase.from('season_user_stats').select('user_id, total_pushups').eq('season_year',season.year).in('user_id', chunk)
           )
           const statsByUser = new Map(stats.map((s) => [s.user_id, s]))
 
@@ -265,7 +269,7 @@ export async function GET(request: NextRequest) {
     if (due.finale) {
       result.finaleEmails = await sendCampaign(
         supabase,
-        campaignKey('finale', season, today),
+        campaignKey('finale', season, today), season.year,
         async (recipients) => {
           const ids = recipients.map((p) => p.id)
           const [stats, pledges, { data: community }] = await Promise.all([
@@ -273,12 +277,12 @@ export async function GET(request: NextRequest) {
               ids,
               (chunk) =>
                 supabase
-                  .from('user_stats')
+                  .from('season_user_stats')
                   .select('user_id, total_pushups, best_day, longest_streak')
-                  .in('user_id', chunk)
+                  .eq('season_year',season.year).in('user_id', chunk)
             ),
             selectIn(ids, (chunk) =>
-              supabase.from('pledges').select('user_id').eq('is_active', true).in('user_id', chunk)
+              supabase.from('pledges').select('user_id').eq('is_active', true).eq('season_year',season.year).in('user_id', chunk)
             ),
             supabase.rpc('get_community_progress'),
           ])

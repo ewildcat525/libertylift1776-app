@@ -1,4 +1,5 @@
 'use client'
+import { seasonForDisplay } from '@/lib/seasons'
 
 import { useState } from 'react'
 import { track } from '@vercel/analytics'
@@ -44,7 +45,7 @@ export default function ShareProgress({
 
   const shareUrl =
     typeof window !== 'undefined'
-      ? `${window.location.origin}/p/${encodeURIComponent(handle)}`
+      ? `${window.location.origin}/p/${encodeURIComponent(handle)}?year=${seasonForDisplay().year}`
       : ''
   const shareText = buildShareText(totalPushups, currentStreak, stateCode)
   const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function'

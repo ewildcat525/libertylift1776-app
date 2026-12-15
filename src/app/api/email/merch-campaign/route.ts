@@ -78,8 +78,8 @@ async function runCampaign(
   // the foreign key; user_stats is now a view over the season's stats, so the
   // threshold is applied there and the profiles come back by id.
   const { data: finisherStats, error: statsQueryError } = await supabase
-    .from('user_stats')
-    .select('user_id, total_pushups')
+    .from('season_user_stats')
+    .select('user_id, total_pushups').eq('season_year',2026)
     .gte('total_pushups', CHALLENGE_TOTAL)
     .order('user_id')
     .limit(MAX_RECIPIENTS + 1)

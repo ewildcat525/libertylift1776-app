@@ -1,4 +1,5 @@
 'use client'
+import { seasonForDisplay } from '@/lib/seasons'
 
 import { useRegistration } from '@/lib/useRegistration'
 
@@ -168,10 +169,11 @@ export default function Home() {
       <main className="app-surface min-h-screen grid place-items-center text-center px-6">
         <div>
           <Brand />
-          <h1 className="app-title my-6">July 2027 is in the books.</h1>
+          <h1 className="app-title my-6">{Date.now() < Date.parse(seasonForDisplay().loggingClosesAt) ? 'July results are provisional.' : 'July '+seasonForDisplay().year+' is in the books.'}</h1>
           <Link href={user ? '/dashboard' : '/login?next=/dashboard'} className="btn-gold px-6 py-3">
             View your record and practice history
           </Link>
+          <Link className="block mt-5 text-liberty-gold" href="/finale">Hall of Honor</Link>
         </div>
       </main>
     )
@@ -264,7 +266,7 @@ export default function Home() {
             ) : authReady && user ? (
               <div className="campaign-actions offseason-actions offseason-rise offseason-rise-delay-3">
                 <Link
-                  href="/dashboard"
+                  href="/dashboard?year=2026"
                   className="campaign-button campaign-button-primary"
                   onClick={() => trackCta('offseason_record')}
                 >

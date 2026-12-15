@@ -1,4 +1,5 @@
 'use client'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 // The signed-in patriot's board. Data loading lives in useDashboardData,
 // logging in useRepLogger, and the math in lib/progress; this file only lays the sections out.
@@ -15,6 +16,9 @@ import FinalPushBanner from '@/components/FinalPushBanner'
 import Fireworks from '@/components/Fireworks'
 import Navigation from '@/components/Navigation'
 import PledgeWidget from '@/components/PledgeWidget'
+import Link from 'next/link'
+import Preview from '../practice-preview/Preview'
+import Results from './Results'
 import Preseason from './Preseason'
 import { useRegistration } from '@/lib/useRegistration'
 import LogCard from './LogCard'
@@ -43,6 +47,36 @@ function defaultLogDate(): string {
 }
 
 export default function DashboardPage() {
+  return <SeasonPage purpose="personal"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
+  const registration = useRegistration()
+  if (!registration) return null
+  if (Date.now() >= Date.parse(season.loggingClosesAt)) {
+    return <>
+      <Navigation />
+      <main className="min-h-screen pt-24 pb-12 px-4 app-surface">
+        <div className="max-w-4xl mx-auto">
+          <YearMenu purpose="personal" />
+          <Results />
+        </div>
+      </main>
+    </>
+  }
+  if (registration === 'waiting') {
+    return <>
+      <Navigation />
+      <div className="pt-24 px-4 max-w-4xl mx-auto">
+        <YearMenu purpose="personal" />
+      </div>
+      <Preview embedded />
+    </>
+  }
+  return <ActiveDashboard />
+}
+function ActiveDashboard() {
   // Challenge lifecycle, resolved after mount so the prerendered HTML (which
   // has no clock) matches the first client render.
   const [phase, setPhase] = useState<ChallengePhase | null>(null)
@@ -54,7 +88,7 @@ export default function DashboardPage() {
   }, [])
 
   const registration = useRegistration()
-  const data = useDashboardData(displaySeason, phase)
+  const data = useDashboardData(loggingSeason, phase)
   const { user, profile, stats } = data
   const logger = useRepLogger(data, displaySeason, logDate)
 
@@ -103,6 +137,8 @@ export default function DashboardPage() {
       )}
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
+          <YearMenu purpose="personal" />
+          {registration === 'practice' && <Link className="text-liberty-gold mb-6 inline-block" href="/pledge">Review my {loggingSeason.year} pledge →</Link>}
           {(registration === 'practice' || phase !== 'ended') && profile && !profile.state_code && (
             <StatePickerCard supabase={data.supabase} userId={user.id} onProfileChange={data.setProfile} />
           )}

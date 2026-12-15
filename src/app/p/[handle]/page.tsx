@@ -1,4 +1,7 @@
+import SeasonPage, { YearMenu } from '@/components/SeasonPage'
 import Brand from '@/components/Brand'
+import { publicSeason } from '@/lib/years'
+import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { fetchEarnedBadges, fetchProfileStatsByHandle, fetchPublicProfileByHandle, isDeclarationSigner } from '@/lib/public-data'
@@ -7,6 +10,7 @@ import { US_STATES } from '@/lib/supabase'
 export const revalidate = 60
 
 interface PageProps {
+  searchParams: Promise<{ year?:string }>
   params: Promise<{ handle: string }>
 }
 
@@ -18,10 +22,12 @@ function decodeHandle(handle: string) {
   }
 }
 
-export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+export async function generateMetadata({ params,searchParams }: PageProps): Promise<Metadata> {
   const { handle: rawHandle } = await params
   const handle = decodeHandle(rawHandle)
-  const stats = await fetchProfileStatsByHandle(handle)
+  const season = publicSeason((await searchParams).year)
+  if (!season) notFound()
+  const stats = await fetchProfileStatsByHandle(handle,season.year)
   const fallback = stats ? null : await fetchPublicProfileByHandle(handle)
 
   if (!stats && !fallback) {
@@ -32,7 +38,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const name = stats?.display_name || fallback?.display_name || 'A patriot'
-  const title = `${name} — Liberty Lift 1776`
+  const title = `${name} · ${season.year} — Liberty Lift 1776`
   const description = stats
     ? `${name} has logged ${stats.total_pushups.toLocaleString()} of 1,776 push-ups (#${stats.global_rank} nationally). Think you can keep up?`
     : `${name} joined the 1776 push-up challenge. Think you can keep up?`
@@ -45,18 +51,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     openGraph: {
       title,
       description,
-      url: `/p/${encodeURIComponent(handle)}`,
+      images: [`/p/${encodeURIComponent(handle)}/opengraph-image?year=${season.year}`],
+      url: `/p/${encodeURIComponent(handle)}?year=${season.year}`,
       type: 'profile',
       siteName: 'Liberty Lift 1776',
     },
-    twitter: { card: 'summary_large_image', title, description },
+    twitter: { images: [`/p/${encodeURIComponent(handle)}/opengraph-image?year=${season.year}`], card: 'summary_large_image', title, description },
   }
 }
 
-export default async function PublicProfilePage({ params }: PageProps) {
+export default async function PublicProfilePage({ params,searchParams }: PageProps) {
   const { handle: rawHandle } = await params
   const handle = decodeHandle(rawHandle)
-  const stats = await fetchProfileStatsByHandle(handle)
+  const season = publicSeason((await searchParams).year)
+  if (!season) notFound()
+  const stats = await fetchProfileStatsByHandle(handle,season.year)
   const fallback = stats ? null : await fetchPublicProfileByHandle(handle)
   const badges = stats ? await fetchEarnedBadges(stats.id) : []
 
@@ -81,6 +90,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
       <section className="auth-shell auth-shell-center">
         <div className="auth-card text-center">
+          <SeasonPage><YearMenu /></SeasonPage>
           {stats ? (
             <>
               <div className="app-eyebrow justify-center mb-3">
@@ -91,7 +101,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
                 <div className="inline-flex items-center gap-2 px-3 py-1 mb-2 border border-liberty-gold/50 bg-liberty-gold/10 text-liberty-gold text-xs font-bold uppercase tracking-[0.15em]">
                   🏛️ Founding Father
                 </div>
-              ) : isDeclarationSigner(stats.created_at) ? (
+              ) : season.year === 2026 && isDeclarationSigner(stats.created_at) ? (
                 <div className="inline-flex items-center gap-2 px-3 py-1 mb-2 border border-liberty-gold/50 bg-liberty-gold/10 text-liberty-gold text-xs font-bold uppercase tracking-[0.15em]">
                   📜 Declaration Signer
                 </div>
@@ -115,8 +125,8 @@ export default async function PublicProfilePage({ params }: PageProps) {
 
               <div className="grid grid-cols-3 gap-3 mb-10">
                 <div className="p-4 bg-white/[0.04] border border-white/10">
-                  <div className="font-bebas text-3xl text-liberty-red">{stats.current_streak}</div>
-                  <div className="text-xs text-white/50 uppercase">Day streak</div>
+                  <div className="font-bebas text-3xl text-liberty-red">{stats.longest_streak}</div>
+                  <div className="text-xs text-white/50 uppercase">Best streak</div>
                 </div>
                 <div className="p-4 bg-white/[0.04] border border-white/10">
                   <div className="font-bebas text-3xl text-white">{stats.best_day}</div>
@@ -131,7 +141,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
               {badges.length > 0 && (
                 <div className="mb-10">
                   <div className="text-xs text-white/40 uppercase tracking-[0.25em] mb-3">
-                    Badge case
+                    Lifetime badges
                   </div>
                   <div className="flex flex-wrap justify-center gap-2">
                     {badges.map(badge => (
@@ -161,14 +171,13 @@ export default async function PublicProfilePage({ params }: PageProps) {
                 {stateName ? `Team ${stateName}` : 'The push-up challenge'}
               </div>
               <h1 className="app-title text-5xl sm:text-6xl mb-2">{name}</h1>
-              {isDeclarationSigner(fallback.created_at) && (
+              {season.year === 2026 && isDeclarationSigner(fallback.created_at) && (
                 <div className="inline-flex items-center gap-2 px-3 py-1 mb-2 border border-liberty-gold/50 bg-liberty-gold/10 text-liberty-gold text-xs font-bold uppercase tracking-[0.15em]">
                   📜 Declaration Signer
                 </div>
               )}
               <p className="text-white/60 mb-8">
-                Enlisted for the 1776 push-up challenge. First reps land July 1 —
-                will you be on the board with them?
+                No official reps recorded in {season.year}.
               </p>
             </>
           ) : (
@@ -185,7 +194,7 @@ export default async function PublicProfilePage({ params }: PageProps) {
             <Link href={`/signup${refQuery}`} className="btn-gold w-full py-3 text-center">
               Accept the challenge
             </Link>
-            <Link href="/leaderboard" className="btn-secondary w-full py-3 text-center">
+            <Link href={`/leaderboard?year=${season.year}`} className="btn-secondary w-full py-3 text-center">
               See the national board
             </Link>
           </div>

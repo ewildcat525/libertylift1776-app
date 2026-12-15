@@ -1,4 +1,6 @@
 'use client'
+import { seasonForLogging } from '@/lib/seasons'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -17,6 +19,11 @@ import {
 // The employer's view: engagement in aggregate, plus the department list.
 // It never shows or exports a row per person.
 export default function CompanyAdminPage() {
+  return <SeasonPage purpose="personal"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const params = useParams()
   const router = useRouter()
   const slug = String(params.slug ?? '').toLowerCase()
@@ -32,8 +39,8 @@ export default function CompanyAdminPage() {
 
   const load = useCallback(async () => {
     const [overviewResult, reportResult] = await Promise.all([
-      supabase.rpc('get_org_overview', { p_slug: slug }),
-      supabase.rpc('get_org_engagement_report', { p_slug: slug }),
+      supabase.rpc('get_org_overview', { p_slug: slug, p_season_year: season.year }),
+      supabase.rpc('get_org_engagement_report', { p_slug: slug, p_season_year: season.year }),
     ])
 
     if (overviewResult.error || !overviewResult.data || !isOrgAdmin(overviewResult.data.my_role) || reportResult.error) {
@@ -43,7 +50,7 @@ export default function CompanyAdminPage() {
 
     setOverview(overviewResult.data)
     setReport(reportResult.data)
-  }, [slug, supabase])
+  }, [slug, supabase, season])
 
   useEffect(() => {
     if (!canUseCompanySpaces()) {
@@ -133,7 +140,7 @@ export default function CompanyAdminPage() {
 
   return (
     <Shell>
-      <Link href={`/co/${overview.slug}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6">
+      <Link href={`/co/${overview.slug}?year=${season.year}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6">
         ← {overview.name} board
       </Link>
 
@@ -143,7 +150,7 @@ export default function CompanyAdminPage() {
             <div className="app-eyebrow mb-2">Company report · {report.season_year}</div>
             <h1 className="app-title text-5xl">{overview.name} engagement</h1>
             <p className="text-white/55 mt-2 max-w-2xl">
-              Totals only. Liberty Lift never shares who logged what, when, or anyone&apos;s email address.
+              Selected season totals for the current roster. Liberty Lift never shares who logged what, when, or anyone&apos;s email address.
             </p>
           </div>
           <button type="button" onClick={downloadCsv} className="btn-gold text-sm py-2">
@@ -215,7 +222,7 @@ export default function CompanyAdminPage() {
         </div>
       </div>
 
-      <div className="card p-6">
+      {season.year === seasonForLogging().year && <div className="card p-6">
         <h2 className="font-bebas text-2xl text-liberty-red mb-2">Departments</h2>
         <p className="text-white/55 text-sm mb-4">
           Optional. Members pick their own department on the company board, which powers the department battle.
@@ -251,7 +258,7 @@ export default function CompanyAdminPage() {
           </button>
         </form>
         {error && <p className="text-sm text-red-300 mt-3" role="alert">{error}</p>}
-      </div>
+      </div>}
     </Shell>
   )
 }
@@ -261,7 +268,7 @@ function Shell({ children }: { children: React.ReactNode }) {
     <>
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
-        <div className="max-w-5xl mx-auto">{children}</div>
+        <div className="max-w-5xl mx-auto"><YearMenu purpose="personal" />{children}</div>
       </div>
     </>
   )

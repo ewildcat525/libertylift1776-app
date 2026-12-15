@@ -10,6 +10,7 @@ export interface PublicProfileStats {
   state_code: string | null
   total_pushups: number
   current_streak: number
+  longest_streak: number
   best_day: number
   days_logged: number
   global_rank: number
@@ -54,10 +55,10 @@ function escapeIlike(value: string) {
   return value.replace(/([%_\\])/g, '\\$1')
 }
 
-export async function fetchProfileStatsByHandle(handle: string): Promise<PublicProfileStats | null> {
+export async function fetchProfileStatsByHandle(handle: string, year = seasonForDisplay().year): Promise<PublicProfileStats | null> {
   try {
     const response = await restRequest(
-      `leaderboard?display_name=ilike.${encodeURIComponent(escapeIlike(handle))}&limit=1`
+      `season_leaderboard?season_year=eq.${year}&display_name=ilike.${encodeURIComponent(escapeIlike(handle))}&limit=1`
     )
     if (!response?.ok) return null
     const rows = (await response.json()) as PublicProfileStats[]
@@ -117,6 +118,7 @@ export async function fetchEarnedBadges(userId: string): Promise<EarnedBadge[]> 
 }
 
 export interface ContestInvitePreview {
+  year: number
   name: string
   participant_count: number
 }
@@ -130,16 +132,18 @@ export async function fetchContestInvitePreview(code: string): Promise<ContestIn
     )
     if (!response?.ok) return null
     const rows = (await response.json()) as ContestInvitePreview[]
-    return rows[0] ?? null
+    const season = await restRequest(`rpc/invite_season?p_code=${encodeURIComponent(code)}`)
+    if (!season?.ok || !rows[0]) return null
+    return {...rows[0],year:await season.json()}
   } catch {
     return null
   }
 }
 
-export async function fetchStateStats(stateCode: string): Promise<PublicStateStats | null> {
+export async function fetchStateStats(stateCode: string, year = seasonForDisplay().year): Promise<PublicStateStats | null> {
   try {
     const response = await restRequest(
-      `state_leaderboard?state_code=eq.${encodeURIComponent(stateCode)}&limit=1`
+      `season_state_leaderboard?season_year=eq.${year}&state_code=eq.${encodeURIComponent(stateCode)}&limit=1`
     )
     if (!response?.ok) return null
     const rows = (await response.json()) as PublicStateStats[]

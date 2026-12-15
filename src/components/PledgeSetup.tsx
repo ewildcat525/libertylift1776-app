@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { createClient, Pledge } from '@/lib/supabase'
 
 interface PledgeSetupProps {
+  year: number
+  suggestedRate?: number
   userId: string
   onComplete?: () => void
   existingPledge?: Pledge | null
@@ -23,9 +25,9 @@ const RATE_PRESETS = [
   { cents: 100, label: '$1.00' },
 ]
 
-export default function PledgeSetup({ userId, onComplete, existingPledge }: PledgeSetupProps) {
-  const [rateCents, setRateCents] = useState<number>(existingPledge?.rate_cents || 10)
-  const [customRate, setCustomRate] = useState('')
+export default function PledgeSetup({ userId, onComplete, existingPledge, suggestedRate, year }: PledgeSetupProps) {
+  const [rateCents, setRateCents] = useState<number>(existingPledge?.rate_cents || suggestedRate || 10)
+  const [customRate, setCustomRate] = useState(RATE_PRESETS.some(p=>p.cents===rateCents) ? '' : (rateCents/100).toFixed(2))
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -47,7 +49,10 @@ export default function PledgeSetup({ userId, onComplete, existingPledge }: Pled
   }
 
   const savePledge = async () => {
-    if (rateCents < 1) return
+    if (rateCents < 1 || (customRate && Number(customRate) !== rateCents / 100)) {
+      setError('Choose a rate between $0.01 and $100 with at most two decimal places.')
+      return
+    }
 
     setSaving(true)
     setError(null)
@@ -62,7 +67,7 @@ export default function PledgeSetup({ userId, onComplete, existingPledge }: Pled
             rate_cents: rateCents,
             updated_at: new Date().toISOString(),
           })
-          .eq('id', existingPledge.id)
+          .eq('id', existingPledge.id).eq('season_year',year).select('id').single()
 
         if (error) throw error
       } else {
@@ -70,6 +75,7 @@ export default function PledgeSetup({ userId, onComplete, existingPledge }: Pled
           .from('pledges')
           .insert({
             user_id: userId,
+            season_year: year,
             charity: CHARITY,
             pledge_type: PLEDGE_TYPE,
             rate_cents: rateCents,
@@ -159,7 +165,7 @@ export default function PledgeSetup({ userId, onComplete, existingPledge }: Pled
         disabled={saving || rateCents < 1}
         className="w-full btn-gold py-4 text-lg disabled:opacity-50"
       >
-        {saving ? 'Saving...' : existingPledge ? 'Update Pledge' : '🎖️ Make My Pledge'}
+        {saving ? 'Saving...' : existingPledge ? 'Update Pledge' : `Confirm my ${year} pledge`}
       </button>
 
       <p className="text-center text-white/40 text-sm">

@@ -1,5 +1,8 @@
 'use client'
 
+import { useContext } from 'react'
+import { SelectedSeason } from '@/lib/seasonContext'
+import { availableYears } from '@/lib/years'
 import { useRegistration } from '@/lib/useRegistration'
 
 import Brand from '@/components/Brand'
@@ -15,6 +18,12 @@ import type { User } from '@supabase/supabase-js'
 
 export default function Navigation() {
   const pathname = usePathname()
+  const selected = useContext(SelectedSeason)
+  const destination = (href: string) => {
+    if (!selected || !['/states','/leaderboard','/pledge/leaderboard','/finale'].includes(href)) return href
+    const years = availableYears(href === '/finale' ? 'hall' : 'results')
+    return selected.year < years[0]?.year ? href + '?year=' + selected.year : href
+  }
   const isCampaignHome = pathname === '/'
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
@@ -58,6 +67,9 @@ export default function Navigation() {
   const postContest = hallOpen === true && registration !== 'practice'
 
   const handleSignOut = async () => {
+    for (const key of Object.keys(sessionStorage)) {
+      if (key.startsWith('libertylift.practice-preview.')) sessionStorage.removeItem(key)
+    }
     await supabase.auth.signOut()
     setUser(null)
     router.push('/')
@@ -104,6 +116,9 @@ export default function Navigation() {
         { href: '/merch', label: 'Merch' },
       ]
 
+  if (user && !isCampaignHome) {
+    navLinks.push({ href: '/pledge', label: 'My pledge' })
+  }
   if (showChat) {
     navLinks.push({ href: '/chat', label: 'Chat' })
   }
@@ -115,7 +130,7 @@ export default function Navigation() {
   }
 
   // Once the contest wraps, the Hall of Honor leads the nav.
-  if (postContest) {
+  if (postContest || (selected && Date.now() >= Date.parse(selected.loggingClosesAt))) {
     navLinks.unshift({ href: '/finale', label: 'Finale' })
   }
 
@@ -135,7 +150,7 @@ export default function Navigation() {
             {navLinks.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={destination(link.href)}
                 className={`text-sm font-medium transition-colors inline-flex items-center gap-1.5 ${
                   isActive(link.href)
                     ? 'text-liberty-red'
@@ -205,7 +220,7 @@ export default function Navigation() {
             {navLinks.map((link) => (
               <Link
                 key={link.href}
-                href={link.href}
+                href={destination(link.href)}
                 onClick={() => setMenuOpen(false)}
                 className={`mobile-nav-link flex items-center gap-1.5 text-sm font-medium ${
                   isActive(link.href) ? 'text-liberty-red' : 'text-white/70'

@@ -104,6 +104,25 @@ The reminder list remains separate. A reminder subscription never enrolls
 someone in a season. The existing July email cron does not send a January
 registration announcement.
 
+## Year-specific reads and writes
+
+Use the annual views with an explicit season_year for results, including rank,
+state, pledge and Final Push. The menu uses ?year=YYYY. Account settings,
+chat and registration remain current. Historical links never grant write access.
+The 2026 baseline is 219 registrations, 175 scoring accounts, 95 finishers and
+357,879 state-credited reps. Four entrants logged another 4,041 without a state.
+Keep raw and state-credited totals distinct.
+
+Registration creates a private annual score row. Official stats refresh it
+through grace. State updates affect open seasons only. Account removal
+clears the identity on the score row so aggregate state totals remain intact.
+The API exposes selected columns through season_reports. Keep that schema
+outside the list of exposed Data API schemas.
+
+Pledges are unique by user and year. The web form suggests the previous
+rate. Only confirmation writes an annual pledge. The board and reminders
+use the same year. The season guard also closes crew invites at the bell.
+
 ## Closing a season
 
 ```sql
@@ -120,19 +139,24 @@ old hardcoded freeze trigger was replaced by the same check reading this row.
 insert into public.challenge_seasons (
   year, name, starts_on, ends_on, status,
   goal, daily_cap, per_log_cap, time_zone,
+  registration_opens_at, registration_closes_at,
   logging_opens_at, logging_closes_at,
   final_push_on, final_push_opens_at, final_push_deadline
 ) values (
   2028, 'Liberty Lift 1776 — 2028', date '2028-07-01', date '2028-07-31', 'interest',
   1776, 5000, 1000, 'America/New_York',
-  timestamptz '2028-06-30 00:00:00+00', timestamptz '2028-08-02 10:00:00+00',
+  timestamptz '2028-01-01 05:00:00+00', timestamptz '2028-08-01 10:00:00+00',
+  timestamptz '2028-07-01 04:00:00+00', timestamptz '2028-08-02 10:00:00+00',
   date '2028-07-31', timestamptz '2028-07-31 04:00:00+00', timestamptz '2028-08-01 10:00:00+00'
 );
 ```
 
-Then add the matching entry to `SEASONS` in `src/lib/seasons.ts`. The mirror
-only drives countdowns and copy in the web bundle; the database still decides
-what is accepted, so a stale mirror shows a wrong clock, never wrong data.
+After the prior freeze, publish the matching entry in `src/lib/seasons.ts`
+and update the iPhone ChallengeCalendar, campaign copy, images and email
+templates. Review the annual terms and set the row to registration before
+January. The registration and logging timestamps enforce the actual opening.
+Verify that the latest public board stays on 2027 until July 1, 2028 and that
+both older editions remain selectable.
 
 Logging windows must not overlap — a deferred constraint trigger enforces it,
 because `season_for_log_date()` has to resolve exactly one season per rep.

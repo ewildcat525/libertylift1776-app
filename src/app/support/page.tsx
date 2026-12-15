@@ -19,7 +19,7 @@ export default function SupportPage() {
         <h1 className="app-title text-5xl sm:text-6xl">Support</h1>
         <p className="mt-4 leading-relaxed text-white/65">
           For sign-in trouble, account questions, safety concerns, or abuse reports, email our
-          support team. Include your public handle but never send a magic link or access token.
+          support team. Include the challenge year and your public handle but never send a magic link or access token.
         </p>
         <a href={`mailto:${supportEmail}?subject=Liberty%20Lift%20Support`} className="btn-primary mt-7 min-h-12 px-7">
           Email support
@@ -28,9 +28,13 @@ export default function SupportPage() {
 
         <div className="mt-10 grid gap-4 sm:grid-cols-2">
           <section className="card p-5">
+            <h2 className="font-bebas text-2xl text-white">Seasons and practice</h2>
+            <p className="text-sm text-white/65">Register each year starting January 1. Your practice history stays private. Official scores start at zero July 1. Use the season menu on your dashboard to see earlier results. Confirm your pledge separately each year.</p>
+          </section>
+          <section className="card p-5">
             <h2 className="font-bebas text-2xl text-white">Account deletion</h2>
             <p className="mt-2 text-sm leading-relaxed text-white/55">
-              Signed-in participants can permanently delete their account from the bottom of the dashboard.
+              Signed-in participants can permanently delete their account from Profile.
             </p>
           </section>
           <section className="card p-5">

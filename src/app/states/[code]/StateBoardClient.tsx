@@ -1,4 +1,5 @@
 'use client'
+import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
@@ -19,6 +20,11 @@ interface StateStats {
 type Filter = 'all' | 'streak' | 'daily'
 
 export default function StateBoardClient() {
+  return <SeasonPage purpose="results"><Content /></SeasonPage>
+}
+
+function Content() {
+  const season = useSelectedSeason()
   const params = useParams()
   const router = useRouter()
   const stateCode = String(params.code || '').toUpperCase()
@@ -30,7 +36,7 @@ export default function StateBoardClient() {
   const [copied, setCopied] = useState(false)
 
   const shareState = async () => {
-    const url = `${window.location.origin}/states/${stateCode}`
+    const url = `${window.location.origin}/states/${stateCode}?year=${season.year}`
     const text = stats?.total_pushups
       ? `${stateName} has ${stats.total_pushups.toLocaleString()} push-ups on the Liberty Lift 1776 board (#${stats.state_rank} nationally). Add yours:`
       : `Put ${stateName} on the Liberty Lift 1776 board. 1,776 push-ups in July:`
@@ -66,22 +72,22 @@ export default function StateBoardClient() {
         const supabase = createClient()
         const [{ data: stateData, error: stateError }, { data: leaderboardData, error: leaderboardError }] = await Promise.all([
           supabase
-            .from('state_leaderboard')
-            .select('*')
+            .from('season_state_leaderboard')
+            .select('*').eq('season_year', season.year)
             .eq('state_code', stateCode)
             .maybeSingle(),
           supabase
-            .from('leaderboard')
-            .select('*')
+            .from('season_leaderboard')
+            .select('*').eq('season_year', season.year)
             .eq('state_code', stateCode)
-            .limit(100),
+            .order('total_pushups',{ascending:false}).limit(100),
         ])
 
         if (stateError) console.error('State stats error:', stateError)
         if (leaderboardError) console.error('State leaderboard error:', leaderboardError)
 
         setStats(stateData || null)
-        setLeaderboard(leaderboardData || [])
+        setLeaderboard((leaderboardData || []).map(row => Date.now() >= Date.parse(season.loggingClosesAt) ? {...row, current_streak:row.longest_streak} : row))
       } catch (err) {
         console.error('State page fetch failed:', err)
       } finally {
@@ -90,7 +96,7 @@ export default function StateBoardClient() {
     }
 
     loadState()
-  }, [router, stateCode])
+  }, [season, router, stateCode])
 
   const sortedLeaderboard = useMemo(() => {
     return [...leaderboard].sort((a, b) => {
@@ -110,7 +116,8 @@ export default function StateBoardClient() {
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="max-w-4xl mx-auto">
-          <Link href="/states" className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
+          <YearMenu purpose="results" />
+          <Link href={`/states?year=${season.year}`} className="inline-flex items-center gap-2 text-white/60 hover:text-white mb-6 transition-colors">
             ← Back to states
           </Link>
 
@@ -223,7 +230,7 @@ export default function StateBoardClient() {
               <button onClick={shareState} className="btn-gold px-6 py-3">
                 {copied ? 'Link copied!' : `Share the ${stateName || stateCode} board`}
               </button>
-              <Link href="/states" className="campaign-button campaign-button-light">
+              <Link href={`/states?year=${season.year}`} className="campaign-button campaign-button-light">
                 View all states <span aria-hidden="true">→</span>
               </Link>
             </div>

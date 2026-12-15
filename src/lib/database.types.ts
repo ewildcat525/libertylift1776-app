@@ -41,7 +41,12 @@ type TriggerFilled<
   }
 >
 
+type AnnualView<V extends { Row: object }> = { Row: V['Row'] & { season_year: number }; Relationships: [] }
 type StrictViews = {
+  season_leaderboard: AnnualView<StrictViews['leaderboard']>
+  season_state_leaderboard: AnnualView<StrictViews['state_leaderboard']>
+  season_final_push_board: AnnualView<StrictViews['final_push_board']>
+  season_pledge_leaderboard: AnnualView<StrictViews['pledge_leaderboard']>
   // profiles joined to season_user_stats (all NOT NULL), with window ranks
   // and a count() subquery.
   leaderboard: StrictView<
@@ -94,6 +99,7 @@ type StrictViews = {
 // CHECK constraints narrow these text columns. The database now accepts
 // only the first value of each; the app still understands the retired ones.
 type PledgeColumns = {
+  season_year: number
   charity: 'wounded_warrior' | 'save_the_children'
   pledge_type: 'per_completed' | 'per_short'
 }
@@ -128,6 +134,7 @@ export interface CommunityProgress {
 
 type GeneratedFunctions = Generated['public']['Functions']
 type FunctionOverrides = {
+  season_summary: { Args: { p_year: number }; Returns: CommunityProgress & { participants: number } }
   preseason: {
     Args: { p_year: number; p_action: 'read' | 'join' | 'save' | 'remove'; p_id?: string; p_reps?: number; p_day?: string }
     Returns: import('./preseason').PracticeSnapshot

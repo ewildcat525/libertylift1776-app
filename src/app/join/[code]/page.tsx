@@ -1,8 +1,11 @@
+import Link from 'next/link'
 import type { Metadata } from 'next'
 import { fetchContestInvitePreview } from '@/lib/public-data'
+import { seasonByYear } from '@/lib/seasons'
+import { canEnroll } from '@/lib/years'
 import JoinClient from './JoinClient'
 
-export const revalidate = 60
+export const dynamic = 'force-dynamic'
 
 interface PageProps {
   params: Promise<{ code: string }>
@@ -25,7 +28,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const decodedCode = decodeCode(code)
   const preview = await fetchContestInvitePreview(decodedCode)
 
-  const title = preview ? `Join ${preview.name} — Liberty Lift 1776` : fallbackTitle
+  const title = preview ? `${preview.year} · ${preview.name} — Liberty Lift 1776` : fallbackTitle
   const description = preview
     ? `You have been invited to ${preview.name}: 1,776 push-ups in July. Join the contest, log your reps, and put your state on the board.`
     : fallbackDescription
@@ -50,9 +53,15 @@ export default async function ContestInvitePage({ params }: PageProps) {
   const { code } = await params
   const preview = await fetchContestInvitePreview(decodeCode(code))
 
+  const season = preview && seasonByYear(preview.year)
+  if (!season || !canEnroll(season)) return <main className="min-h-screen pt-24 px-5 text-center app-surface">
+    <h1 className="app-title text-5xl mb-6">{season ? season.year+' crew · Closed' : 'Invite unavailable'}</h1>
+    <p>This invite isn’t open. Ask the organizer for a current invite.</p>
+    <Link className="text-liberty-gold" href="/contests">View crews</Link>
+  </main>
   return (
     <JoinClient
-      contestName={preview?.name ?? null}
+      contestName={preview ? preview.year+' · '+preview.name : null}
       participantCount={preview?.participant_count ?? 0}
     />
   )

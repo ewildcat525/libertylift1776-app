@@ -35,14 +35,14 @@ export function topTied<K extends keyof LeaderboardEntry>(rows: LeaderboardEntry
 export async function loadHallData(
   supabase: SupabaseClient<Database>,
   goal: number,
+  year: number,
   { strict = true }: { strict?: boolean } = {},
 ): Promise<HallData> {
   const topBy = (column: 'total_pushups' | 'longest_streak' | 'best_day' | 'recruits', limit: number) =>
-    supabase.from('leaderboard').select('*').order(column, { ascending: false }).limit(limit)
+    supabase.from('season_leaderboard').select('*').eq('season_year',year).order(column, { ascending: false }).limit(limit)
 
   const [
     progress,
-    participants,
     podium,
     streak,
     day,
@@ -52,24 +52,23 @@ export async function loadHallData(
     finishers,
     pledges,
   ] = await Promise.all([
-    supabase.rpc('get_community_progress'),
-    supabase.rpc('participant_count'),
+    supabase.rpc('season_summary', {p_year:year}),
     topBy('total_pushups', 3),
     topBy('longest_streak', 5),
     topBy('best_day', 5),
     topBy('recruits', 5),
-    supabase.from('final_push_board').select('*').order('final_push_rank', { ascending: true }).limit(5),
-    supabase.from('state_leaderboard').select('*').order('state_rank', { ascending: true }).limit(51),
+    supabase.from('season_final_push_board').select('*').eq('season_year',year).order('final_push_rank', { ascending: true }).limit(5),
+    supabase.from('season_state_leaderboard').select('*').eq('season_year',year).order('state_rank', { ascending: true }).limit(51),
     supabase
-      .from('leaderboard')
-      .select('id, display_name, state_code, total_pushups', { count: 'exact' })
+      .from('season_leaderboard')
+      .select('id, display_name, state_code, total_pushups', { count: 'exact' }).eq('season_year',year)
       .gte('total_pushups', goal)
       .order('total_pushups', { ascending: false })
       .limit(100),
-    supabase.from('pledge_leaderboard').select('pledged_amount'),
+    supabase.from('season_pledge_leaderboard').select('pledged_amount').eq('season_year',year),
   ])
 
-  const failed = [progress, participants, podium, streak, day, recruits, finalPush, states, finishers, pledges]
+  const failed = [progress, podium, streak, day, recruits, finalPush, states, finishers, pledges]
     .find((result) => result.error)
   if (failed) {
     if (strict) throw failed.error
@@ -78,7 +77,7 @@ export async function loadHallData(
 
   return {
     progress: progress.data ?? null,
-    participants: typeof participants.data === 'number' ? participants.data : null,
+    participants: progress.data?.participants ?? null,
     podium: podium.data || [],
     streakChamps: topTied(streak.data || [], 'longest_streak'),
     dayChamps: topTied(day.data || [], 'best_day'),
