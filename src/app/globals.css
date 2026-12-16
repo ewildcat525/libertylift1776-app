@@ -5285,16 +5285,40 @@ html[data-app-environment='standalone'] .native-safe-bottom {
   padding-block: calc(7.5rem + var(--safe-area-top)) clamp(3.5rem, 8vh, 6.5rem);
 }
 
+/* Keep the full rep below the nav, including on ultrawide screens. */
 .offseason-hero-recruit .campaign-hero-video {
-  object-position: 68% 42%;
-  filter: grayscale(1) contrast(1.4) brightness(0.44);
+  inset: auto 0 0 auto;
+  width: min(100%, 166dvh);
+  height: calc(100% - var(--app-nav-height) - var(--safe-area-top));
+  object-position: 96% center;
+  filter: grayscale(0.85) contrast(1.08);
+  mask-image: linear-gradient(to right, transparent, black 48%);
 }
 
 .offseason-hero-recruit .campaign-hero-wash {
   background:
-    linear-gradient(90deg, #0b0b0c 0%, rgba(11, 11, 12, 0.95) 35%, rgba(11, 11, 12, 0.54) 64%, rgba(11, 11, 12, 0.72) 100%),
-    linear-gradient(0deg, #0b0b0c 0%, rgba(11, 11, 12, 0) 34%);
+    linear-gradient(90deg, #0b0b0c 5%, rgba(11, 11, 12, 0.92) 33%, transparent 75%),
+    linear-gradient(0deg, #0b0b0c, transparent 24%, transparent 68%, rgba(11, 11, 12, 0.65) 100%),
+    radial-gradient(ellipse at 78% 48%, transparent 16%, rgba(11, 11, 12, 0.5) 68%);
   mix-blend-mode: normal;
+}
+
+.hero-playback {
+  position: absolute;
+  bottom: max(1rem, var(--safe-area-bottom));
+  right: max(1.25rem, var(--safe-area-right));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid #ffffff59;
+  border-radius: 50%;
+  background: #0b0b0c88;
+  color: var(--campaign-paper);
+}
+
+.hero-playback:hover {
+  border-color: currentColor;
 }
 
 .offseason-hero-recruit .film-grain {
@@ -5694,20 +5718,6 @@ html[data-app-environment='standalone'] .native-safe-bottom {
     padding-top: calc(7rem + var(--safe-area-top));
   }
 
-  .offseason-hero-recruit {
-    justify-content: center;
-    padding-block: calc(6.75rem + var(--safe-area-top)) 4rem;
-  }
-
-  .offseason-hero-recruit .campaign-hero-video {
-    object-position: 62% 30%;
-  }
-
-  .offseason-hero-recruit .campaign-hero-wash {
-    background:
-      linear-gradient(180deg, rgba(11, 11, 12, 0.88) 0%, rgba(11, 11, 12, 0.68) 32%, rgba(11, 11, 12, 0.96) 74%, #0b0b0c 100%);
-  }
-
   .offseason-title {
     font-size: clamp(4.5rem, 24vw, 7rem);
   }
@@ -5759,5 +5769,35 @@ html[data-app-environment='standalone'] .native-safe-bottom {
 
   .offseason-title {
     font-size: clamp(4.2rem, 23vw, 5.6rem);
+  }
+}
+
+@media (min-width: 801px) and (max-width: 1300px) and (orientation: landscape) {
+  .offseason-hero-recruit .offseason-declaration {
+    max-width: 41vw;
+  }
+
+  .offseason-hero-recruit .campaign-hero-video {
+    mask-image: linear-gradient(to right, transparent 21%, #0004 47%, black 72%);
+  }
+}
+
+@media (max-width: 800px), (max-aspect-ratio: 1/1) {
+  .offseason-hero-recruit {
+    --recruit-film-height: max(56.25vw, 11rem, min(50svh, 100svh - 30rem));
+    justify-content: center;
+    padding-block: calc(var(--recruit-film-height) + 3rem + var(--safe-area-top)) 4.5rem;
+  }
+
+  .offseason-hero-recruit .campaign-hero-video {
+    inset: calc(var(--app-nav-height) + var(--safe-area-top)) 0 auto;
+    width: 100%;
+    height: var(--recruit-film-height);
+    object-position: 95% 10%;
+    mask-image: linear-gradient(to bottom, black 65%, transparent);
+  }
+
+  .offseason-hero-recruit .campaign-hero-wash {
+    background: linear-gradient(90deg, rgba(11, 11, 12, 0.65), transparent 80%);
   }
 }

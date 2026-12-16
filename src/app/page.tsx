@@ -5,7 +5,7 @@ import { useRegistration } from '@/lib/useRegistration'
 
 import Brand from '@/components/Brand'
 import Link from 'next/link'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { User } from '@supabase/supabase-js'
 import { track } from '@vercel/analytics'
 import { createClient, US_STATES } from '@/lib/supabase'
@@ -57,6 +57,8 @@ export default function Home() {
   const [user, setUser] = useState<User | null>(null)
   const [authReady, setAuthReady] = useState(false)
   const [enlisted, setEnlisted] = useState<number | null>(null)
+  const heroVideo = useRef<HTMLVideoElement>(null)
+  const [playing, setPlaying] = useState(false)
   const [showVideo, setShowVideo] = useState(false)
   const [liveBoard, setLiveBoard] = useState<BoardRow[] | null>(null)
   const [pace, setPace] = useState<PaceInfo | null>(null)
@@ -218,11 +220,14 @@ export default function Home() {
           {showVideo ? (
             <video
               className="campaign-hero-video"
+              ref={heroVideo}
+              onPlaying={() => setPlaying(true)}
+              onPause={() => setPlaying(false)}
               autoPlay
               muted
               loop
               playsInline
-              poster="/liberty-lift-hero-vintage.webp"
+              poster="/pushup-poster.webp"
               aria-hidden="true"
             >
               <source src="/liberty-lift-pushup-loop.mp4" type="video/mp4" />
@@ -231,13 +236,31 @@ export default function Home() {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               className="campaign-hero-video"
-              src="/liberty-lift-hero-vintage.webp"
+              src="/pushup-poster.webp"
               alt=""
               aria-hidden="true"
             />
           )}
           <div className="campaign-hero-wash" aria-hidden="true" />
           <div className="film-grain" aria-hidden="true" />
+
+          {showVideo && recruitView && (
+            <button
+              className="hero-playback"
+              type="button"
+              aria-label={playing ? 'Pause background video' : 'Play background video'}
+              onClick={() => {
+                const video = heroVideo.current
+                if (!video) return
+                if (video.paused) void video.play().catch(() => setPlaying(false))
+                else video.pause()
+              }}
+            >
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                <path d={playing ? 'M3 2h3.5v12H3zM9.5 2H13v12H9.5z' : 'M4 2v12l10-6z'} />
+              </svg>
+            </button>
+          )}
 
           <div className="offseason-content">
             <div className="campaign-kicker offseason-rise">
