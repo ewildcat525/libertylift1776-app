@@ -184,10 +184,9 @@ export default function Home() {
   if (postContest || practice) {
     const total = fmt(RECORD_2026.pushups)
     const signedOut = authReady && !user
-    const recruitView = !user
 
     return (
-      <main className={`campaign-page offseason-page${recruitView ? ' offseason-page-recruit' : ''}`}>
+      <main className={`campaign-page offseason-page${!user ? ' offseason-page-recruit' : ''}`}>
         {accountDeleted && (
           <div className="fixed inset-x-3 top-[max(4.75rem,calc(env(safe-area-inset-top)+4.25rem))] z-[90] mx-auto max-w-lg border border-green-400/40 bg-[#10100f]/95 px-4 py-3 text-center text-sm font-semibold text-green-200 shadow-2xl backdrop-blur" role="status">
             Your account and challenge data were permanently deleted.
@@ -216,7 +215,7 @@ export default function Home() {
           </div>
         </header>
 
-        <section className={`offseason-hero${recruitView ? ' offseason-hero-recruit' : ''}`}>
+        <section className="offseason-hero offseason-hero-recruit">
           {showVideo ? (
             <video
               className="campaign-hero-video"
@@ -244,7 +243,7 @@ export default function Home() {
           <div className="campaign-hero-wash" aria-hidden="true" />
           <div className="film-grain" aria-hidden="true" />
 
-          {showVideo && recruitView && (
+          {showVideo && (
             <button
               className="hero-playback"
               type="button"
@@ -341,20 +340,20 @@ export default function Home() {
               <div className="offseason-auth-placeholder" aria-hidden="true" />
             )}
           </div>
-
-          {authReady && user && (
-            <div className="offseason-proof" aria-label="2026 final results">
-              <div>
-                <span className="campaign-stat-value">{total}</span>
-                <span className="campaign-stat-label">push-ups together</span>
-              </div>
-              <div>
-                <span className="campaign-stat-value">{RECORD_2026.enlisted}</span>
-                <span className="campaign-stat-label">patriots in 2026</span>
-              </div>
-            </div>
-          )}
         </section>
+
+        {authReady && user && (
+          <div className="offseason-proof" aria-label="2026 final results">
+            <div>
+              <span className="campaign-stat-value">{total}</span>
+              <span className="campaign-stat-label">push-ups together</span>
+            </div>
+            <div>
+              <span className="campaign-stat-value">{RECORD_2026.enlisted}</span>
+              <span className="campaign-stat-label">patriots in 2026</span>
+            </div>
+          </div>
+        )}
 
         {signedOut && (
           <>

@@ -5506,7 +5506,7 @@ html[data-app-environment='standalone'] .native-safe-bottom {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 12rem));
   gap: 2rem;
-  padding-top: 2.5rem;
+  padding: 2rem max(5vw, var(--safe-area-right)) 2rem max(5vw, var(--safe-area-left));
 }
 
 .offseason-proof > div {
