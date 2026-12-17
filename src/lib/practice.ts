@@ -1,3 +1,4 @@
+import { buildChartData, seasonDate } from './progress'
 import { campaign, signupDay } from './preseason'
 import type { PracticeSnapshot } from './preseason'
 
@@ -16,6 +17,18 @@ export function practiceMonth(day: string) {
   const year = Number(day.slice(0, 4))
   const days = new Date(year, Number(month.slice(5)), 0).getDate()
   return { ...july, year, startsOn: month + '-01', endsOn: month + '-' + days, goal: practicePace * days }
+}
+
+// The calendar can browse earlier sets. The chart always tracks this month.
+export function practiceChart(totals: Record<string, number>, today: string) {
+  const month = practiceMonth(today)
+  const points = buildChartData(totals, month, new Date(today + 'T12:00:00'))
+    .map(point => ({
+      ...point,
+      you: seasonDate(month, point.day) <= today ? point.you : null,
+      required: null,
+    }))
+  return { month, points }
 }
 
 export function practiceProgress(sets: PracticeSnapshot['sets'], today: string) {

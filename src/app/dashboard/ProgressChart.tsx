@@ -16,7 +16,7 @@ import { dailyPaceFor, type ChartPoint } from '@/lib/progress'
 import type { Season } from '@/lib/seasons'
 
 interface ProgressChartProps {
-  chartData: ChartPoint[]
+  chartData: (Omit<ChartPoint, 'you'> & { you: number | null })[]
   requiredPerDay: number | null
   practice?: boolean
   season: Season
@@ -43,6 +43,7 @@ export default function ProgressChart({ chartData, requiredPerDay, season, pract
             <CartesianGrid strokeDasharray="3 3" stroke="#333" />
             <XAxis
               dataKey="day"
+              interval={practice ? 'preserveStartEnd' : 'preserveEnd'}
               stroke="#666"
               tick={{ fill: '#aaa', fontSize: 12 }}
             />
@@ -95,7 +96,7 @@ export default function ProgressChart({ chartData, requiredPerDay, season, pract
               name="you"
               stroke="#DC2626"
               strokeWidth={3}
-              dot={false}
+              dot={practice && chartData[1]?.you === null ? { r: 4, fill: '#DC2626' } : false}
               activeDot={{ r: 5, fill: '#DC2626' }}
             />
 
