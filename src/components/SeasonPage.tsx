@@ -9,7 +9,7 @@ import Navigation from './Navigation'
 import { SelectedSeason, useSelectedSeason } from '@/lib/seasonContext'
 export { SelectedSeason, useSelectedSeason }
 
-export function YearMenu({ purpose = 'results' }: { purpose?: Purpose }) {
+export function YearMenu({ purpose = 'results', action }: { purpose?: Purpose; action?: ReactNode }) {
   const season = useSelectedSeason()
   const target = seasonForLogging()
   const pathname = usePathname()
@@ -46,6 +46,7 @@ export function YearMenu({ purpose = 'results' }: { purpose?: Purpose }) {
             </select>
           </>}
         </div>
+        {action}
         {link && <a className="season-shortcut" href={link.href}>
           {link.text}
           <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
