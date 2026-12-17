@@ -24,8 +24,8 @@ export default function MerchPage() {
     <>
       <Navigation />
       <div className="min-h-screen pt-24 pb-28 sm:pb-12 px-4 app-surface">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
+        <div className="max-w-4xl mx-auto standings-board merch-board">
+          <div className="mb-8 merch-head">
             <div className="app-eyebrow mb-3">Merch</div>
             <h1 className="app-title text-5xl sm:text-7xl">{product.name}</h1>
             <p className="text-white/60 mt-3">{product.tagline}</p>
@@ -42,7 +42,7 @@ export default function MerchPage() {
           <MerchDeadline />
 
           {/* Product photos */}
-          <div className="grid grid-cols-2 gap-3 mb-8">
+          <div className="grid grid-cols-2 gap-3 mb-8 merch-photos">
             <figure className="card overflow-hidden">
               <Image
                 src="/merch/reps-tee-front.jpg"
@@ -72,7 +72,7 @@ export default function MerchPage() {
           </div>
 
           {/* Everlane-style radical transparency: what it costs us vs. what you pay */}
-          <div className="card p-6 mb-6">
+          <div className="card p-6 mb-6 merch-price">
             <h2 className="font-bebas text-2xl text-liberty-red mb-1">
               What the 2026 shirt cost
             </h2>
@@ -106,7 +106,7 @@ export default function MerchPage() {
           </div>
 
           {/* What you're getting */}
-          <div className="card p-6 mb-6">
+          <div className="card p-6 mb-6 merch-details">
             <h2 className="font-bebas text-2xl text-liberty-red mb-4">
               What you&apos;re getting
             </h2>
@@ -126,7 +126,7 @@ export default function MerchPage() {
           </div>
 
           {/* The finished 2026 edition */}
-          <div className="card p-6 mb-8">
+          <div className="card p-6 mb-8 merch-edition">
             <h2 className="font-bebas text-2xl text-liberty-red mb-4">
               The 2026 edition
             </h2>

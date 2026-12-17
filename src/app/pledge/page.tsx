@@ -8,7 +8,8 @@ import { useRouter } from 'next/navigation'
 import { createClient, type Pledge } from '@/lib/supabase'
 import { CHARITY_DONATE_URLS } from '@/lib/charities'
 import Navigation from '@/components/Navigation'
-import { canEnroll } from '@/lib/years'
+import { BoardHeader } from '@/components/DesktopBoard'
+import { canEnroll, publicSeason } from '@/lib/years'
 import PledgeSetup from '@/components/PledgeSetup'
 
 export default function PledgePage() {
@@ -21,7 +22,7 @@ function Content() {
   const [existingPledge, setExistingPledge] = useState<Pledge | null>(null)
   const [prior,setPrior] = useState<Pledge | null>(null)
   const [registered,setRegistered] = useState(false)
-  const [amount,setAmount] = useState(0)
+  const [estimate, setEstimate] = useState<{ pledged_amount: number; total_pushups: number } | null>(null)
   const [failed,setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
   const [showSuccess, setShowSuccess] = useState(false)
@@ -46,10 +47,10 @@ function Content() {
         .lte('season_year',season.year)
         .order('season_year',{ascending:false})
       const enrollment = await supabase.from('season_registrations').select('season_year').eq('user_id',user.id).eq('season_year',season.year).maybeSingle()
-      const estimate = await supabase.from('season_pledge_leaderboard').select('pledged_amount').eq('season_year',season.year).eq('user_id',user.id).maybeSingle()
+      const estimate = await supabase.from('season_pledge_leaderboard').select('pledged_amount,total_pushups').eq('season_year',season.year).eq('user_id',user.id).maybeSingle()
       setFailed(!!(error || enrollment.error || estimate.error))
       setRegistered(!!enrollment.data)
-      setAmount(estimate.data?.pledged_amount ?? 0)
+      setEstimate(estimate.data)
       setExistingPledge(pledges?.find(p=>p.season_year===season.year) ?? null)
       setPrior(pledges?.find(p=>p.season_year<season.year) ?? null)
       setLoading(false)
@@ -75,19 +76,32 @@ function Content() {
     )
   }
 
+  const cause = existingPledge?.charity === 'save_the_children' ? 'Save the Children' : 'Wounded Warrior Project'
   if (failed || !canEnroll(season) || !registered) return <>
-    <Navigation /><main className="min-h-screen pt-24 px-4 app-surface"><div className="max-w-2xl mx-auto">
+    <Navigation /><main className="min-h-screen pt-24 px-4 app-surface"><div className="max-w-2xl mx-auto standings-board pledge-board">
       <YearMenu purpose="personal" />
-      <h1 className="app-title text-5xl mb-6">My {season.year} pledge</h1>
-      <section className="card p-6 space-y-3">
+      <BoardHeader title="My pledge" tag="Pledge history" year={season.year}>{cause}</BoardHeader>
+      <h1 className="app-title text-5xl mb-6 lg:hidden">My {season.year} pledge</h1>
+      <section className="card p-6 space-y-3 board-card">
         {failed ? <p>Unable to load your pledge. Please refresh.</p> : existingPledge ? <>
-          <p>Wounded Warrior Project · ${(existingPledge.rate_cents/100).toFixed(2)} per official rep</p>
-          <p className="text-3xl">Pledged ${amount.toFixed(2)}</p><p>Read only · Payment is made directly to the charity.</p>
+          <div className="standings-layout">
+            <div>
+              <h2 className="board-title">Estimated pledge</h2>
+              <p className="font-bebas text-6xl text-liberty-gold my-4">${(estimate?.pledged_amount ?? 0).toFixed(2)}</p>
+              <p>{cause}</p>
+            </div>
+            <div>
+              <div className="board-stat"><span>Rate per official rep</span> <span>${(existingPledge.rate_cents / 100).toFixed(2)}</span></div>
+              <div className="board-stat"><span>Official push-ups</span> <span>{(estimate?.total_pushups ?? 0).toLocaleString()}</span></div>
+              <p className="mt-4 text-white/70">Read only · Payment is made directly to the charity.</p>
+            </div>
+          </div>
         </> : Date.now() >= Date.parse(season.finalPushDeadline) ? <p>No pledge recorded this season.</p> : <>
           {prior && <p>Your {prior.season_year} rate was ${(prior.rate_cents/100).toFixed(2)} per rep for Wounded Warrior Project.</p>}
           <p>{canEnroll(season) ? 'Register on the dashboard to confirm your pledge.' : 'Registration opens January 1.'} Nothing carries over without your confirmation.</p>
           <Link className="text-liberty-gold" href="/dashboard">Open dashboard</Link>
         </>}
+        {publicSeason(String(season.year)) && <Link className="block text-liberty-gold" href={`/pledge/leaderboard?year=${season.year}`}>View {season.year} pledges →</Link>}
       </section>
     </div></main></>
   if (showSuccess) {
@@ -109,10 +123,13 @@ function Content() {
     <>
       <Navigation />
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
-        <div className="max-w-2xl mx-auto">
+        <div className="max-w-2xl mx-auto standings-board pledge-board">
           <YearMenu purpose="personal" />
+          <BoardHeader title="My pledge" tag="Wounded Warrior Project" year={season.year}>
+            Only official July reps count toward your pledge.
+          </BoardHeader>
           {!existingPledge && prior && <p className="mb-4">We filled in your {prior.season_year} rate. Confirm to pledge for {season.year}. Practice reps are excluded.</p>}
-          <div className="mb-8">
+          <div className="mb-8 lg:hidden">
             <div className="app-eyebrow mb-3">Push-ups with purpose</div>
             <h1 className="app-title text-6xl sm:text-7xl">
               {existingPledge ? 'Update Your Pledge' : 'Make a Pledge'}
@@ -123,7 +140,7 @@ function Content() {
           </div>
 
           {/* Pledge Setup */}
-          <div className="card p-8">
+          <div className="card p-8 pledge-form">
             <PledgeSetup
               userId={user.id}
               existingPledge={existingPledge}
@@ -135,9 +152,9 @@ function Content() {
 
           {!existingPledge && <Link className="inline-block py-4 text-liberty-gold" href="/dashboard">Skip this year</Link>}
           {/* Info section */}
-          <div className="mt-8 p-6 bg-white/[0.035] border border-white/15">
-            <h3 className="font-semibold text-white mb-3">How it works</h3>
-            <ul className="space-y-2 text-white/60 text-sm">
+          <div className="mt-8 p-6 bg-white/[0.035] border border-white/15 board-card lg:mt-5">
+            <h3 className="font-semibold text-white mb-3 board-title">How it works</h3>
+            <ul className="space-y-2 text-white/60 text-sm lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0 lg:text-white/80">
               <li className="flex items-start gap-2">
                 <span className="text-liberty-gold">1.</span>
                 Set your donation rate per push-up

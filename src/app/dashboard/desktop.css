@@ -1,50 +1,9 @@
 /* Keep mobile and the embedded demo on their existing layout. */
 @media (min-width: 1024px) {
-  .dashboard-board {
-    --accent: #ff344c;
-    --edge: 1px solid rgb(255 255 255 / 17%);
-    --gutter: 18px;
-    max-width: 1320px;
-  }
-
-  .dashboard-board > .season-bar {
-    margin-bottom: 16px;
-    padding-bottom: 0;
-    border: none;
-  }
-
   /* Both shortcuts already appear in the desktop nav. */
   .dashboard-board .dashboard-links,
   .dashboard-board .practice-hero h1 span,
   .dashboard-board .dashboard-linear { display: none; }
-
-  .dashboard-board .web-dashboard-header {
-    position: relative;
-    isolation: isolate;
-    background: #0b0b0d;
-    padding: 22px 38% 22px 26px;
-    border-block: var(--edge);
-    margin-bottom: var(--gutter);
-  }
-
-  .dashboard-board .web-dashboard-header::before,
-  .dashboard-board .web-dashboard-header::after {
-    content: '';
-    position: absolute;
-    inset: 0 0 0 59%;
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  .dashboard-board .web-dashboard-header::before {
-    background: linear-gradient(90deg, #0b0b0d, transparent 35%, transparent 75%, #0b0b0d),
-      url('/dashboard-athlete.webp') center 54% / cover;
-  }
-
-  .dashboard-board .web-dashboard-header::after {
-    background: linear-gradient(120deg, transparent 78%, #ec1633 78% 81%,
-      transparent 81% 82%, #ec1633 82% 83%, transparent 83%);
-  }
 
   .dashboard-board #profile-name::before {
     background: linear-gradient(90deg, #0b0b0d, transparent 60%),

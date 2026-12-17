@@ -12,11 +12,12 @@ export type CrewHistory = {
   ranking: { total_rank: number; average_rank: number; teams: number } | null
 }
 
-export function ReturningCrew({ crew, year, join, pending }: {
+export function ReturningCrew({ crew, year, join, pending, dismiss }: {
   crew: CrewHistory
   year: number
   join?: () => void
   pending?: string
+  dismiss?: () => void
 }) {
   if (!crew.previous || !crew.roster) return null
   const back = crew.roster.filter(person => person.back).length
@@ -40,6 +41,9 @@ export function ReturningCrew({ crew, year, join, pending }: {
         {join && <button className="btn-gold" disabled={!!pending} onClick={join}>
           {pending === crew.code ? 'Joining…' : 'I’m in for ' + year}
         </button>}
+        {dismiss && <button type="button" disabled={!!pending} onClick={dismiss}
+          title={`Hide this suggestion on this device for ${year}`}
+          className="min-h-11 text-sm text-white/75 hover:underline">No thanks</button>}
         <Link className="text-sm font-bold underline underline-offset-4" href={'/crews/' + crew.previous}>View {crew.year} results →</Link>
       </div>
     </section>

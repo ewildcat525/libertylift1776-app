@@ -670,7 +670,7 @@ export default function FinaleClient({ initialData: loaded = null, initialYear }
         }`}
         aria-hidden={ceremony !== 'open'}
       >
-        <div className="max-w-6xl mx-auto">
+        <div className="max-w-6xl mx-auto standings-board event-board">
           <YearMenu purpose="hall" />
           {previewMode && (
             <div className="finale-preview-note" role="status">
@@ -852,121 +852,123 @@ export default function FinaleClient({ initialData: loaded = null, initialYear }
             </div>
           </section>}
 
-          {/* ============ State Battle ============ */}
-          {topStates.length > 0 && (
-            <section className="mb-12" aria-label="State results">
-              <div className="app-eyebrow mb-4">The state battle</div>
-              <div className="card overflow-hidden divide-y divide-white/10">
-                {topStates.map((row) => (
-                  <div key={row.state_code} className="flex items-center gap-4 p-5">
-                    <div
-                      className={`w-10 h-10 flex items-center justify-center font-bold text-lg ${
-                        row.state_rank === 1
-                          ? 'bg-liberty-red text-white'
-                          : row.state_rank === 2
-                            ? 'bg-white text-liberty-dark'
-                            : 'bg-white/70 text-liberty-dark'
-                      }`}
-                    >
-                      {String(row.state_rank).padStart(2, '0')}
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bebas text-2xl text-white truncate">
-                        {US_STATES[row.state_code] || row.state_code}
-                        {row.state_rank === 1 && (
-                          <span className="ml-2 text-liberty-gold text-base align-middle">
-                            🏆 Champion state
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-sm text-white/50">
-                        {row.participants.toLocaleString()} patriots
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bebas text-3xl text-white">
-                        {row.total_pushups.toLocaleString()}
-                      </div>
-                      <div className="text-xs text-white/50 uppercase">push-ups</div>
-                    </div>
-                  </div>
-                ))}
-                {poundForPound && (
-                  <div className="flex items-center gap-4 p-5 bg-liberty-gold/5">
-                    <div className="text-2xl" aria-hidden="true">
-                      🐎
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <div className="font-bebas text-2xl text-liberty-gold truncate">
-                        {US_STATES[poundForPound.state_code] || poundForPound.state_code}
-                      </div>
-                      <div className="text-sm text-white/50">
-                        Pound for pound — highest average across{' '}
-                        {poundForPound.participants.toLocaleString()}{' '}
-                        {poundForPound.participants === 1 ? 'patriot' : 'patriots'}
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <div className="font-bebas text-3xl text-liberty-gold">
-                        {poundForPound.avg_pushups.toLocaleString()}
-                      </div>
-                      <div className="text-xs text-white/50 uppercase">avg per patriot</div>
-                    </div>
-                  </div>
-                )}
-              </div>
-              <div className="text-right mt-2">
-                <Link href={`/states?year=${season.year}`} className="text-sm text-white/50 hover:text-white">
-                  Full state board →
-                </Link>
-              </div>
-            </section>
-          )}
-
-          {/* ============ One-of-a-Kind Wall ============ */}
-          {hitMilestones.length > 0 && (
-            <section className="mb-12" aria-label="One-of-a-kind milestones">
-              <div className="app-eyebrow mb-2">One of a kind, forever</div>
-              <p className="text-white/60 text-sm mb-4 max-w-2xl">
-                Five reps in history carried America past a milestone. Whoever pressed each one
-                holds a badge no one else will ever earn.
-              </p>
-              <div className="card overflow-hidden divide-y divide-white/10">
-                {hitMilestones.map((m) => {
-                  const meta = MILESTONE_META[m.threshold]
-                  return (
-                    <div key={m.threshold} className="flex items-center gap-4 p-5">
-                      <div className="text-3xl" aria-hidden="true">
-                        {meta.icon}
+          <div className="finale-highlights">
+            {/* ============ State Battle ============ */}
+            {topStates.length > 0 && (
+              <section className="mb-12" aria-label="State results">
+                <div className="app-eyebrow mb-4">The state battle</div>
+                <div className="card overflow-hidden divide-y divide-white/10">
+                  {topStates.map((row) => (
+                    <div key={row.state_code} className="flex items-center gap-4 p-5">
+                      <div
+                        className={`w-10 h-10 flex items-center justify-center font-bold text-lg ${
+                          row.state_rank === 1
+                            ? 'bg-liberty-red text-white'
+                            : row.state_rank === 2
+                              ? 'bg-white text-liberty-dark'
+                              : 'bg-white/70 text-liberty-dark'
+                        }`}
+                      >
+                        {String(row.state_rank).padStart(2, '0')}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="font-bebas text-2xl text-white truncate">
-                          {m.hit_by_name || 'A patriot'}
-                          {m.hit_by_state && (
-                            <span className="text-white/50 text-lg">
-                              {' '}
-                              — {US_STATES[m.hit_by_state]}
+                          {US_STATES[row.state_code] || row.state_code}
+                          {row.state_rank === 1 && (
+                            <span className="ml-2 text-liberty-gold text-base align-middle">
+                              🏆 Champion state
                             </span>
                           )}
                         </div>
-                        <div className="text-sm text-white/60">
-                          <span className="text-liberty-gold font-bold">{meta.badge}</span> ·{' '}
-                          {meta.story}
+                        <div className="text-sm text-white/50">
+                          {row.participants.toLocaleString()} patriots
                         </div>
                       </div>
-                      <button
-                        onClick={() => replayMilestone(m.threshold)}
-                        className="btn-secondary px-4 py-2 text-xs shrink-0"
-                      >
-                        ▶ Replay
-                      </button>
+                      <div className="text-right">
+                        <div className="font-bebas text-3xl text-white">
+                          {row.total_pushups.toLocaleString()}
+                        </div>
+                        <div className="text-xs text-white/50 uppercase">push-ups</div>
+                      </div>
                     </div>
-                  )
-                })}
-              </div>
-            </section>
-          )}
+                  ))}
+                  {poundForPound && (
+                    <div className="flex items-center gap-4 p-5 bg-liberty-gold/5">
+                      <div className="text-2xl" aria-hidden="true">
+                        🐎
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="font-bebas text-2xl text-liberty-gold truncate">
+                          {US_STATES[poundForPound.state_code] || poundForPound.state_code}
+                        </div>
+                        <div className="text-sm text-white/50">
+                          Pound for pound — highest average across{' '}
+                          {poundForPound.participants.toLocaleString()}{' '}
+                          {poundForPound.participants === 1 ? 'patriot' : 'patriots'}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bebas text-3xl text-liberty-gold">
+                          {poundForPound.avg_pushups.toLocaleString()}
+                        </div>
+                        <div className="text-xs text-white/50 uppercase">avg per patriot</div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="text-right mt-2">
+                  <Link href={`/states?year=${season.year}`} className="text-sm text-white/50 hover:text-white">
+                    Full state board →
+                  </Link>
+                </div>
+              </section>
+            )}
 
+            {/* ============ One-of-a-Kind Wall ============ */}
+            {hitMilestones.length > 0 && (
+              <section className="mb-12" aria-label="One-of-a-kind milestones">
+                <div className="app-eyebrow mb-2">One of a kind, forever</div>
+                <p className="text-white/60 text-sm mb-4 max-w-2xl">
+                  Five reps in history carried America past a milestone. Whoever pressed each one
+                  holds a badge no one else will ever earn.
+                </p>
+                <div className="card overflow-hidden divide-y divide-white/10">
+                  {hitMilestones.map((m) => {
+                    const meta = MILESTONE_META[m.threshold]
+                    return (
+                      <div key={m.threshold} className="flex items-center gap-4 p-5">
+                        <div className="text-3xl" aria-hidden="true">
+                          {meta.icon}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="font-bebas text-2xl text-white truncate">
+                            {m.hit_by_name || 'A patriot'}
+                            {m.hit_by_state && (
+                              <span className="text-white/50 text-lg">
+                                {' '}
+                                — {US_STATES[m.hit_by_state]}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-sm text-white/60">
+                            <span className="text-liberty-gold font-bold">{meta.badge}</span> ·{' '}
+                            {meta.story}
+                          </div>
+                        </div>
+                        <button
+                          onClick={() => replayMilestone(m.threshold)}
+                          className="btn-secondary px-4 py-2 text-xs shrink-0"
+                        >
+                          ▶ Replay
+                        </button>
+                      </div>
+                    )
+                  })}
+                </div>
+              </section>
+            )}
+
+          </div>
           {/* ============ Finishers' Roll ============ */}
           <section className="mb-12" aria-label="1776 finishers">
             <div className="app-eyebrow mb-2">The 1,776 club</div>

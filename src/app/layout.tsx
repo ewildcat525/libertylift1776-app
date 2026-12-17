@@ -5,6 +5,7 @@ import { siteUrl } from '@/lib/site'
 import AppEnvironment from '@/components/AppEnvironment'
 import ConnectivityNotice from '@/components/ConnectivityNotice'
 import './globals.css'
+import '@/components/boards.css'
 
 export const viewport: Viewport = {
   width: 'device-width',

@@ -33,7 +33,7 @@ interface ProfileSummary {
 // owner-only, so public charts never receive notes, IDs, or exact timestamps.
 
 
-function useUserDailyPushups(userId: string | null) {
+export function useUserDailyPushups(userId: string | null) {
   const season = useSelectedSeason()
   const [data, setData] = useState<DayBar[]>([])
   const [summary, setSummary] = useState<ProfileSummary>({ total: 0, bestDay: 0, daysLogged: 0 })

@@ -59,7 +59,7 @@ function Content() {
     return <>
       <Navigation />
       <main className="min-h-screen pt-24 pb-12 px-4 app-surface">
-        <div className="max-w-4xl mx-auto">
+        <div className="max-w-4xl mx-auto standings-board archive-board">
           <YearMenu purpose="personal" />
           <Results />
         </div>

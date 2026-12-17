@@ -1,0 +1,42 @@
+@media (min-width: 1024px) {
+  .dashboard-board, .standings-board {
+    --accent: #ff344c;
+    --edge: 1px solid rgb(255 255 255 / 17%);
+    --gutter: 18px;
+    max-width: 1320px;
+  }
+
+  :is(.dashboard-board, .standings-board) > .season-bar {
+    margin-bottom: 16px;
+    padding-bottom: 0;
+    border: none;
+  }
+
+  :is(.dashboard-board .web-dashboard-header, .standings-hero) {
+    position: relative;
+    isolation: isolate;
+    background: #0b0b0d;
+    padding: 22px 38% 22px 26px;
+    border-block: var(--edge);
+    margin-bottom: var(--gutter);
+  }
+
+  :is(.dashboard-board .web-dashboard-header, .standings-hero)::before,
+  :is(.dashboard-board .web-dashboard-header, .standings-hero)::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 59%;
+    pointer-events: none;
+    z-index: -1;
+  }
+
+  :is(.dashboard-board .web-dashboard-header, .standings-hero)::before {
+    background: linear-gradient(90deg, #0b0b0d, transparent 35%, transparent 75%, #0b0b0d),
+      url('/dashboard-athlete.webp') center 54% / cover;
+  }
+
+  :is(.dashboard-board .web-dashboard-header, .standings-hero)::after {
+    background: linear-gradient(120deg, transparent 78%, #ec1633 78% 81%,
+      transparent 81% 82%, #ec1633 82% 83%, transparent 83%);
+  }
+}
