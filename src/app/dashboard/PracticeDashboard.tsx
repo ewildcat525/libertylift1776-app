@@ -85,15 +85,15 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
 
   return (
     <>
-      <header className="web-dashboard-header mb-6">
+      <header className="practice-hero web-dashboard-header mb-6">
         <div className="flex flex-wrap items-center gap-3 mb-3">
           <span className="bg-liberty-gold px-3 py-1 text-black font-bold text-xs uppercase tracking-widest">Practice mode</span>
           <span className="text-sm text-white/70">{preview ? 'Demo account' : `Through June 30, ${july.year}`}</span>
         </div>
-        <h1 className="app-title text-5xl sm:text-7xl break-words">Welcome back, <em>{displayName}</em></h1>
+        <h1 className="app-title text-5xl sm:text-7xl break-words"><span>Welcome back, </span><em>{displayName}</em></h1>
         <p className="text-white/70 mt-2">Your practice history stays private. Everyone starts at zero July 1.</p>
       </header>
-      <div className="grid lg:grid-cols-2 lg:gap-x-6">
+      <div className="dashboard-top grid lg:grid-cols-2 lg:gap-x-6">
         <div>
           <LogCard
             practice
@@ -106,9 +106,10 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
           />
         </div>
         <StatsCard practice={progress} stats={null} season={july} />
+        {!preview && history}
       </div>
-      {history}
-      <div className="grid lg:grid-cols-2 lg:gap-x-6">
+      {preview && history}
+      <div className="dashboard-bottom grid lg:grid-cols-2 lg:gap-x-6">
         <SeasonCalendar season={month} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today} practiceStart={firstDay}
           onChangeMonth={setViewDay}
           onSelectDate={date => {
