@@ -60,6 +60,7 @@ export default function SpreadTheWordPage() {
   const isJulyFourth = now.getMonth() === 6 && now.getDate() === 4
   const year = seasonForLogging().year
   const phase = registrationPhase()
+  const open = phase === 'practice' || phase === 'official'
   const captions = phase === 'official' ? buildCaptions(reps, isJulyFourth) : [{
     label: `Liberty Lift ${year}`,
     text: phase === 'waiting' ? `Join me for 1,776 push-ups in July ${year}. Registration opens January 1. ${siteUrl}` :
@@ -77,9 +78,10 @@ export default function SpreadTheWordPage() {
             <h1 className="app-title text-6xl sm:text-7xl">Spread the word</h1>
             <p className="text-white/60 mt-3 max-w-2xl">
               Copy a caption, post it anywhere, and use the hashtag{' '}
-              <span className="text-liberty-gold font-bold">#LibertyLift1776</span>. Share your
-              personal page from the dashboard so recruits count toward your total — every state
-              page and profile link unfurls with its own scoreboard image.
+              <span className="text-liberty-gold font-bold">#LibertyLift1776</span>.
+              {open && <> To get credit for signups, use{' '}
+                <Link href="/leaderboard?tab=recruits" className="text-liberty-gold hover:underline">your personal invite link</Link>
+                {' '}in place of the general signup link.</>}
             </p>
           </div>
 
@@ -92,11 +94,11 @@ export default function SpreadTheWordPage() {
           <div className="card p-6 mb-10">
             <h3 className="font-bebas text-xl text-liberty-red mb-3">Links that unfurl with live stats</h3>
             <ul className="text-white/70 text-sm space-y-2">
-              <li>
-                <span className="text-white/40">Your progress card:</span>{' '}
-                share from your <Link href="/dashboard" className="text-liberty-gold hover:underline">dashboard</Link>{' '}
-                — recruits via your link count toward your recruiter rank.
-              </li>
+              {open && <li>
+                Find <strong>Your invite link</strong> on the{' '}
+                <Link href="/dashboard" className="text-liberty-gold hover:underline">dashboard</Link> or under{' '}
+                <Link href="/leaderboard?tab=recruits" className="text-liberty-gold hover:underline">Top Recruiters</Link>.
+              </li>}
               <li>
                 <span className="text-white/40">State boards:</span>{' '}
                 <span className="font-mono">{siteUrl}/states/TX</span> (works for any state code)
@@ -109,11 +111,11 @@ export default function SpreadTheWordPage() {
             </ul>
           </div>
 
-          <div className="text-center">
-            <Link href="/dashboard" className="btn-gold inline-flex px-8 py-3">
-              Share your own board
+          {open && <div className="text-center">
+            <Link href="/leaderboard?tab=recruits" className="btn-gold inline-flex px-8 py-3">
+              Get my invite link
             </Link>
-          </div>
+          </div>}
         </div>
       </div>
     </>

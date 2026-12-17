@@ -17,9 +17,10 @@ type Props = {
   busy: boolean
   save: (id: string, reps: number, day: string) => Promise<boolean>
   history: ReactNode
+  invite?: ReactNode
 }
 
-export default function PracticeDashboard({ displayName, preview, sets, busy, save, history }: Props) {
+export default function PracticeDashboard({ displayName, preview, sets, busy, save, history, invite }: Props) {
   const getToday = preview ? localDateString : practiceToday
   const [today, setToday] = useState(getToday)
   const firstDay = preview ? today.slice(0, 4) + '-01-01' : practiceStart
@@ -108,6 +109,7 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
         <StatsCard practice={progress} stats={null} season={july} />
         {!preview && history}
       </div>
+      {invite}
       {preview && history}
       <div className="dashboard-bottom grid lg:grid-cols-2 lg:gap-x-6">
         <SeasonCalendar season={month} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today} practiceStart={firstDay}

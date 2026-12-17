@@ -376,3 +376,16 @@
   }
   .event-board .warroom-heading { color: var(--accent); }
 }
+
+.invite-card { display: grid; align-items: center; gap: 14px; border-radius: 12px; }
+.invite-card .invite-actions button { border-radius: 6px; flex: 1; white-space: nowrap; font-size: 13px; padding: 10px 16px; }
+.invite-card .invite-actions .btn-gold { background: #dc1232; color: white; }
+.invite-card .invite-actions .btn-gold:hover { background: #ef1b40; }
+@media (min-width: 1024px) {
+  .invite-card.card { background: #161619; border: var(--edge); margin-bottom: var(--gutter); }
+  .invite-card h2 { color: var(--accent); transform: skewX(-8deg); line-height: 1.1; }
+  .dashboard-board .invite-card { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); gap: 24px; }
+  .dashboard-board .invite-actions input { flex: 1; }
+  .dashboard-board .invite-actions button { flex: none; }
+  .standings-summary .invite-card.card { margin: 0; }
+}

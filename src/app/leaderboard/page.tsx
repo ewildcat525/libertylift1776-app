@@ -10,9 +10,11 @@ import CommunityMilestoneBanner from '@/components/CommunityMilestoneBanner'
 import FinalPushBanner from '@/components/FinalPushBanner'
 import Navigation from '@/components/Navigation'
 import ClickableName from '@/components/UserPushupChartModal'
+import { useRegistration } from '@/lib/useRegistration'
 import { canUseChat } from '@/lib/flags'
 import { categories, type Category, type Standing } from './standings'
 import { useStandings } from './useStandings'
+import RecruitInvite from './RecruitInvite'
 import { StandingsTable, StandingPanel } from './DesktopStandings'
 
 export default function LeaderboardPage() {
@@ -22,14 +24,16 @@ export default function LeaderboardPage() {
 // SeasonPage mounts this subtree on the client and keys it by season.
 function Content() {
   const season = useSelectedSeason()
+  const registration = useRegistration()
   const current = seasonForDisplay()
   const target = seasonForLogging()
   const phase = season.year < current.year ? 'ended' : challengePhase()
   const ended = phase === 'ended'
-  const [filter, setFilter] = useState<Category>(() =>
-    new URLSearchParams(location.search).get('tab') === 'finalpush' ||
-    (season.year === current.year && finalPushPhase() === 'live') ? 'finalpush' : 'all'
-  )
+  const [filter, setFilter] = useState<Category>(() => {
+    const tab = new URLSearchParams(location.search).get('tab')
+    if (tab === 'recruits' || tab === 'finalpush') return tab
+    return season.year === current.year && finalPushPhase() === 'live' ? 'finalpush' : 'all'
+  })
   const [userId, setUserId] = useState<string | null>(null)
   const [showChat, setShowChat] = useState(false)
   const desktop = useDesktop()
@@ -45,6 +49,17 @@ function Content() {
       setShowChat(canUseChat(user?.email))
     })
   }, [])
+
+  // Direct links can open a category beyond the visible mobile tab strip.
+  useEffect(() => {
+    if (desktop) return
+    const tabs = results.current?.querySelector<HTMLElement>('.standings-tabs')
+    const active = tabs?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')
+    if (tabs && active) {
+      tabs.scrollLeft += active.getBoundingClientRect().left - tabs.getBoundingClientRect().left
+        - (tabs.clientWidth - active.offsetWidth) / 2
+    }
+  }, [desktop, filter])
 
   function select(next: Category) {
     const board = results.current
@@ -75,6 +90,9 @@ function Content() {
       <FinalPushBanner userId={userId} className="mb-8" />
     </div>
   )
+  const invite = filter === 'recruits' && (registration === 'practice' || registration === 'official') && (
+    <RecruitInvite key={userId} userId={userId} archivedYear={ended ? season.year : undefined} />
+  )
   const upcoming = final && localDateString() < season.finalPushOn
 
   return (
@@ -104,7 +122,7 @@ function Content() {
             {desktop && (
               <aside>
                 <StandingPanel
-                  filter={filter} ended={ended} userId={userId} leader={rows?.[0]}
+                  invite={invite} filter={filter} ended={ended} userId={userId} leader={rows?.[0]}
                   mine={visible ?? outside} inList={!!visible} onFind={findMe} onSelect={select}
                   failed={personalError || error} retry={retry}
                 />
@@ -129,6 +147,7 @@ function Content() {
                   </button>
                 ))}
               </div>
+              {!desktop && invite}
               {error ? (
                 <div role="alert" className="p-10 text-center">
                   Couldn’t load standings. <button className="underline" onClick={retry}>Try again</button>
