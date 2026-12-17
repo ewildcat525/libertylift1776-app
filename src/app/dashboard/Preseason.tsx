@@ -35,6 +35,7 @@ export function PracticePanel({ phase, stateCode, children, send, displayName, p
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
   const locked = useRef(false)
+  const historyRef = useRef<HTMLDetailsElement>(null)
   const practice = phase === 'practice'
   const archive = phase === 'archive'
 
@@ -65,8 +66,15 @@ export function PracticePanel({ phase, stateCode, children, send, displayName, p
   const total = snapshot?.sets.reduce((sum, row) => sum + row.count, 0) ?? 0
   const enrolled = snapshot?.registered
   const canLog = practice && enrolled
+  const hasHistory = total > 0
+  // Start compact on desktop, without overriding later user toggles on refresh.
+  useEffect(() => {
+    if (!preview && historyRef.current && window.matchMedia?.('(min-width: 1024px)').matches) {
+      historyRef.current.open = false
+    }
+  }, [canLog, hasHistory, preview])
   const history = (
-    <details className={canLog ? 'card px-5 py-2 mb-8' : 'mt-3'} open={!!canLog}>
+    <details ref={historyRef} className={canLog ? 'card px-5 py-2 mb-8' : 'mt-3'} open={!!canLog}>
       <summary className="cursor-pointer py-3 font-semibold">
         Practice history · {total.toLocaleString()} push-ups
       </summary>

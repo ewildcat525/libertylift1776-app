@@ -1,4 +1,5 @@
 'use client'
+import './desktop.css'
 import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
 
 // The signed-in patriot's board. Data loading lives in useDashboardData,
@@ -136,10 +137,10 @@ function ActiveDashboard() {
         <MerchUnlockDialog season={displaySeason} onClose={() => setShowMerchUnlock(false)} />
       )}
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
-        <div className="max-w-4xl mx-auto">
+        <div className="dashboard-board max-w-4xl mx-auto">
           <YearMenu purpose="personal" />
           {registration === 'practice' && (
-            <div className="mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-liberty-gold">
+            <div className="dashboard-links mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-liberty-gold">
               <Link href="/pledge">My {loggingSeason.year} pledge →</Link>
               <Link href="/crews">My crews →</Link>
             </div>
@@ -184,36 +185,38 @@ function ActiveDashboard() {
                 className="mb-8"
               />
 
-              {/* Hidden once the books are closed. */}
-              {phase !== 'ended' && profile?.state_code && (
-                <LogCard
-                  season={loggingSeason}
-                  profile={profile}
-                  stats={stats}
-                  pushupCount={logger.pushupCount}
-                  onPushupCountChange={logger.setPushupCount}
-                  logDate={logDate}
-                  onLogDateChange={setLogDate}
-                  logging={logger.logging}
-                  onLog={logger.log}
-                  showSuccess={logger.showSuccess}
-                  lastLogged={logger.lastLogged}
-                  error={logger.error}
-                  fact={logger.fact}
-                  onDismissFact={logger.dismissFact}
+              <div className="contents dashboard-top">
+                {/* Hidden once the books are closed. */}
+                {phase !== 'ended' && profile?.state_code && (
+                  <LogCard
+                    season={loggingSeason}
+                    profile={profile}
+                    stats={stats}
+                    pushupCount={logger.pushupCount}
+                    onPushupCountChange={logger.setPushupCount}
+                    logDate={logDate}
+                    onLogDateChange={setLogDate}
+                    logging={logger.logging}
+                    onLog={logger.log}
+                    showSuccess={logger.showSuccess}
+                    lastLogged={logger.lastLogged}
+                    error={logger.error}
+                    fact={logger.fact}
+                    onDismissFact={logger.dismissFact}
+                  />
+                )}
+
+                {/* Nationwide count + milestone celebration. Keyed to the user's
+                    total so it refetches right after a log — if that rep rang the
+                    bell, the fireworks fire on the spot. */}
+                <CommunityMilestoneBanner
+                  userId={user.id}
+                  refreshKey={stats?.total_pushups ?? 0}
+                  className="mb-8"
                 />
-              )}
 
-              {/* Nationwide count + milestone celebration. Keyed to the user's
-                  total so it refetches right after a log — if that rep rang the
-                  bell, the fireworks fire on the spot. */}
-              <CommunityMilestoneBanner
-                userId={user.id}
-                refreshKey={stats?.total_pushups ?? 0}
-                className="mb-8"
-              />
-
-              <StatsCard stats={stats} season={displaySeason} />
+                <StatsCard stats={stats} season={displaySeason} />
+              </div>
 
               <div className="web-dashboard-detail"><BadgeCase userId={user.id} stats={stats} /></div>
 
@@ -226,16 +229,18 @@ function ActiveDashboard() {
                 />
               )}
 
-              <ProgressChart chartData={chartData} requiredPerDay={requiredPerDay} season={displaySeason} />
+              <div className="contents dashboard-bottom">
+                <ProgressChart chartData={chartData} requiredPerDay={requiredPerDay} season={displaySeason} />
 
-              <SeasonCalendar
-                season={displaySeason}
-                dailyLogs={dailyLogs}
-                selectedDate={logDate}
-                onSelectDate={setLogDate}
-                phase={phase}
-                onClearDay={logger.clearSelectedDay}
-              />
+                <SeasonCalendar
+                  season={displaySeason}
+                  dailyLogs={dailyLogs}
+                  selectedDate={logDate}
+                  onSelectDate={setLogDate}
+                  phase={phase}
+                  onClearDay={logger.clearSelectedDay}
+                />
+              </div>
 
               <div className="web-dashboard-detail">
                 <PledgeWidget userId={user.id} totalPushups={stats?.total_pushups || 0} />

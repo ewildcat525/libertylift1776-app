@@ -16,15 +16,29 @@ export default function StatsCard({ stats, season, practice }: {
   const progress = reps / goal * 100
 
   return (
-    <div className="web-dashboard-detail card p-8 mb-8">
-      <div className="text-center mb-6">
+    <div className="dashboard-stats web-dashboard-detail card p-8 mb-8">
+      <div className="dashboard-dial hidden" aria-live="polite" aria-atomic="true">
+        <svg aria-hidden="true" viewBox="0 0 200 180" fill="none" strokeWidth="13" strokeLinecap="round">
+          <path d="M 36 164 A 90 90 0 1 1 164 164" stroke="#414145" />
+          <path d="M 36 164 A 90 90 0 1 1 164 164" pathLength="100"
+            stroke={reps >= goal ? '#ffcf54' : '#f12340'}
+            strokeDasharray="100" strokeDashoffset={100 - Math.min(progress, 100)}
+            opacity={reps ? 1 : 0} />
+        </svg>
+        <div>
+          <strong className="font-bebas">{reps.toLocaleString()} / {goal.toLocaleString()}</strong>
+          {practice ? 'Practice reps today' : 'Total push-ups'}
+        </div>
+        <b>{Math.floor(progress)}%</b>
+      </div>
+      <div className="dashboard-linear text-center mb-6">
         <div className="font-bebas text-8xl text-white">
           {reps.toLocaleString()}
         </div>
         <div className="text-white/50 uppercase tracking-wider">{practice ? 'Practice reps today' : 'Total Push-ups'}</div>
       </div>
 
-      <div className="mb-6">
+      <div className="dashboard-linear mb-6">
         <div className="flex justify-between text-sm text-white/60 mb-2">
           <span>{practice ? 'Daily pace' : 'Progress to'} {goal.toLocaleString()}</span>
           <span>{practice && reps >= goal ? 'Pace met' : `${progress.toFixed(1)}%`}</span>
@@ -42,7 +56,7 @@ export default function StatsCard({ stats, season, practice }: {
         </div>
       </div>
 
-      <div className={`grid grid-cols-2 ${practice ? '' : 'sm:grid-cols-4'} gap-4`}>
+      <div className={`dashboard-metrics grid grid-cols-2 ${practice ? '' : 'sm:grid-cols-4'} gap-4`}>
         <div className="text-center p-4 bg-white/[0.04] border border-liberty-red/30">
           <div className="font-bebas text-3xl text-liberty-red">
             {practice?.streak ?? liveStreak(stats?.current_streak, stats?.last_log_date)}
