@@ -90,31 +90,16 @@ export default function Navigation() {
   // Different nav links for logged in vs logged out
   const showChat = canUseChat(user?.email)
 
-  const navLinks = isCampaignHome
-    ? [
-        { href: '/leaderboard', label: 'Leaderboard' },
-        { href: '/pledge/leaderboard', label: 'Pledges' },
-        { href: '/states', label: 'States' },
-        { href: '/crews', label: 'Crews' },
-        { href: '/merch', label: 'Merch' },
-      ]
-    : user
-    ? [
-        { href: '/dashboard', label: 'Dashboard' },
-        { href: '/leaderboard', label: 'Leaderboard' },
-        { href: '/pledge/leaderboard', label: 'Pledges' },
-        { href: '/states', label: 'States' },
-        { href: '/crews', label: 'Crews' },
-        { href: '/merch', label: 'Merch' },
-      ]
-    : [
-        { href: '/', label: 'Home' },
-        { href: '/leaderboard', label: 'Leaderboard' },
-        { href: '/pledge/leaderboard', label: 'Pledges' },
-        { href: '/states', label: 'States' },
-        { href: '/crews', label: 'Crews' },
-        { href: '/merch', label: 'Merch' },
-      ]
+  // Always link to the latest available Hall, including during practice.
+  const navLinks = [
+    { href: '/finale', label: 'Finale' },
+    ...(!isCampaignHome ? [user ? { href: '/dashboard', label: 'Dashboard' } : { href: '/', label: 'Home' }] : []),
+    { href: '/leaderboard', label: 'Leaderboard' },
+    { href: '/pledge/leaderboard', label: 'Pledges' },
+    { href: '/states', label: 'States' },
+    { href: '/crews', label: 'Crews' },
+    { href: '/merch', label: 'Merch' },
+  ]
 
   if (user && !isCampaignHome) {
     navLinks.push({ href: '/pledge', label: 'My pledge' })
@@ -123,18 +108,13 @@ export default function Navigation() {
     navLinks.push({ href: '/chat', label: 'Chat' })
   }
 
-  // On the last day the war room leads the nav; on the grace day it stays up
-  // one more day for the results, behind the Hall of Honor.
   if (finalPush === 'live' || finalPush === 'results') {
-    navLinks.unshift({ href: '/final-push', label: '🔥 Final Push' })
+    navLinks.push({ href: '/final-push', label: '🔥 Final Push' })
   }
 
-  // Once the contest wraps, the Hall of Honor leads the nav.
-  if (postContest || (selected && Date.now() >= Date.parse(selected.loggingClosesAt))) {
-    navLinks.unshift({ href: '/finale', label: 'Finale' })
-  }
-
-  const isActive = (href: string) => pathname === href
+  const isActive = (href: string) => pathname === href ||
+    (href === '/states' && pathname.startsWith('/states/')) ||
+    (href === '/crews' && /^\/(crews|contests)(\/|$)/.test(pathname))
 
   return (
     <nav aria-label="Primary navigation" className={`fixed top-0 left-0 right-0 z-50 ${
@@ -146,7 +126,7 @@ export default function Navigation() {
           <Brand />
 
           {/* Desktop Nav */}
-          <div className="hidden lg:flex items-center gap-4 xl:gap-6">
+          <div className="app-nav-links hidden lg:flex items-center gap-4 xl:gap-6">
             {navLinks.map((link) => (
               <Link
                 key={link.href}

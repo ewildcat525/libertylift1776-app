@@ -1,11 +1,28 @@
 import { useState } from 'react'
 import ClickableName, { useUserDailyPushups } from '@/components/UserPushupChartModal'
-import { US_STATES } from '@/lib/supabase'
+import { Identity, Place } from '@/components/DesktopBoard'
+import { US_STATES, type LeaderboardEntry } from '@/lib/supabase'
 import { boardSize, categories, finalSize, type Category, type Standing } from './standings'
 
 type BoardProps = { filter: Category; ended: boolean; userId: string | null }
 
-export function StandingsTable({ rows, filter, ended, userId }: BoardProps & { rows: Standing[] }) {
+type TableRow = Omit<Standing, 'entry'> & {
+  entry: Pick<LeaderboardEntry, 'id' | 'display_name' | 'state_code'> & Partial<Pick<LeaderboardEntry, 'global_rank'>> &
+    (Pick<LeaderboardEntry, 'total_pushups' | 'longest_streak' | 'current_streak' | 'best_day'> | { final_day_pushups: number })
+}
+
+export function StandingsTable({ rows, filter, ended, userId, local, practice }: BoardProps & {
+  rows: TableRow[]; local?: boolean; practice?: boolean
+}) {
+  if (practice) return (
+    <table className="crew-roster" aria-label="Crew roster">
+      <thead><tr><th scope="col">Member</th><th scope="col">State</th></tr></thead>
+      <tbody>{rows.map(({ entry }) => <tr key={entry.id} className={entry.id === userId ? 'is-you' : undefined}>
+        <td>{entry.display_name || 'Anonymous'} {entry.id === userId && <span className="standings-you">You</span>}</td>
+        <td>{entry.state_code ? US_STATES[entry.state_code] : 'No state'}</td>
+      </tr>)}</tbody>
+    </table>
+  )
   const final = filter === 'finalpush'
   const streak = ended ? 'Best streak' : 'Streak'
   const heading = { all: 'Push-ups', streak, daily: 'Best day', recruits: 'Recruits', finalpush: 'July 31' }
@@ -15,7 +32,7 @@ export function StandingsTable({ rows, filter, ended, userId }: BoardProps & { r
         <tr>
           <th scope="col">Rank</th>
           <th scope="col">Patriot</th>
-          <th scope="col">State</th>
+          <th scope="col">{local ? 'National' : 'State'}</th>
           {!final && <>
             <th scope="col">{filter === 'streak' ? 'Best day' : streak}</th>
             <th scope="col">{filter === 'all' ? 'Best day' : 'Push-ups'}</th>
@@ -26,14 +43,14 @@ export function StandingsTable({ rows, filter, ended, userId }: BoardProps & { r
       <tbody>
         {rows.map(({ entry, rank, score }) => (
           <tr key={entry.id} className={entry.id === userId ? 'is-you' : undefined}>
-            <td><span className="standings-place" data-rank={rank}>{String(rank).padStart(2, '0')}</span></td>
+            <td><Place rank={rank} /></td>
             <td>
               <div className="flex items-center gap-2">
                 <ClickableName userId={entry.id} displayName={entry.display_name} stateCode={entry.state_code} className="truncate min-w-0" />
                 {entry.id === userId && <span className="standings-you">You</span>}
               </div>
             </td>
-            <td>{entry.state_code ? US_STATES[entry.state_code] : 'No state'}</td>
+            <td>{local ? '#'+entry.global_rank : entry.state_code ? US_STATES[entry.state_code] : 'No state'}</td>
             {'total_pushups' in entry && <>
               <td>{filter === 'streak' ? entry.best_day.toLocaleString() : `${ended ? entry.longest_streak : entry.current_streak} days`}</td>
               <td>{(filter === 'all' ? entry.best_day : entry.total_pushups).toLocaleString()}</td>
@@ -77,13 +94,9 @@ export function StandingPanel({ filter, ended, userId, leader, mine, inList, onF
           <p className="mt-4">Standing unavailable. <button className="underline" onClick={retry}>Retry</button></p>
         ) : standing && entry ? (
           <>
-            <div className="standing-identity" aria-live="polite">
-              <span className="font-bebas">#{standing.rank.toLocaleString()}</span>
-              <div className="min-w-0">
-                <strong className="block truncate">{entry.display_name || 'Anonymous'}</strong>
-                {entry.state_code && `${US_STATES[entry.state_code]} · `}{label}
-              </div>
-            </div>
+            <Identity value={`#${standing.rank.toLocaleString()}`} name={entry.display_name || 'Anonymous'}>
+              {entry.state_code && `${US_STATES[entry.state_code]} · `}{label}
+            </Identity>
             <div className="standing-metrics">
               {'total_pushups' in entry ? (
                 <>

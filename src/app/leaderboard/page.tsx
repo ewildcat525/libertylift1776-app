@@ -1,6 +1,6 @@
 'use client'
 
-import './desktop.css'
+import { BoardHeader, useDesktop } from '@/components/DesktopBoard'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import SeasonPage, { useSelectedSeason, YearMenu } from '@/components/SeasonPage'
@@ -32,19 +32,12 @@ function Content() {
   )
   const [userId, setUserId] = useState<string | null>(null)
   const [showChat, setShowChat] = useState(false)
-  const [desktop, setDesktop] = useState(() => matchMedia('(min-width: 1024px)').matches)
+  const desktop = useDesktop()
   const results = useRef<HTMLElement>(null)
   const final = filter === 'finalpush'
   const { rows, visible, outside, error, personalError, retry } = useStandings(
     season.year, filter, ended, final && !desktop ? null : userId,
   )
-
-  useEffect(() => {
-    const screen = matchMedia('(min-width: 1024px)')
-    const update = () => setDesktop(screen.matches)
-    screen.addEventListener('change', update)
-    return () => screen.removeEventListener('change', update)
-  }, [])
 
   useEffect(() => {
     createClient().auth.getUser().then(({ data: { user } }) => {
@@ -91,14 +84,10 @@ function Content() {
         <div className="standings-board max-w-4xl mx-auto">
           <YearMenu purpose="results" action={desktop && ended && hall} />
           {desktop ? (
-            <header className="standings-hero">
-              <h1 className="app-title">Standings</h1>
-              <div>
-                <div className="flex flex-wrap items-center gap-3"><strong>National board</strong> July 1–31, {season.year}</div>
-                {target.year > current.year && <p>The {target.year} leaderboard opens July 1.</p>}
-                {provisional}
-              </div>
-            </header>
+            <BoardHeader title="Standings" tag="National board" year={season.year}>
+              {target.year > current.year ? `The ${target.year} leaderboard opens July 1.` :
+                phase === 'grace' ? 'Results are provisional until July logging closes.' : null}
+            </BoardHeader>
           ) : (
             <header className="mb-5">
               <div className="app-eyebrow mb-2">National board</div>

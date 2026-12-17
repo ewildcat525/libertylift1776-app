@@ -197,6 +197,7 @@ export default function Home() {
           <Brand />
 
           <div className="conversion-nav-actions">
+            {(practice || !user) && <Link href="/finale" className="hidden lg:inline-flex"><span className="conversion-signin">Finale</span></Link>}
             {user ? (
               <Link href="/dashboard" className="conversion-signin">
                 Dashboard
@@ -434,6 +435,7 @@ export default function Home() {
         <Brand />
 
         <div className="conversion-nav-actions">
+          {!postContest && <Link href="/finale" className="hidden lg:inline-flex"><span className="conversion-signin">Finale</span></Link>}
           {user ? (
             <Link href="/dashboard" className="conversion-signin">
               Dashboard

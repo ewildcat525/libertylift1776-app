@@ -485,7 +485,7 @@ export default function WarRoomClient() {
       )}
 
       <div className={`min-h-screen pt-24 pb-16 px-4 app-surface warroom warroom--${intensity}`}>
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-5xl mx-auto standings-board event-board">
           {previewMode && (
             <div className="finale-preview-note" role="status">
               Private war-room preview · The boards fill with live {FINAL_DAY_LABEL} reps on the day.

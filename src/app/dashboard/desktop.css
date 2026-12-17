@@ -1,5 +1,3 @@
-@import '../../components/desktop-board.css';
-
 /* Keep mobile and the embedded demo on their existing layout. */
 @media (min-width: 1024px) {
   /* Both shortcuts already appear in the desktop nav. */

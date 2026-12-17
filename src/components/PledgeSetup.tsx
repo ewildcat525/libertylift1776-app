@@ -33,7 +33,8 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
 
   const supabase = createClient()
 
-  const projectedMax = ((1776 * rateCents) / 100).toFixed(2)
+  const valid = rateCents >= 1 && rateCents <= 10000 && (!customRate || Number(customRate) === rateCents / 100)
+  const projected = (reps: number) => valid ? '$' + ((reps * rateCents) / 100).toFixed(2) : '—'
 
   const handleRateChange = (cents: number) => {
     setRateCents(cents)
@@ -43,13 +44,11 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
   const handleCustomRateChange = (value: string) => {
     setCustomRate(value)
     const dollars = parseFloat(value)
-    if (!isNaN(dollars) && dollars > 0 && dollars <= 100) {
-      setRateCents(Math.round(dollars * 100))
-    }
+    setRateCents(Number.isFinite(dollars) ? Math.round(dollars * 100) : 0)
   }
 
   const savePledge = async () => {
-    if (rateCents < 1 || (customRate && Number(customRate) !== rateCents / 100)) {
+    if (!valid) {
       setError('Choose a rate between $0.01 and $100 with at most two decimal places.')
       return
     }
@@ -93,9 +92,9 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
   }
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="pledge-grid max-w-2xl mx-auto space-y-6">
       {/* Cause */}
-      <div className="flex items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5">
+      <div className="flex lg:hidden items-center gap-4 p-5 rounded-xl border border-white/10 bg-white/5">
         <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-amber-600 to-amber-800 flex items-center justify-center text-3xl">
           🎖️
         </div>
@@ -107,10 +106,9 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
         </div>
       </div>
 
-      {/* Rate */}
-      <div>
+      <div className="pledge-rate">
         <div className="text-center mb-5">
-          <h2 className="font-bebas text-4xl text-liberty-gold mb-2">Set Your Rate</h2>
+          <h2 className="font-bebas text-4xl text-liberty-gold mb-2 board-title">Set Your Rate</h2>
           <p className="text-white/60">How much per push-up completed?</p>
         </div>
 
@@ -118,6 +116,7 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
           {RATE_PRESETS.map((r) => (
             <button
               key={r.cents}
+              aria-pressed={rateCents === r.cents && !customRate}
               onClick={() => handleRateChange(r.cents)}
               className={`py-4 rounded-xl font-bold text-lg transition-all ${
                 rateCents === r.cents && !customRate
@@ -137,6 +136,7 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
             step="0.01"
             min="0.01"
             max="100"
+            aria-label="Custom amount in dollars per push-up"
             placeholder="Custom amount"
             value={customRate}
             onChange={(e) => handleCustomRateChange(e.target.value)}
@@ -145,12 +145,20 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
         </div>
       </div>
 
-      {/* Projected total */}
-      <div className="p-6 rounded-xl bg-gradient-to-br from-liberty-blue/20 to-liberty-red/20 border border-white/10 text-center">
+      <section className="standings-panel pledge-estimate hidden lg:block" aria-live="polite">
+        <h2 className="font-bebas">Your estimated pledge</h2>
+        <div className="font-bebas text-7xl my-4 text-liberty-gold">{projected(1776)}</div>
+        <p className="text-white/70 mb-5">{valid ? `$${(rateCents / 100).toFixed(2)} × 1,776 official push-ups` : 'Enter $0.01 to $100 with up to two decimal places.'}</p>
+        {[500, 1000, 2000].map(reps => <div key={reps} className="board-stat">
+          <span>{reps.toLocaleString()} push-ups</span><span>{projected(reps)}</span>
+        </div>)}
+        <p className="text-white/70 text-sm mt-6">You’ll donate directly to Wounded Warrior Project based on your final July total.</p>
+      </section>
+      <div className="lg:hidden p-6 rounded-xl bg-gradient-to-br from-liberty-blue/20 to-liberty-red/20 border border-white/10 text-center">
         <div className="text-white/60 mb-1">If you complete all 1,776 push-ups</div>
-        <div className="font-bebas text-6xl text-liberty-gold leading-none">${projectedMax}</div>
+        <div className="font-bebas text-6xl text-liberty-gold leading-none">{projected(1776)}</div>
         <div className="text-white/50 text-sm mt-2">
-          ${(rateCents / 100).toFixed(2)} × 1,776 push-ups → Wounded Warrior Project
+          {valid ? `$${(rateCents / 100).toFixed(2)} × 1,776 push-ups → Wounded Warrior Project` : 'Choose a valid rate to see your projection.'}
         </div>
       </div>
 
@@ -162,13 +170,13 @@ export default function PledgeSetup({ userId, onComplete, existingPledge, sugges
 
       <button
         onClick={savePledge}
-        disabled={saving || rateCents < 1}
+        disabled={saving || !valid}
         className="w-full btn-gold py-4 text-lg disabled:opacity-50"
       >
         {saving ? 'Saving...' : existingPledge ? 'Update Pledge' : `Confirm my ${year} pledge`}
       </button>
 
-      <p className="text-center text-white/40 text-sm">
+      <p className="text-center text-white/40 text-sm lg:hidden">
         This is an honor-system pledge. At the end of July, we&apos;ll show you your total and link to donate directly.
       </p>
     </div>
