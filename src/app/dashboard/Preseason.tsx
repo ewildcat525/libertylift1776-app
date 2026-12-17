@@ -12,6 +12,7 @@ type Props = {
   phase: ReturnType<typeof registrationPhase>
   stateCode: string | null
   children?: ReactNode
+  invite?: ReactNode
 }
 
 export type PracticeRequest = (
@@ -30,7 +31,7 @@ export default function Preseason(props: Props) {
   return <PracticePanel {...props} send={accountRequest} />
 }
 
-export function PracticePanel({ phase, stateCode, children, send, displayName, preview }: Props & { send: PracticeRequest }) {
+export function PracticePanel({ phase, stateCode, children, invite, send, displayName, preview }: Props & { send: PracticeRequest }) {
   const [snapshot, setSnapshot] = useState<PracticeSnapshot>()
   const [error, setError] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -97,7 +98,7 @@ export function PracticePanel({ phase, stateCode, children, send, displayName, p
           onClick={() => void request('read')}>Refresh your registration and sets</button></p>}
       {canLog && snapshot && (
         <PracticeDashboard displayName={displayName || 'Patriot'} preview={preview}
-          sets={snapshot.sets} busy={busy} history={total ? history : null}
+          invite={invite} sets={snapshot.sets} busy={busy} history={total ? history : null}
           save={(id, reps, day) => request('save', id, reps, day)} />
       )}
       {!canLog && (!archive || error || !!total) && <section className="card mb-8 p-6 sm:p-8">
@@ -111,6 +112,7 @@ export function PracticePanel({ phase, stateCode, children, send, displayName, p
         {enrolled && !practice && !archive && <p>You’re registered for July {campaign.year}.</p>}
         {!!total && history}
       </section>}
+      {!enrolled && invite}
       {archive && snapshot && !enrolled && <p>Registration is closed. <Link href="/leaderboard" className="text-liberty-gold">View the standings</Link></p>}
       {enrolled && !practice && children}
     </>

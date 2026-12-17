@@ -112,6 +112,11 @@ function ActiveDashboard() {
     )
   }
 
+  const invite = profile?.display_name && (registration === 'practice' || registration === 'official') && (
+    <RecruitCard handle={profile.display_name} stateCode={profile.state_code}
+      stats={registration === 'official' ? stats : undefined} recruitCount={data.recruitCount} />
+  )
+
   return (
     <>
       <Navigation />
@@ -138,11 +143,18 @@ function ActiveDashboard() {
       )}
       <div className="min-h-screen pt-24 pb-12 px-4 app-surface">
         <div className="dashboard-board max-w-4xl mx-auto">
-          <YearMenu purpose="personal" />
-          {registration === 'practice' && (
-            <div className="dashboard-links mb-6 flex flex-wrap gap-x-6 gap-y-2 text-sm font-semibold text-liberty-gold">
-              <Link href="/pledge">My {loggingSeason.year} pledge →</Link>
-              <Link href="/crews">My crews →</Link>
+          <YearMenu purpose="personal" action={invite && (
+            <a href="#invite" className="hidden lg:inline-flex items-center min-h-11 ml-auto mr-5 text-sm font-semibold text-liberty-gold hover:underline">
+              Invite friends
+            </a>
+          )} />
+          {(registration === 'practice' || invite) && (
+            <div className="dashboard-links mb-4 flex flex-wrap gap-x-5 text-sm font-semibold text-liberty-gold">
+              {invite && <a href="#invite" className="inline-flex items-center min-h-11">Invite friends</a>}
+              {registration === 'practice' && <>
+                <Link href="/pledge" className="inline-flex items-center min-h-11">My pledge</Link>
+                <Link href="/crews" className="inline-flex items-center min-h-11">My crews</Link>
+              </>}
             </div>
           )}
           {(registration === 'practice' || phase !== 'ended') && profile && !profile.state_code && (
@@ -150,10 +162,10 @@ function ActiveDashboard() {
           )}
           {registration === 'practice' && !profile && <p>Loading your profile…</p>}
           {registration === 'practice' && profile && (
-            <Preseason key={user.id} phase={registration} displayName={profile.display_name || undefined} stateCode={profile.state_code} />
+            <Preseason key={user.id} phase={registration} invite={invite} displayName={profile.display_name || undefined} stateCode={profile.state_code} />
           )}
           {registration !== 'practice' && (
-            <SeasonAccess key={user.id} phase={registration} stateCode={profile?.state_code ?? null}>
+            <SeasonAccess key={user.id} phase={registration} invite={invite} stateCode={profile?.state_code ?? null}>
               <ProfileHeader
                 supabase={data.supabase}
                 userId={user.id}
@@ -218,16 +230,8 @@ function ActiveDashboard() {
                 <StatsCard stats={stats} season={displaySeason} />
               </div>
 
+              {invite}
               <div className="web-dashboard-detail"><BadgeCase userId={user.id} stats={stats} /></div>
-
-              {profile?.display_name && (
-                <RecruitCard
-                  handle={profile.display_name}
-                  stateCode={profile.state_code}
-                  stats={stats}
-                  recruitCount={data.recruitCount}
-                />
-              )}
 
               <div className="contents dashboard-bottom">
                 <ProgressChart chartData={chartData} requiredPerDay={requiredPerDay} season={displaySeason} />

@@ -105,7 +105,7 @@ export function useDashboardData(season: Season, phase: ChallengePhase | null) {
   const [stats, setStats] = useState<UserStats | null>(null)
   // Null until loaded, so the chart waits for real data.
   const [dailyLogs, setDailyLogs] = useState<Record<string, number> | null>(null)
-  const [recruitCount, setRecruitCount] = useState(0)
+  const [recruitCount, setRecruitCount] = useState<number | null>(null)
   const [finalRank, setFinalRank] = useState<number | null>(null)
   const [boardSize, setBoardSize] = useState<number | null>(null)
 
@@ -121,7 +121,7 @@ export function useDashboardData(season: Season, phase: ChallengePhase | null) {
 
       // Recruits: people who signed up from this user's share links.
       const { data: recruits } = await supabase.rpc('get_recruit_count')
-      setRecruitCount(recruits || 0)
+      setRecruitCount(recruits)
 
       // A returning participant can have no row until the first official set.
       const { data: statsData } = await supabase

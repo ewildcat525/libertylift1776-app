@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import ClickableName, { useUserDailyPushups } from '@/components/UserPushupChartModal'
 import { Identity, Place } from '@/components/DesktopBoard'
 import { US_STATES, type LeaderboardEntry } from '@/lib/supabase'
@@ -64,6 +64,7 @@ export function StandingsTable({ rows, filter, ended, userId, local, practice }:
 }
 
 type PanelProps = BoardProps & {
+  invite: ReactNode
   leader?: Standing
   mine?: Standing | null
   inList: boolean
@@ -73,7 +74,7 @@ type PanelProps = BoardProps & {
   retry: () => void
 }
 
-export function StandingPanel({ filter, ended, userId, leader, mine, inList, onFind, onSelect, failed, retry }: PanelProps) {
+export function StandingPanel({ invite, filter, ended, userId, leader, mine, inList, onFind, onSelect, failed, retry }: PanelProps) {
   // Visitors and participants without a result see the current category leader.
   const personal = !!userId && mine !== null
   const standing = personal ? mine : leader
@@ -115,7 +116,7 @@ export function StandingPanel({ filter, ended, userId, leader, mine, inList, onF
           <p className="mt-3 text-sm text-white/70">{leader ? 'Checking your standing…' : 'Rankings appear here as results come in.'}</p>
         )}
       </section>
-      {chartId && <JulyChart key={chartId} id={chartId} personal={personal} />}
+      {invite || (chartId && <JulyChart key={chartId} id={chartId} personal={personal} />)}
     </div>
   )
 }
