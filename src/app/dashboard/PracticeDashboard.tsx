@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { localDateString } from '@/lib/dates'
-import { buildChartData } from '@/lib/progress'
-import { july, practiceEnd, practiceMonth, practiceProgress, practiceStart, practiceToday } from '@/lib/practice'
+import { july, practiceChart, practiceEnd, practiceMonth, practiceProgress, practiceStart, practiceToday } from '@/lib/practice'
 import type { PracticeSnapshot } from '@/lib/preseason'
 import LogCard from './LogCard'
 import StatsCard from './StatsCard'
@@ -30,9 +29,7 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
   const [message, setMessage] = useState('')
   const pending = useRef<string>()
   const progress = practiceProgress(sets, today)
-  const month = practiceMonth(viewDay)
-  const charts = buildChartData(progress.totals, month, new Date(today + 'T12:00:00'))
-    .filter(point => month.startsOn.slice(0, 8) + String(point.day).padStart(2, '0') <= today)
+  const chart = practiceChart(progress.totals, today)
 
   useEffect(() => {
     function syncDay() {
@@ -110,13 +107,13 @@ export default function PracticeDashboard({ displayName, preview, sets, busy, sa
       </div>
       {preview && history}
       <div className="dashboard-bottom grid lg:grid-cols-2 lg:gap-x-6">
-        <SeasonCalendar season={month} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today} practiceStart={firstDay}
+        <SeasonCalendar season={practiceMonth(viewDay)} phase="live" dailyLogs={progress.totals} selectedDate={day} practiceToday={today} practiceStart={firstDay}
           onChangeMonth={setViewDay}
           onSelectDate={date => {
             selectDay(date)
             document.getElementById('log-pushups')?.scrollIntoView({ block: 'center' })
           }} />
-        <ProgressChart practice season={month} chartData={charts} requiredPerDay={null} />
+        <ProgressChart practice season={chart.month} chartData={chart.points} requiredPerDay={null} />
       </div>
     </>
   )
