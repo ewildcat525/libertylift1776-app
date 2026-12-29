@@ -23,7 +23,7 @@ export const maxDuration = 300
 
 // Public signup opened early. The announcement remains manual and January-only at the earliest.
 const SEND_AFTER = Math.max(SIGNUP_START, Date.parse('2027-01-01T05:00:00Z'))
-const CAMPAIGN = 'launch-2027'
+const CAMPAIGN = 'signup-open-2027'
 const PREVIOUS_SEASON = 2026
 const NEXT_SEASON = 2027
 const MAX_RECIPIENTS = 2000
