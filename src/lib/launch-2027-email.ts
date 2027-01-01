@@ -27,10 +27,10 @@ const INSTAGRAM_URL = 'https://www.instagram.com/libertylift1776/'
 const FROM = 'Kevin <kevin@libertylift1776.com>'
 // Inbox images must come from the production origin, never a preview deploy.
 const ASSET_ORIGIN = 'https://libertylift1776.com'
-// Email clients don't play video, so the trailer is a thumbnail that opens
-// the mp4 hosted on the site.
+// Use a linked poster and a separate text link for clients that block media.
 export const HYPE_VIDEO_URL = `${ASSET_ORIGIN}/media/libertylift-2027-hype.mp4`
 const HYPE_THUMB_URL = `${ASSET_ORIGIN}/email/launch-2027-video.jpg`
+const TRAILER_LABEL = 'Watch the 2027 trailer (36 seconds)'
 // The header is one image with its dark band baked in: Gmail's dark mode
 // inverts background colors (a dark band turned light and hid the logo), but
 // never touches images.
@@ -101,9 +101,9 @@ function shell(preheader: string, title: string, bodyRows: string, unsubscribe: 
 }
 
 function videoRow() {
-  return `<tr><td align="center" style="padding:6px 38px 22px;">
-          <a href="${HYPE_VIDEO_URL}" style="text-decoration:none;"><img src="${HYPE_THUMB_URL}" alt="Watch the 2027 trailer (36 seconds)" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;" /></a>
-          <div style="margin-top:8px;font-size:13px;"><a href="${HYPE_VIDEO_URL}" style="${LINK}font-weight:bold;">Watch the 2027 trailer (36 sec)</a></div>
+  return `<tr><td align="center" style="padding:6px 38px 10px;">
+          <a href="${HYPE_VIDEO_URL}" style="display:block;${LINK}"><img src="${HYPE_THUMB_URL}" alt="${TRAILER_LABEL}" width="544" style="display:block;width:100%;max-width:544px;height:auto;border:0;" /></a>
+          <div style="font-size:14px;line-height:20px;"><a href="${HYPE_VIDEO_URL}" style="display:inline-block;padding:12px 0;${LINK}font-weight:bold;text-decoration:underline;">${TRAILER_LABEL}</a></div>
         </td></tr>`
 }
 
@@ -184,7 +184,7 @@ function buildReturning({ profileId, displayName, totalPushups }: ReturningArgs)
     '',
     paragraphs[0],
     '',
-    `Watch the 2027 trailer: ${HYPE_VIDEO_URL}`,
+    `${TRAILER_LABEL}: ${HYPE_VIDEO_URL}`,
     '',
     ...paragraphs.slice(1).flatMap((p) => [p, '']),
     `Sign in: ${siteUrl}/login`,
@@ -249,7 +249,7 @@ function buildInterest({ interestId }: InterestArgs) {
     '',
     paragraphs[0],
     '',
-    `Watch the 2027 trailer: ${HYPE_VIDEO_URL}`,
+    `${TRAILER_LABEL}: ${HYPE_VIDEO_URL}`,
     '',
     ...paragraphs.slice(1).flatMap((p) => [p, '']),
     `Sign up: ${siteUrl}/signup`,

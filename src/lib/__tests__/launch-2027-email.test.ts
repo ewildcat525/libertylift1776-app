@@ -32,3 +32,19 @@ describe('launch 2027 emails', () => {
     expect(links.email.startsWith('mailto:?subject=')).toBe(true)
   })
 })
+
+describe('2027 trailer in launch emails', () => {
+  it.each([
+    { audience: 'returning', profileId: 'sample' },
+    { audience: 'interest', interestId: 'sample' },
+  ] as const)('links the $audience poster and both text fallbacks to the public player', (args) => {
+    const { html, text } = buildLaunch2027Email(args)
+    const url = 'https://libertylift1776.com/media/libertylift-2027-hype.mp4'
+    expect(html).toContain('src="https://libertylift1776.com/email/launch-2027-video.jpg"')
+    expect(html.split(`href="${url}"`)).toHaveLength(3)
+    expect(html).toContain('alt="Watch the 2027 trailer (36 seconds)"')
+    expect(text).toContain(`Watch the 2027 trailer (36 seconds): ${url}`)
+    expect(html).toContain('>Watch the 2027 trailer (36 seconds)</a>')
+    expect(html + text).not.toMatch(/<video|<iframe|16 sec|imagine-all-50|_vercel_share/)
+  })
+})
