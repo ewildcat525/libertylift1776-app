@@ -1,5 +1,6 @@
 // Protected one-recipient delivery check for the Resend production configuration.
 import { NextRequest, NextResponse } from 'next/server'
+import { authorizeEmail } from '@/lib/email-authorization'
 import {
   buildFinaleEmail,
   buildFinalPushEmail,
@@ -16,8 +17,9 @@ export const dynamic = 'force-dynamic'
 const EMAIL_PATTERN = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+  const type = request.nextUrl.searchParams.get('type')
+  const launch = type === 'launch-2027-returning' || type === 'launch-2027-interest'
+  if (!authorizeEmail(request, launch ? 'launch-2027' : 'cron-only')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -33,7 +35,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: 'Email test is not configured' }, { status: 503 })
   }
 
-  const type = request.nextUrl.searchParams.get('type')
   const testProfileId = '00000000-0000-0000-0000-000000000000'
   let message: Omit<OutboundEmail, 'key' | 'to'>
 
