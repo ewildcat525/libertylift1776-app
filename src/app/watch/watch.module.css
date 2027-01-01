@@ -1,0 +1,42 @@
+.watch {
+  min-height: 100svh;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at top, #212430, #0a0b0f 72%);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+}
+.column { width: min(100%, 460px); text-align: center; }
+.header, .player, .actions { width: min(100%, max(264px, calc((100svh - 208px) * .5625))); margin-inline: auto; }
+.header, .actions, .preview { display: flex; align-items: center; justify-content: space-between; }
+.header {
+  padding-bottom: 10px;
+  text-transform: uppercase;
+  font: bold 11px/1.1 'Inter', sans-serif;
+  letter-spacing: .08em;
+  color: #cbc6bb;
+}
+.brand { font: 24px/1.1 'Bebas Neue', Impact, sans-serif; color: #f3eee3; }
+.brand span { color: #ef3540; }
+.player { position: relative; aspect-ratio: 9 / 16; background: #080a0d; box-shadow: 0 10px 55px #0006; }
+.player video { width: 100%; height: 100%; display: block; }
+.player button, .player > a {
+  position: absolute;
+  left: 50%;
+  top: 53%;
+  transform: translate(-50%,-50%);
+  display: grid;
+  place-items: center;
+  background: #cc2231;
+  color: white;
+  border: 2px solid #f3eee3;
+  box-shadow: 0 4px 18px #0007;
+}
+.player button { width: 68px; height: 68px; border-radius: 50%; padding-left: 4px; }
+.player > a { padding: 10px; }
+.goal { margin: 16px 0 12px; font-size: 14px; font-weight: 600; }
+.actions { gap: 10px; }
+.actions a { padding: 12px 0; font-size: 14px; font-weight: bold; border: 1px solid #ffffff50; flex: 1; }
+.actions a:first-child { color: white; background: #c71f2f; border-color: #c71f2f; flex: 1.65; }
+.actions a:hover, .player button:hover { background: #e1293b; }
+.preview { font-size: 12px; margin-top: 18px; gap: 18px; justify-content: center; color: #d1ccc3; text-decoration: underline; }
