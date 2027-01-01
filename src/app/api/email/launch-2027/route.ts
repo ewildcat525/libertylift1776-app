@@ -1,6 +1,6 @@
 // Manual, protected send for the one-time Jan 1, 2027 "signups are open"
 // emails. A request without the exact confirmation phrase is always a dry run
-// that reports counts only.
+// that reports counts and configuration status.
 //
 //   POST /api/email/launch-2027?audience=returning   (2026 participants)
 //   POST /api/email/launch-2027?audience=interest    (2027 interest list, not in 2026)
@@ -13,6 +13,7 @@
 // idempotency key: an identical re-run within 24 hours is a no-op at Resend,
 // but it should be sent once and not again.
 import { NextRequest, NextResponse } from 'next/server'
+import { authorizeEmail } from '@/lib/email-authorization'
 import { createAdminClient } from '@/lib/supabase-admin'
 import { sendEmailBatch } from '@/lib/email'
 import { buildLaunch2027Email, type Launch2027Audience } from '@/lib/launch-2027-email'
@@ -92,8 +93,7 @@ async function loadInterest(supabase: Admin, returningEmails: Set<string>) {
 }
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.CRON_SECRET
-  if (!secret || request.headers.get('authorization') !== `Bearer ${secret}`) {
+  if (!authorizeEmail(request, 'launch-2027')) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
@@ -133,11 +133,15 @@ export async function POST(request: NextRequest) {
   const eligibleReturning = returning.filter((row) => !sentAlready.has(row.id))
   const eligibleCount = audience === 'returning' ? eligibleReturning.length : interest.length
 
+  const deliveryConfigured = Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM)
+  const unsubscribeConfigured = Boolean(process.env.UNSUBSCRIBE_SECRET || process.env.CRON_SECRET)
   const body = (await request.json().catch(() => ({}))) as { confirm?: string }
   if (body.confirm !== CONFIRM[audience]) {
     return NextResponse.json({
       ok: true,
       dryRun: true,
+      deliveryConfigured,
+      unsubscribeConfigured,
       audience,
       eligibleRecipients: eligibleCount,
       returningTotal: returning.length,
@@ -161,7 +165,7 @@ export async function POST(request: NextRequest) {
     )
   }
 
-  if (!process.env.RESEND_API_KEY || !process.env.EMAIL_FROM) {
+  if (!deliveryConfigured || !unsubscribeConfigured) {
     return NextResponse.json({ error: 'Email delivery is not configured' }, { status: 503 })
   }
 

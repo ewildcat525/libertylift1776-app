@@ -58,6 +58,22 @@ Set `EMAIL_TEST_RECIPIENT` to a single address to enable a protected delivery ch
 sends to the campaign mailing list. Add `?type=final-push` or `?type=finale` to send
 the corresponding production template with representative test stats.
 
+### 2027 launch authorization
+
+An optional `LAUNCH_2027_SECRET` lets an operator run the January announcement
+without sharing or rotating `CRON_SECRET`. Use a unique 32-byte random value
+encoded as hex. Store it in a password manager and as a sensitive production
+variable in Vercel. Redeploy after setting, rotating or removing the key.
+It does not sign unsubscribe links.
+
+Supply the key as an Authorization bearer token. It works only on
+`POST /api/email/launch-2027?audience=returning` or `?audience=interest` and
+on the single-recipient test route for types `launch-2027-returning` and
+`launch-2027-interest`. The original cron credential still works.
+Send an empty JSON object to the launch route for a dry run. Check the counts,
+`deliveryConfigured` and `unsubscribeConfigured` before confirming a send.
+The test route sends a real email.
+
 ## Tech Stack
 
 - [Next.js](https://nextjs.org/) 15 App Router
