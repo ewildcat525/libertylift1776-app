@@ -1,0 +1,9 @@
+fonts/
+assets/
+loop/
+stock/
+clips/
+preview/
+*.wav
+*.mp4
+__pycache__/
